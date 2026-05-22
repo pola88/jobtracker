@@ -5,6 +5,14 @@ import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import {
+  GetInterviewsProps,
+  countInterview,
+  getInterviewNotes,
+  getInterviewSteps,
+  getInterviews,
+  getMetric,
+} from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
 import {
   InterviewFormDTO,
@@ -186,3 +194,31 @@ export async function updateInterviewStatus(
     throw error;
   }
 }
+
+export const getInterviewsAction = async (
+  opts: Omit<GetInterviewsProps, 'userId'>,
+) => {
+  const user = await requireCurrentUser();
+  return getInterviews({
+    userId: user.id,
+    ...opts,
+  });
+};
+
+export const countInterviewAction = async () => {
+  const user = await requireCurrentUser();
+  return countInterview(user.id);
+};
+
+export const getMetricAction = async () => {
+  const user = await requireCurrentUser();
+  return getMetric(user.id);
+};
+
+export const getInterviewNotesAction = async (interviewId: string) => {
+  return getInterviewNotes(interviewId);
+};
+
+export const getInterviewStepsAction = async (interviewId: string) => {
+  return getInterviewSteps(interviewId);
+};

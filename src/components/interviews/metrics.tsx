@@ -1,14 +1,10 @@
 import { Clock, TrendingUp } from 'lucide-react';
 
+import { getMetricAction } from '@/actions/interviews';
 import { MetricCard } from '@/components/dashboard/metric-card';
-import { getMetric } from '@/lib/repository/interviews';
 
-interface MetricsProps {
-  userId: string;
-}
-
-export const Metrics = async ({ userId }: MetricsProps) => {
-  const stats = await getMetric(userId);
+export const Metrics = async () => {
+  const stats = await getMetricAction();
 
   return (
     <div className='flex gap-4 mb-10'>

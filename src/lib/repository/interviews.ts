@@ -9,7 +9,7 @@ import { InterviewDTO, mapInterviewToDTO } from '@/lib/validators/interview';
 import { InterviewNoteDTO } from '@/lib/validators/interview-note';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
-interface GetInterviewsProps {
+export interface GetInterviewsProps {
   userId: string;
   cursor?: string | null;
   pageSize?: number;

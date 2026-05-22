@@ -11,19 +11,18 @@ import {
 
 import { useTranslations } from 'next-intl';
 
+import {
+  countInterviewAction,
+  getInterviewsAction,
+} from '@/actions/interviews';
 import { useModal } from '@/hooks/use-modal';
-import { countInterview, getInterviews } from '@/lib/repository/interviews';
 import { InterviewDTO } from '@/lib/validators/interview';
 import { useInterviewStore } from '@/stores/interview';
 
 import DataTable from '../data-table';
 import { getColumns } from './columns';
 
-interface InterviewsTableProps {
-  userId: string;
-}
-
-export function InterviewsTable({ userId }: InterviewsTableProps) {
+export function InterviewsTable() {
   const t = useTranslations('interviews.columns');
   const tTable = useTranslations('table.headers');
 
@@ -55,13 +54,12 @@ export function InterviewsTable({ userId }: InterviewsTableProps) {
           [sorting[0].id]: sorting[0].desc ? 'desc' : 'asc',
         };
         const [result, totalInterview] = await Promise.all([
-          getInterviews({
-            userId,
+          getInterviewsAction({
             cursor: currentCursor,
             pageSize,
             sortBy,
           }),
-          countInterview(userId),
+          countInterviewAction(),
         ]);
         setFetchResult({
           nextCursor: result.nextCursor,
@@ -71,7 +69,7 @@ export function InterviewsTable({ userId }: InterviewsTableProps) {
       };
       fetchInterviews();
     });
-  }, [userId, currentCursor, pageSize, updatedAt, sorting]);
+  }, [currentCursor, pageSize, updatedAt, sorting]);
 
   const handleOnRowClick = useCallback(
     (row: InterviewDTO) => {

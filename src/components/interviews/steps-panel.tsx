@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
+import { getInterviewStepsAction } from '@/actions/interviews';
 import { InterviewNotesStepListSkeleton } from '@/components/skeletons/interview-notes-steps-list';
-import { getInterviewSteps } from '@/lib/repository/interviews';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
 import { AddStepForm } from './step-form';
@@ -28,7 +28,7 @@ export const StepsPanel = ({ interviewId }: StepsPanelProps) => {
   useEffect(() => {
     startStepsTransaction(() => {
       const loadSteps = async () => {
-        const steps = await getInterviewSteps(interviewId);
+        const steps = await getInterviewStepsAction(interviewId);
         setSteps(steps);
       };
       loadSteps();

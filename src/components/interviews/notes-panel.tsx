@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
-import { getInterviewNotes } from '@/lib/repository/interviews';
+import { getInterviewNotesAction } from '@/actions/interviews';
 import { InterviewNoteDTO } from '@/lib/validators/interview-note';
 
 import { InterviewNotesStepListSkeleton } from '../skeletons/interview-notes-steps-list';
@@ -26,7 +26,7 @@ export function NotesPanel({ interviewId }: NotesPanelProps) {
   useEffect(() => {
     startNotesTransaction(() => {
       const loadNotes = async () => {
-        const notes = await getInterviewNotes(interviewId);
+        const notes = await getInterviewNotesAction(interviewId);
         setNotes(notes);
       };
       loadNotes();
