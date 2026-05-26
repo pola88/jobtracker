@@ -1,13 +1,95 @@
 'use server';
 
-import { InterviewStatus } from '@prisma/client';
+import { InterviewStatus, Prisma } from '@prisma/client';
 import { unstable_cache } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
-import { InterviewDTO, mapInterviewToDTO } from '@/lib/validators/interview';
+import {
+  InterviewDTO,
+  InterviewFormDTO,
+  mapInterviewToDTO,
+} from '@/lib/validators/interview';
 import { InterviewNoteDTO } from '@/lib/validators/interview-note';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
+
+const toInterviewData = (data: InterviewFormDTO) => ({
+  ...data,
+  compensationLower:
+    data.compensationLower !== undefined
+      ? new Prisma.Decimal(data.compensationLower)
+      : undefined,
+  compensationUpper:
+    data.compensationUpper !== undefined
+      ? new Prisma.Decimal(data.compensationUpper)
+      : undefined,
+});
+
+export const touchInterview = async (
+  interviewId: string,
+  tx: Prisma.TransactionClient = prisma,
+) =>
+  tx.interview.update({
+    where: { id: interviewId },
+    data: { updatedAt: new Date() },
+  });
+
+export const findInterviewById = async (id: string) =>
+  prisma.interview.findUnique({ where: { id } });
+
+export const findInterviewForUser = async ({
+  id,
+  userId,
+}: {
+  id: string;
+  userId: string;
+}) =>
+  prisma.interview.findFirst({
+    where: { id, userId },
+  });
+
+export const createInterview = async ({
+  userId,
+  data,
+}: {
+  userId: string;
+  data: InterviewFormDTO;
+}) =>
+  prisma.interview.create({
+    data: {
+      ...toInterviewData(data),
+      userId,
+    },
+  });
+
+export const updateInterview = async ({
+  id,
+  data,
+}: {
+  id: string;
+  data: InterviewFormDTO;
+}) =>
+  prisma.interview.update({
+    where: { id },
+    data: toInterviewData(data),
+  });
+
+export const deleteInterview = async (id: string) =>
+  prisma.interview.delete({ where: { id } });
+
+export const updateInterviewStatus = async ({
+  id,
+  userId,
+  status,
+}: {
+  id: string;
+  userId: string;
+  status: InterviewStatus;
+}) =>
+  prisma.interview.update({
+    where: { id, userId },
+    data: { status },
+  });
 
 export interface GetInterviewsProps {
   userId: string;

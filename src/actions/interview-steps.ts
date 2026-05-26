@@ -2,12 +2,16 @@
 
 import { updateTag } from 'next/cache';
 
-import {
-  invalidateInterviewCaches,
-  touchInterview,
-} from '@/actions/interviews';
+import { invalidateInterviewCaches } from '@/actions/interviews';
 import { requireCurrentUser } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import {
+  createInterviewStep,
+  deleteInterviewStep,
+  findInterviewStepByIdForUser,
+  findInterviewStepForUser,
+  updateInterviewStep as updateInterviewStepInDb,
+} from '@/lib/repository/interview-steps';
+import { findInterviewForUser } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
 import {
   InterviewStepDTO,
@@ -35,25 +39,18 @@ export async function addInterviewStepAction(
     }
 
     const user = await requireCurrentUser();
-    const interview = await prisma.interview.findFirst({
-      where: { id: interviewId, userId: user.id },
+    const interview = await findInterviewForUser({
+      id: interviewId,
+      userId: user.id,
     });
 
     if (!interview) {
       return { success: false, message: 'Entrevista no encontrada' };
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.interviewStep.create({
-        data: {
-          interviewId: interview.id,
-          title: parsed.data.title,
-          scheduledAt: parsed.data.scheduledAt,
-          status: parsed.data.status,
-          notes: parsed.data.notes,
-        },
-      });
-      await touchInterview(interview.id, tx);
+    await createInterviewStep({
+      interviewId: interview.id,
+      data: parsed.data,
     });
 
     invalidateInterviewCaches();
@@ -77,27 +74,17 @@ export async function updateInterviewStepAction(
     }
 
     const user = await requireCurrentUser();
-    const step = await prisma.interviewStep.findFirst({
-      where: {
-        id: stepId,
-        interview: { id: interviewId, userId: user.id },
-      },
-      select: { id: true, interviewId: true },
+    const step = await findInterviewStepForUser({
+      stepId,
+      interviewId,
+      userId: user.id,
     });
 
     if (!step) {
       return { success: false, message: 'Paso no encontrado' };
     }
 
-    await prisma.interviewStep.update({
-      where: { id: step.id },
-      data: {
-        title: parsed.data.title,
-        scheduledAt: parsed.data.scheduledAt,
-        status: parsed.data.status,
-        notes: parsed.data.notes,
-      },
-    });
+    await updateInterviewStepInDb({ stepId: step.id, data: parsed.data });
 
     updateTag(`interviews-steps-${step.id}`);
     return { success: true, message: 'Paso actualizado' };
@@ -113,23 +100,17 @@ export async function deleteInterviewStepAction({
 }: DeleteInterviewStepAttrs) {
   try {
     const user = await requireCurrentUser();
-    const step = await prisma.interviewStep.findFirst({
-      where: {
-        id: stepId,
-        interview: { id: interviewId, userId: user.id },
-      },
+    const step = await findInterviewStepByIdForUser({
+      stepId,
+      interviewId,
+      userId: user.id,
     });
 
     if (!step) {
       return;
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.interviewStep.delete({
-        where: { id: stepId },
-      });
-      await touchInterview(step.interviewId, tx);
-    });
+    await deleteInterviewStep({ stepId, interviewId: step.interviewId });
 
     updateTag(`interviews-steps-${step.interviewId}`);
     invalidateInterviewCaches();

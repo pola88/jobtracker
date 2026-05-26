@@ -1,17 +1,21 @@
 'use server';
 
-import { InterviewStatus, Prisma } from '@prisma/client';
+import { InterviewStatus } from '@prisma/client';
 import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
 import {
   GetInterviewsProps,
   countInterview,
+  createInterview,
+  deleteInterview,
+  findInterviewById,
   getInterviewNotes,
   getInterviewSteps,
   getInterviews,
   getMetric,
+  updateInterview,
+  updateInterviewStatus as updateInterviewStatusInDb,
 } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
 import {
@@ -30,19 +34,6 @@ export const invalidateInterviewCaches = async (id?: string) => {
   }
 };
 
-export const touchInterview = async (
-  interviewId: string,
-  tx: Prisma.TransactionClient = prisma,
-) =>
-  tx.interview.update({
-    where: {
-      id: interviewId,
-    },
-    data: {
-      updatedAt: new Date(),
-    },
-  });
-
 export async function createInterviewAction(
   formData: InterviewFormDTO,
 ): Promise<ActionResponse> {
@@ -52,22 +43,10 @@ export async function createInterviewAction(
       return { success: false, message: 'Datos inválidos' };
     }
 
-    const { ...interviewData } = parsed.data;
-
     const user = await requireCurrentUser();
-    const interview = await prisma.interview.create({
-      data: {
-        ...interviewData,
-        compensationLower:
-          interviewData.compensationLower !== undefined
-            ? new Prisma.Decimal(interviewData.compensationLower)
-            : undefined,
-        compensationUpper:
-          interviewData.compensationUpper !== undefined
-            ? new Prisma.Decimal(interviewData.compensationUpper)
-            : undefined,
-        userId: user.id,
-      },
+    const interview = await createInterview({
+      userId: user.id,
+      data: parsed.data,
     });
 
     invalidateInterviewCaches();
@@ -94,31 +73,14 @@ export async function updateInterviewAction(
       return { success: false, message: 'Datos inválidos' };
     }
 
-    const { ...interviewData } = parsed.data;
-
     const user = await requireCurrentUser();
 
-    const interview = await prisma.interview.findUnique({
-      where: { id: interviewId },
-    });
+    const interview = await findInterviewById(interviewId);
     if (!interview || interview.userId !== user.id) {
       return { success: false, message: 'Entrevista no encontrada' };
     }
 
-    await prisma.interview.update({
-      where: { id: interviewId },
-      data: {
-        ...interviewData,
-        compensationLower:
-          interviewData.compensationLower !== undefined
-            ? new Prisma.Decimal(interviewData.compensationLower)
-            : null,
-        compensationUpper:
-          interviewData.compensationUpper !== undefined
-            ? new Prisma.Decimal(interviewData.compensationUpper)
-            : null,
-      },
-    });
+    await updateInterview({ id: interviewId, data: parsed.data });
 
     invalidateInterviewCaches(interviewId);
     return {
@@ -142,17 +104,13 @@ export async function deleteInterviewAction(
 
     const user = await requireCurrentUser();
 
-    const existingInterview = await prisma.interview.findUnique({
-      where: { id: interviewId },
-    });
+    const existingInterview = await findInterviewById(interviewId);
 
     if (!existingInterview || existingInterview.userId !== user.id) {
       return;
     }
 
-    await prisma.interview.delete({
-      where: { id: interviewId },
-    });
+    await deleteInterview(interviewId);
 
     invalidateInterviewCaches();
     updateTag('interviews-size');
@@ -173,19 +131,16 @@ export async function updateInterviewStatus(
 
     const user = await requireCurrentUser();
 
-    const existingInterview = await prisma.interview.findUnique({
-      where: { id: interviewId, userId: user.id },
-    });
+    const existingInterview = await findInterviewById(interviewId);
 
-    if (!existingInterview) {
+    if (!existingInterview || existingInterview.userId !== user.id) {
       return;
     }
 
-    await prisma.interview.update({
-      where: { id: interviewId },
-      data: {
-        status: newStatus,
-      },
+    await updateInterviewStatusInDb({
+      id: interviewId,
+      userId: user.id,
+      status: newStatus,
     });
 
     invalidateInterviewCaches(interviewId);

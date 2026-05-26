@@ -6,8 +6,66 @@ import { requireCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import {
   BusinessProfileDTO,
+  BusinessProfileFormDTO,
   mapBusinessProfileToDTO,
 } from '@/lib/validators/business-profile';
+
+const toBusinessProfileData = (data: BusinessProfileFormDTO) => ({
+  firstName: data.firstName,
+  lastName: data.lastName,
+  companyName: data.companyName,
+  email: data.email,
+  website: data.website,
+  phoneNumber: data.phoneNumber,
+  isOrganization: data.isOrganization,
+  addressLine1: data.addressLine1,
+  addressLine2: data.addressLine2,
+  city: data.city,
+  state: data.state,
+  postalCode: data.postalCode,
+  country: data.country,
+  isClient: data.isClient,
+  customFields: data.customFields,
+});
+
+export const createBusinessProfile = async ({
+  userId,
+  data,
+}: {
+  userId: string;
+  data: BusinessProfileFormDTO;
+}) =>
+  prisma.businessProfile.create({
+    data: {
+      ...toBusinessProfileData(data),
+      userId,
+    },
+  });
+
+export const updateBusinessProfile = async ({
+  id,
+  userId,
+  data,
+}: {
+  id: string;
+  userId: string;
+  data: BusinessProfileFormDTO;
+}) =>
+  prisma.businessProfile.update({
+    where: { id, userId },
+    data: toBusinessProfileData(data),
+  });
+
+export const deleteBusinessProfile = async ({
+  id,
+  userId,
+}: {
+  id: string;
+  userId: string;
+}) =>
+  prisma.businessProfile.delete({
+    where: { id, userId },
+  });
 
 interface GetClientsProps {
   cursor?: string | null;

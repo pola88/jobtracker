@@ -2,12 +2,15 @@
 
 import { updateTag } from 'next/cache';
 
-import {
-  invalidateInterviewCaches,
-  touchInterview,
-} from '@/actions/interviews';
+import { invalidateInterviewCaches } from '@/actions/interviews';
 import { requireCurrentUser } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import {
+  createInterviewNote,
+  deleteInterviewNote,
+  findInterviewNoteForUser,
+  updateInterviewNote as updateInterviewNoteInDb,
+} from '@/lib/repository/interview-notes';
+import { findInterviewForUser } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
 import {
   InterviewNoteDTO,
@@ -36,28 +39,18 @@ export async function addInterviewNoteAction(
     }
 
     const user = await requireCurrentUser();
-    const interview = await prisma.interview.findFirst({
-      where: {
-        id: interviewId,
-        userId: user.id,
-      },
+    const interview = await findInterviewForUser({
+      id: interviewId,
+      userId: user.id,
     });
 
     if (!interview) {
       return { success: false, message: 'Entrevista no encontrada' };
     }
 
-    const note = await prisma.$transaction(async (tx) => {
-      const newNote = await tx.interviewNote.create({
-        data: {
-          interviewId: interview.id,
-          content: parsed.data.content,
-        },
-      });
-
-      await touchInterview(interview.id, tx);
-
-      return newNote;
+    const note = await createInterviewNote({
+      interviewId: interview.id,
+      data: parsed.data,
     });
 
     invalidateInterviewCaches();
@@ -85,27 +78,19 @@ export async function updateInterviewNote(
   }
 
   const user = await requireCurrentUser();
-  const interview = await prisma.interview.findFirst({
-    where: {
-      id: interviewId,
-      userId: user.id,
-    },
+  const interview = await findInterviewForUser({
+    id: interviewId,
+    userId: user.id,
   });
 
   if (!interview) {
     return { success: false, message: 'Invalid note' };
   }
 
-  const note = await prisma.interviewNote.update({
-    where: {
-      id: noteId,
-      interview: {
-        id: interview.id,
-      },
-    },
-    data: {
-      content: parsed.data.content,
-    },
+  const note = await updateInterviewNoteInDb({
+    noteId,
+    interviewId: interview.id,
+    data: parsed.data,
   });
 
   if (!note) {
@@ -123,26 +108,17 @@ export async function deleteInterviewNoteAction({
 }: DeleteInterviewNoteAttrs): Promise<void> {
   try {
     const user = await requireCurrentUser();
-    const note = await prisma.interviewNote.findFirst({
-      where: {
-        id: noteId,
-        interview: {
-          id: interviewId,
-          userId: user.id,
-        },
-      },
+    const note = await findInterviewNoteForUser({
+      noteId,
+      interviewId,
+      userId: user.id,
     });
 
     if (!note) {
       return;
     }
 
-    await prisma.$transaction(async (tx) => {
-      await tx.interviewNote.delete({
-        where: { id: noteId },
-      });
-      await touchInterview(note.interviewId, tx);
-    });
+    await deleteInterviewNote({ noteId, interviewId });
 
     invalidateInterviewCaches();
     updateTag(`interviews-notes-${interviewId}`);

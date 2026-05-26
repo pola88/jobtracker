@@ -6,7 +6,7 @@ import { requireCurrentUser } from '@/lib/auth';
 import {
   GetInvoiceLineItemsProps,
   countInvoiceLineItems,
-  createOne,
+  createInvoiceLineItem as createInvoiceLineItemInDb,
   deleteInvoiceLineItem,
   getInvoiceLineItems,
   getOne,
@@ -74,14 +74,10 @@ export const createInvoiceLineItem = async (
     return { success: false, message: 'Invalid data' };
   }
 
-  const { ...invoiceLineItemData } = parsed.data;
-
   const user = await requireCurrentUser();
-  const invoiceLineItem = await createOne({
-    ...invoiceLineItemData,
-    user: {
-      connect: { id: user.id },
-    },
+  const invoiceLineItem = await createInvoiceLineItemInDb({
+    userId: user.id,
+    data: parsed.data,
   });
 
   updateTag('invoice-line-items');

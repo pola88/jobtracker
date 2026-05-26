@@ -1,10 +1,13 @@
 'use server';
 
-import { Prisma } from '@prisma/client';
 import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
-import { prisma } from '@/lib/prisma';
+import {
+  createBusinessProfile as createBusinessProfileInDb,
+  deleteBusinessProfile as deleteBusinessProfileInDb,
+  updateBusinessProfile as updateBusinessProfileInDb,
+} from '@/lib/repository/business-profiles';
 import { ActionResponseBase } from '@/lib/types';
 import {
   BusinessProfileDTO,
@@ -28,15 +31,9 @@ export const createBusinessProfile = async (
       return { success: false, message: 'Invalid business profile' };
     }
 
-    const data: Prisma.BusinessProfileUncheckedCreateInput = {
-      ...(parsed.data as unknown as Prisma.BusinessProfileUncheckedCreateInput),
+    const businessProfile = await createBusinessProfileInDb({
       userId: user.id,
-    };
-
-    const businessProfile = await prisma.businessProfile.create({
-      data: {
-        ...data,
-      },
+      data: parsed.data,
     });
 
     updateTag(
@@ -65,18 +62,10 @@ export const editBusinessProfile = async (
       return { success: false, message: 'Invalid business profile' };
     }
 
-    const data: Prisma.BusinessProfileUncheckedUpdateInput = {
-      ...(parsed.data as unknown as Prisma.BusinessProfileUncheckedUpdateInput),
-    };
-
-    const businessProfile = await prisma.businessProfile.update({
-      where: {
-        id,
-        userId: user.id,
-      },
-      data: {
-        ...data,
-      },
+    const businessProfile = await updateBusinessProfileInDb({
+      id,
+      userId: user.id,
+      data: parsed.data,
     });
 
     if (!businessProfile) {
@@ -102,11 +91,9 @@ export const deleteBusinessProfile = async (
   id: string,
 ): Promise<ActionResponse> => {
   const user = await requireCurrentUser();
-  const businessProfile = await prisma.businessProfile.delete({
-    where: {
-      id,
-      userId: user.id,
-    },
+  const businessProfile = await deleteBusinessProfileInDb({
+    id,
+    userId: user.id,
   });
 
   if (!businessProfile) {

@@ -154,7 +154,7 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
   This avoids exposing Prisma-specific types (such as Decimal) directly to the frontend.
 
 - [x] Retrieve userId directly from requireCurrentUser() in Server Actions
-- [ ] Not call prisma on actions. Instead call repository.
+- [x] Not call prisma in actions. Instead call repository.
 - [ ] Refactor tables to support pagination and reusable sorting logic
 - [ ] Add pagination to business profiles for clients
 - [ ] Improve loading skeletons when opening business profile modals

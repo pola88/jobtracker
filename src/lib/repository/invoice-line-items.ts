@@ -6,8 +6,15 @@ import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import {
   InvoiceLineItemDTO,
+  InvoiceLineItemFormDTO,
   mapInvoiceLineItemToDTO,
 } from '@/lib/validators/invoice-line-item';
+
+const toInvoiceLineItemData = (data: InvoiceLineItemFormDTO) => ({
+  description: data.description,
+  quantity: new Prisma.Decimal(data.quantity),
+  rate: new Prisma.Decimal(data.rate),
+});
 
 export interface GetInvoiceLineItemsProps {
   userId: string;
@@ -80,7 +87,7 @@ export const getInvoiceLineItems = async ({
 export const countInvoiceLineItems = async (userId: string) =>
   unstable_cache(
     async () => {
-      return prisma.interview.count({
+      return prisma.invoiceLineItem.count({
         where: { userId },
       });
     },
@@ -91,9 +98,16 @@ export const countInvoiceLineItems = async (userId: string) =>
     },
   )();
 
-export const createOne = async (args: Prisma.InvoiceLineItemCreateInput) =>
+export const createInvoiceLineItem = async ({
+  userId,
+  data,
+}: {
+  userId: string;
+  data: InvoiceLineItemFormDTO;
+}) =>
   prisma.invoiceLineItem.create({
     data: {
-      ...args,
+      ...toInvoiceLineItemData(data),
+      userId,
     },
   });
