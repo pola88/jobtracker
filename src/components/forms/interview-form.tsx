@@ -8,12 +8,13 @@ import { ActionResponse } from '@/actions/interviews';
 import Form, { type FormRef } from '@/components/form';
 import { Field as FieldType } from '@/components/form/types';
 import {
+  CURRENCIES,
   InterviewFormDTO,
   interviewFormSchema,
 } from '@/lib/validators/interview';
-import { CURRENCIES } from '@/lib/validators/interview';
 
-const DEFAULT_VALUES: InterviewFormDTO = {
+// A function, so the date is today's when the form opens, not when the module loads.
+const getDefaultValues = (): InterviewFormDTO => ({
   company: '',
   position: '',
   recruiter: '',
@@ -23,7 +24,7 @@ const DEFAULT_VALUES: InterviewFormDTO = {
   compensationLower: 0,
   compensationUpper: 0,
   currency: 'USD',
-};
+});
 
 const fields: FieldType<InterviewFormDTO>[] = [
   {
@@ -61,22 +62,16 @@ const fields: FieldType<InterviewFormDTO>[] = [
     fields: [
       {
         name: 'compensationLower',
-        label: 'Min',
-        placeholder: 'Min',
         type: 'text',
       },
       {
         name: 'compensationUpper',
-        label: 'Max',
-        placeholder: 'Max',
         type: 'text',
       },
       {
         name: 'currency',
-        label: 'Currency',
-        placeholder: 'Currency',
         type: 'select',
-        options: Object(CURRENCIES).map((currency: string) => ({
+        options: CURRENCIES.map((currency) => ({
           label: currency,
           value: currency,
         })),
@@ -92,7 +87,7 @@ type InterviewFormProps = {
 };
 
 export const InterviewForm = forwardRef<FormRef, InterviewFormProps>(
-  ({ action, defaultValues = DEFAULT_VALUES, afterSubmit }, ref) => {
+  ({ action, defaultValues = getDefaultValues(), afterSubmit }, ref) => {
     return (
       <Form<InterviewFormDTO>
         ref={ref}

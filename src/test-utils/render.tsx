@@ -3,12 +3,18 @@ import type { ReactElement } from 'react';
 
 import { NextIntlClientProvider } from 'next-intl';
 
-import messages from '@/../messages/en.json';
+import en from '@/../messages/en.json';
+import es from '@/../messages/es.json';
 
-/** Renders a component with the English messages. */
-export const renderWithIntl = (ui: ReactElement) =>
+const MESSAGES = { en, es };
+
+/** Renders a component with the messages of a locale, English by default. */
+export const renderWithIntl = (
+  ui: ReactElement,
+  locale: keyof typeof MESSAGES = 'en',
+) =>
   render(
-    <NextIntlClientProvider locale='en' messages={messages}>
+    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
       {ui}
     </NextIntlClientProvider>,
   );

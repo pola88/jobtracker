@@ -56,6 +56,13 @@ describe('interviewStepFormSchema', () => {
     ).toBe(false);
   });
 
+  it('accepts a missing date as null', () => {
+    expect(
+      interviewStepFormSchema.parse(buildStep({ scheduledAt: null }))
+        .scheduledAt,
+    ).toBeNull();
+  });
+
   it('trims notes', () => {
     expect(
       interviewStepFormSchema.parse(buildStep({ notes: '  bring laptop  ' }))

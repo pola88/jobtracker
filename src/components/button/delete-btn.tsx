@@ -20,8 +20,6 @@ import {
 import { ActionResponseBase } from '@/lib/types';
 
 interface DeleteButtonWithConfirmProps {
-  title?: string;
-  description?: string;
   onConfirm: () => Promise<ActionResponseBase>;
   className?: string;
 }
@@ -35,10 +33,8 @@ interface DeleteButtonProps {
 export const DeleteButtonWithConfirm = ({
   onConfirm,
   className,
-  title = 'Are you absolutely sure?',
-  description = 'This action cannot be undone. This will permanently delete it from our servers.',
 }: DeleteButtonWithConfirmProps) => {
-  const t = useTranslations('generic_errors');
+  const t = useTranslations();
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = useCallback(
@@ -47,7 +43,9 @@ export const DeleteButtonWithConfirm = ({
       startTransition(async () => {
         const result = await onConfirm();
         if (!result.success) {
-          toast.error(t('delete_failed'), { position: 'top-right' });
+          toast.error(t('generic_errors.delete_failed'), {
+            position: 'top-right',
+          });
         }
       });
     },
@@ -68,13 +66,17 @@ export const DeleteButtonWithConfirm = ({
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+          <AlertDialogTitle>{t('delete_dialog.title')}</AlertDialogTitle>
+          <AlertDialogDescription>
+            {t('delete_dialog.description')}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>
+            {t('common.cancel')}
+          </AlertDialogCancel>
           <Button onClick={handleDelete} isLoading={isPending}>
-            Continue
+            {t('common.continue')}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>

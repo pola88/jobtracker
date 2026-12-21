@@ -9,7 +9,7 @@ import {
   useTransition,
 } from 'react';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import {
   countInterviewAction,
@@ -20,9 +20,11 @@ import { InterviewDTO } from '@/lib/validators/interview';
 import { useInterviewStore } from '@/stores/interview';
 
 import DataTable from '../data-table';
+import { SHOW_INTERVIEW_MODAL } from '../interviews/modal-names';
 import { getColumns } from './columns';
 
 export function InterviewsTable() {
+  const locale = useLocale();
   const t = useTranslations('interviews.columns');
   const tTable = useTranslations('table.headers');
 
@@ -31,7 +33,7 @@ export function InterviewsTable() {
   ]);
   const [isLoading, startTransition] = useTransition();
   const updatedAt = useInterviewStore((state) => state.updatedAt);
-  const { toggleModal } = useModal({ modalName: 'ShowInterviewModal' });
+  const { toggleModal } = useModal({ modalName: SHOW_INTERVIEW_MODAL });
 
   const [fetchResult, setFetchResult] = useState<{
     nextCursor?: string;
@@ -77,7 +79,10 @@ export function InterviewsTable() {
     },
     [toggleModal],
   );
-  const columns = useMemo(() => getColumns(t, tTable), [t, tTable]);
+  const columns = useMemo(
+    () => getColumns(t, tTable, locale),
+    [t, tTable, locale],
+  );
 
   return (
     <div className='glass-panel rounded-xl border'>

@@ -152,7 +152,7 @@ const FormInner = <T extends FieldValues>(
     fields,
     render,
     isLoading,
-    submitLabel = 'Submit',
+    submitLabel,
     onCancel,
     btnSize = 'default',
     toastMsg,
@@ -258,6 +258,7 @@ const FormInner = <T extends FieldValues>(
           <div className={styles.footer}>
             {onCancel && (
               <Button
+                type='button'
                 size={btnSize}
                 variant='outline'
                 disabled={loadingState}
@@ -272,7 +273,7 @@ const FormInner = <T extends FieldValues>(
               isLoading={loadingState}
               type='submit'
             >
-              {t('submit') ?? submitLabel}
+              {submitLabel ?? t('submit')}
             </Button>
           </div>
         )}

@@ -1,14 +1,12 @@
 'use client';
 
-import { Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 import { addInterviewStepAction } from '@/actions/interview-steps';
-import { Button } from '@/components/button';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
-import { Card } from '../card';
 import { InterviewStepForm } from '../forms/interview-step';
+import { ExpandableForm } from './expandable-form';
 
 type AddStepFormProps = {
   interviewId: string;
@@ -16,41 +14,26 @@ type AddStepFormProps = {
 };
 
 export function AddStepForm({ interviewId, onCreate }: AddStepFormProps) {
-  const [showForm, setShowForm] = useState(false);
-
-  const onSuccess = (step: InterviewStepDTO) => {
-    onCreate(step);
-    setShowForm(false);
-  };
+  const t = useTranslations('interview-step');
 
   return (
-    <div>
-      {!showForm && (
-        <Button
-          variant='dashed'
-          onClick={() => setShowForm(true)}
-          size='xlg'
-          className='flex items-center justify-start gap-2'
-        >
-          <Plus className='h4 w-4' /> Add new step or interview to this
-          application...
-        </Button>
+    <ExpandableForm label={t('add')}>
+      {(close) => (
+        <InterviewStepForm
+          action={(data) => addInterviewStepAction(interviewId, data)}
+          defaultValues={{
+            title: '',
+            status: 'scheduled',
+            notes: '',
+            scheduledAt: new Date(),
+          }}
+          onCancel={close}
+          onSuccess={(step) => {
+            onCreate(step);
+            close();
+          }}
+        />
       )}
-      {showForm && (
-        <Card className='mb-0'>
-          <InterviewStepForm
-            action={(data) => addInterviewStepAction(interviewId, data)}
-            defaultValues={{
-              title: '',
-              status: 'scheduled',
-              notes: '',
-              scheduledAt: new Date(),
-            }}
-            onCancel={() => setShowForm(false)}
-            onSuccess={onSuccess}
-          />
-        </Card>
-      )}
-    </div>
+    </ExpandableForm>
   );
 }

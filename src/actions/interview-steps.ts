@@ -85,15 +85,16 @@ export async function updateInterviewStepAction(
       return { success: false, message: 'Paso no encontrado' };
     }
 
-    await updateInterviewStep({
+    const updatedStep = await updateInterviewStep({
       stepId: step.id,
       interviewId: step.interviewId,
       userId: user.id,
       data: parsed.data,
     });
 
+    invalidateInterviewCaches();
     updateTag(interviewStepsTag(step.interviewId));
-    return { success: true, message: 'Paso actualizado' };
+    return { success: true, message: 'Paso actualizado', step: updatedStep };
   } catch (error) {
     console.error(error);
     return { success: false, message: 'No se pudo actualizar el paso' };

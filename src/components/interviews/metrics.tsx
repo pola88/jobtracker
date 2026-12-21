@@ -1,15 +1,18 @@
 import { Clock, TrendingUp } from 'lucide-react';
 
+import { getTranslations } from 'next-intl/server';
+
 import { getMetricAction } from '@/actions/interviews';
 import { MetricCard } from '@/components/dashboard/metric-card';
 
 export const Metrics = async () => {
+  const t = await getTranslations('interviews');
   const stats = await getMetricAction();
 
   return (
     <div className='flex gap-4 mb-10'>
       <MetricCard
-        title='Total Applications'
+        title={t('metrics.total')}
         value={stats.total}
         icon={
           <div className='shrink-0 bg-indigo-50 rounded-lg p-3 '>
@@ -18,7 +21,7 @@ export const Metrics = async () => {
         }
       />
       <MetricCard
-        title='Active'
+        title={t('status.active')}
         value={stats.active}
         icon={
           <div className='shrink-0 bg-blue-50 rounded-lg p-3 '>
@@ -27,7 +30,7 @@ export const Metrics = async () => {
         }
       />
       <MetricCard
-        title='Stand by'
+        title={t('status.stand_by')}
         value={stats.stand_by}
         icon={
           <div className='shrink-0 bg-yellow-50 rounded-lg p-3 '>
@@ -36,7 +39,7 @@ export const Metrics = async () => {
         }
       />
       <MetricCard
-        title='Rejected'
+        title={t('status.rejected')}
         value={stats.rejected}
         icon={
           <div className='shrink-0 bg-red-50 rounded-lg p-3 '>

@@ -2,6 +2,8 @@
 
 import { forwardRef } from 'react';
 
+import { useTranslations } from 'next-intl';
+
 import type { ActionResponse } from '@/actions/interview-steps';
 import Form, { type FormRef } from '@/components/form';
 import { Field as FieldType } from '@/components/form/types';
@@ -11,13 +13,6 @@ import {
   InterviewStepStatus,
   interviewStepFormSchema,
 } from '@/lib/validators/interview-step';
-
-const DEFAULT_VALUES: InterviewStepFormDTO = {
-  title: '',
-  status: 'waiting',
-  notes: '',
-  scheduledAt: new Date(),
-};
 
 const fields: FieldType<InterviewStepFormDTO>[] = [
   {
@@ -47,19 +42,28 @@ const fields: FieldType<InterviewStepFormDTO>[] = [
 
 type InterviewStepFormProps = {
   action: (formData: InterviewStepFormDTO) => Promise<ActionResponse>;
-  defaultValues?: InterviewStepFormDTO;
+  defaultValues: InterviewStepFormDTO;
+  submitLabel?: string;
   onCancel: () => void;
-  onSuccess?: (note: InterviewStepDTO) => void;
+  onSuccess?: (step: InterviewStepDTO) => void;
 };
 
 export const InterviewStepForm = forwardRef<FormRef, InterviewStepFormProps>(
-  ({ action, defaultValues = DEFAULT_VALUES, onCancel, onSuccess }, ref) => {
+  ({ action, defaultValues, submitLabel, onCancel, onSuccess }, ref) => {
+    const t = useTranslations('generic_errors');
+
     const onSubmit = async (data: InterviewStepFormDTO) => {
-      const result = await action(data);
-      if (result.success && result.step) {
-        onSuccess?.(result.step);
+      try {
+        const result = await action(data);
+        if (result.success && result.step) {
+          onSuccess?.(result.step);
+        }
+        return result;
+      } catch (error) {
+        // The request itself failed, so there is no action response to show.
+        console.error(error);
+        return { success: false, message: t('update_failed') };
       }
-      return result;
     };
 
     return (
@@ -70,6 +74,7 @@ export const InterviewStepForm = forwardRef<FormRef, InterviewStepFormProps>(
         onSubmit={onSubmit}
         schema={interviewStepFormSchema}
         fields={fields}
+        submitLabel={submitLabel}
         onCancel={onCancel}
         btnSize='sm'
       />

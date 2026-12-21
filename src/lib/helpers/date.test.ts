@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { DateTime, Settings } from 'luxon';
 
-import { daysFromNow, formatDate, parseDate } from './date';
+import { MEDIUM_DATE_FORMAT, daysFromNow, formatDate, parseDate } from './date';
 
 const NOW = new Date(2024, 5, 15, 12, 0, 0);
 let originalLocale: string;
@@ -62,6 +62,21 @@ describe('formatDate', () => {
     expect(formatDate(new Date(2024, 0, 5), 'dd/MM/yyyy')).toBe('05/01/2024');
   });
 
+  it.each([
+    ['en', 'Mar 05, 2024'],
+    ['es', '05 mar 2024'],
+  ])('orders the medium format for the locale "%s"', (locale, expected) => {
+    expect(formatDate(new Date(2024, 2, 5), MEDIUM_DATE_FORMAT, locale)).toBe(
+      expected,
+    );
+  });
+
+  it('translates the month of a fixed pattern', () => {
+    expect(formatDate(new Date(2024, 0, 5), 'yyyy LLL dd', 'es')).toBe(
+      '2024 ene 05',
+    );
+  });
+
   it('returns "Invalid DateTime" for an unparseable string', () => {
     expect(formatDate('garbage')).toBe('Invalid DateTime');
   });
@@ -78,6 +93,12 @@ describe('daysFromNow', () => {
 
   it('accepts ISO strings', () => {
     expect(daysFromNow('2024-06-14T12:00:00')).toBe('1 day ago');
+  });
+
+  it('uses the given locale', () => {
+    expect(daysFromNow(new Date(2024, 5, 12, 12, 0, 0), 'es')).toBe(
+      'hace 3 días',
+    );
   });
 
   it('returns null for an invalid date', () => {
