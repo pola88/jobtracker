@@ -22,11 +22,14 @@ import { ActionResponseBase } from '@/lib/types';
 interface DeleteButtonWithConfirmProps {
   onConfirm: () => Promise<ActionResponseBase>;
   className?: string;
+  /** Shows a button with this text instead of only the icon. */
+  label?: string;
 }
 
 export const DeleteButtonWithConfirm = ({
   onConfirm,
   className,
+  label,
 }: DeleteButtonWithConfirmProps) => {
   const t = useTranslations();
   const [isPending, startTransition] = useTransition();
@@ -50,13 +53,14 @@ export const DeleteButtonWithConfirm = ({
     <AlertDialog>
       <AlertDialogTrigger asChild>
         <Button
-          variant='ghost'
-          size='icon'
-          aria-label={t('common.delete')}
+          variant={label ? 'outline' : 'ghost'}
+          size={label ? 'sm' : 'icon'}
+          aria-label={label ?? t('common.delete')}
           isLoading={isPending}
           className={className}
         >
           <Trash2 className='text-destructive' />
+          {label}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

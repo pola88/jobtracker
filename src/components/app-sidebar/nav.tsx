@@ -1,5 +1,8 @@
+import { useFormatter } from 'next-intl';
+
 import {
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
@@ -7,7 +10,12 @@ import { Link } from '@/i18n/navigation';
 
 import { useNavItems } from './use-nav-items';
 
-const Nav = () => {
+type NavProps = {
+  applicationCount: number;
+};
+
+const Nav = ({ applicationCount }: NavProps) => {
+  const format = useFormatter();
   const navItems = useNavItems();
 
   return (
@@ -20,6 +28,11 @@ const Nav = () => {
               <span>{label}</span>
             </Link>
           </SidebarMenuButton>
+          {href === '/interviews' && (
+            <SidebarMenuBadge>
+              {format.number(applicationCount)}
+            </SidebarMenuBadge>
+          )}
         </SidebarMenuItem>
       ))}
     </SidebarMenu>

@@ -46,24 +46,39 @@ export const setTimeOfDay = (day: Date, time: string): Date | null => {
     .toJSDate();
 };
 
+/** "Sep 4", with the year only when it isn't the current one. */
+export const formatShortDate = (
+  date: Date,
+  locale: string,
+  options?: Intl.DateTimeFormatOptions,
+): string => {
+  const isThisYear = parseDate(date).hasSame(DateTime.now(), 'year');
+  return formatDate(
+    date,
+    {
+      ...options,
+      day: 'numeric',
+      month: 'short',
+      ...(!isThisYear && { year: 'numeric' }),
+    },
+    locale,
+  );
+};
+
 /** "today 16:00" for the days around today, "Thu, Sep 24 11:30" for the rest. */
 export const formatDayAndTime = (date: Date, locale: string): string => {
   const dateTime = parseDate(date).reconfigure({ locale });
-  const now = DateTime.now();
-  const daysAway = dateTime
-    .startOf('day')
-    .diff(now.startOf('day'), 'days').days;
+  const today = DateTime.now().startOf('day');
+  const daysAway = dateTime.startOf('day').diff(today, 'days').days;
 
   const day =
     Math.abs(daysAway) <= 1
       ? dateTime.toRelativeCalendar({ unit: 'days' })
-      : dateTime.toLocaleString({
-          weekday: 'short',
-          day: 'numeric',
-          month: 'short',
-          ...(!dateTime.hasSame(now, 'year') && { year: 'numeric' }),
-        });
+      : formatShortDate(date, locale, { weekday: 'short' });
   return `${day} ${dateTime.toFormat(TIME_FORMAT)}`;
 };
+
+export const getDaysSince = (date: Date): number =>
+  Math.floor(DateTime.now().diff(parseDate(date), 'days').days);
 
 export const isPast = (date: Date): boolean => date.getTime() < Date.now();

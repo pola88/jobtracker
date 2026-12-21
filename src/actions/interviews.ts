@@ -1,15 +1,10 @@
 'use server';
 
 import { InterviewStatus } from '@prisma/client';
-import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
+import { invalidateInterviewCaches } from '@/lib/cache-tags';
 import {
-  INTERVIEWS_SIZE_TAG,
-  invalidateInterviewCaches,
-} from '@/lib/cache-tags';
-import {
-  countInterview,
   createInterview,
   deleteInterview,
   findInterviewForUser,
@@ -52,7 +47,6 @@ export async function createInterviewAction(
     });
 
     invalidateInterviewCaches();
-    updateTag(INTERVIEWS_SIZE_TAG);
 
     return {
       success: true,
@@ -121,7 +115,6 @@ export async function deleteInterviewAction(
     await deleteInterview(ref);
 
     invalidateInterviewCaches(ref.id);
-    updateTag(INTERVIEWS_SIZE_TAG);
     return { success: true };
   } catch (error) {
     console.error(error);
@@ -164,11 +157,6 @@ export const getInterviewsAction = async (query: InterviewListQueryInput) => {
   const user = await requireCurrentUser();
   const parsed = interviewListQuerySchema.parse(query);
   return getInterviews({ ...parsed, userId: user.id });
-};
-
-export const countInterviewAction = async () => {
-  const user = await requireCurrentUser();
-  return countInterview(user.id);
 };
 
 export const getMetricAction = async () => {

@@ -20,9 +20,10 @@ import Nav from './nav';
 
 type AppSidebarProps = {
   userEmail: string;
+  applicationCount: number;
 };
 
-export function AppSidebar({ userEmail }: AppSidebarProps) {
+export function AppSidebar({ userEmail, applicationCount }: AppSidebarProps) {
   const t = useTranslations('sidebar');
   const { logout, isLoggingOut } = useLogout();
 
@@ -42,7 +43,7 @@ export function AppSidebar({ userEmail }: AppSidebarProps) {
       <SidebarContent>
         <SidebarGroup>
           <nav aria-label={t('main_nav')}>
-            <Nav />
+            <Nav applicationCount={applicationCount} />
           </nav>
         </SidebarGroup>
       </SidebarContent>

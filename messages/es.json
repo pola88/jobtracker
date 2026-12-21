@@ -136,42 +136,52 @@
     "headers": {
       "actions": "Acciones"
     },
-    "show": "Mostrar",
-    "no_results": "Sin resultados.",
-    "summary": "Mostrando {count, number} de {total, number} filas",
+    "page_size": "Filas por página",
+    "summary": "Mostrando {from, number}–{to, number} de {total, number}",
     "previous_page": "Página anterior",
     "next_page": "Página siguiente"
   },
   "interviews": {
-    "add_application": "Agregar postulación",
-    "metrics": {
-      "total": "Total de postulaciones"
-    },
+    "add_application": "Nueva postulación",
     "page": {
-      "title": "Seguimiento de postulaciones",
-      "description": "Gestiona entrevistas, ofertas e ingresos desde un solo lugar.",
-      "table": {
-        "title": "Postulaciones",
-        "description": "Gestiona y administra tus postulaciones"
-      }
+      "title": "Postulaciones",
+      "description": "{total, number} en total · {active, plural, one {# activa} other {# activas}}"
     },
+    "filters": {
+      "label": "Filtrar por estado",
+      "all": "Todas",
+      "active": "Activas",
+      "applied": "Aplicadas",
+      "stand_by": "Stand by",
+      "closed": "Cerradas"
+    },
+    "search": "Buscar empresa o puesto",
+    "sort": {
+      "label": "Ordenar",
+      "updated": "Últimas actualizadas",
+      "applied": "Últimas postuladas",
+      "company": "Empresa A–Z"
+    },
+    "next_step": {
+      "no_news": "{days, plural, one {Sin novedades hace # día} other {Sin novedades hace # días}}"
+    },
+    "empty": "Todavía no tienes postulaciones.",
+    "no_results": "Ninguna postulación coincide con la búsqueda o el filtro.",
     "columns": {
-      "company": "Compañía",
+      "company": "Empresa",
       "position": "Posición",
       "date": "Postulado",
       "status": "Estado",
-      "link": "Link",
-      "updatedAt": "Actualizado",
-      "actions": "Acciones"
+      "next_step": "Próximo paso"
     },
     "status": {
-      "applied": "Aplicado",
+      "applied": "Aplicada",
       "active": "Activa",
       "stand_by": "Stand by",
-      "not_interested": "No interesado",
-      "rejected": "Rechazado",
+      "not_interested": "No me interesa",
+      "rejected": "Rechazada",
       "ghosted": "Ghosted",
-      "accepted": "Aceptado"
+      "accepted": "Aceptada"
     }
   },
   "interview": {
@@ -196,6 +206,7 @@
         "title": "No encontramos esta postulación",
         "description": "Puede que se haya eliminado o que el link sea incorrecto."
       },
+      "delete": "Eliminar postulación",
       "retry": "Reintentar"
     },
     "form": {

@@ -3,7 +3,6 @@ import { unstable_cache } from 'next/cache';
 import 'server-only';
 
 import {
-  INTERVIEWS_SIZE_TAG,
   INTERVIEWS_TAG,
   interviewNotesTag,
   interviewStepsTag,
@@ -22,8 +21,11 @@ import {
 import {
   InterviewDTO,
   InterviewFormDTO,
+  InterviewListItemDTO,
   InterviewListQuery,
+  STATUS_GROUPS,
   mapInterviewToDTO,
+  mapInterviewToListItemDTO,
 } from '@/lib/validators/interview';
 import {
   InterviewNoteDTO,
@@ -31,6 +33,7 @@ import {
 } from '@/lib/validators/interview-note';
 import {
   InterviewStepDTO,
+  PENDING_STEP_STATUSES,
   mapInterviewStepToDTO,
 } from '@/lib/validators/interview-step';
 
@@ -97,52 +100,76 @@ type GetMetricResult = Record<InterviewStatus, number> & {
   total: number;
 };
 
-interface GetInterviewResult {
-  interviews: InterviewDTO[];
+type ListFilters = UserScoped<Pick<InterviewListQuery, 'group' | 'search'>>;
+
+interface GetInterviewsResult {
+  interviews: InterviewListItemDTO[];
   nextCursor?: string;
+  /** Interviews in every page. */
+  total: number;
 }
 
-export const getInterviews = async ({
+const toListWhere = ({
   userId,
-  ...query
-}: UserScoped<InterviewListQuery>) =>
-  unstable_cache(
-    async (): Promise<GetInterviewResult> => {
-      const { rows, nextCursor } = await findCursorPage(query, (pageArgs) =>
-        prisma.interview.findMany({
-          where: { userId },
-          // Rows can tie on the sorted column. Without a unique one to break the
-          // tie, their order can change between pages and the cursor skips rows.
-          orderBy: [query.sortBy ?? { updatedAt: 'desc' }, { id: 'asc' }],
-          ...pageArgs,
-        }),
-      );
+  group,
+  search,
+}: ListFilters): Prisma.InterviewWhereInput => {
+  const contains = { contains: search, mode: 'insensitive' } as const;
+  return {
+    userId,
+    ...(group && { status: { in: STATUS_GROUPS[group] } }),
+    ...(search && { OR: [{ company: contains }, { position: contains }] }),
+  };
+};
 
-      return {
-        interviews: rows.map(mapInterviewToDTO),
-        nextCursor,
-      };
-    },
-    cursorPageCacheKey('interviews-list', userId, query),
-    {
-      revalidate: false,
-      tags: [INTERVIEWS_TAG],
-    },
-  )();
+const findInterviewsPage = async (query: UserScoped<InterviewListQuery>) => {
+  const where = toListWhere(query);
+  const [page, total] = await Promise.all([
+    findCursorPage(query, (pageArgs) =>
+      prisma.interview.findMany({
+        where,
+        include: {
+          steps: {
+            select: { title: true, scheduledAt: true },
+            where: { status: { in: PENDING_STEP_STATUSES } },
+            orderBy: { scheduledAt: { sort: 'asc', nulls: 'last' } },
+            take: 1,
+          },
+        },
+        // Rows can tie on the sorted column. Without a unique one to break the
+        // tie, their order can change between pages and the cursor skips rows.
+        orderBy: [query.sortBy ?? { updatedAt: 'desc' }, { id: 'asc' }],
+        ...pageArgs,
+      }),
+    ),
+    prisma.interview.count({ where }),
+  ]);
+  return { ...page, total };
+};
 
-export const countInterview = async (userId: string) =>
-  unstable_cache(
-    async () => {
-      return prisma.interview.count({
-        where: { userId },
-      });
-    },
-    ['interviews-count', userId],
-    {
-      revalidate: false,
-      tags: [INTERVIEWS_SIZE_TAG],
-    },
-  )();
+export const getInterviews = async (
+  query: UserScoped<InterviewListQuery>,
+): Promise<GetInterviewsResult> => {
+  const readPage = () => findInterviewsPage(query);
+  // Every text typed in the search would add an entry that is hardly reused.
+  const { rows, nextCursor, total } = query.search
+    ? await readPage()
+    : await unstable_cache(
+        readPage,
+        cursorPageCacheKey(
+          `interviews-list-${query.group ?? 'all'}`,
+          query.userId,
+          query,
+        ),
+        {
+          revalidate: false,
+          tags: [INTERVIEWS_TAG],
+        },
+      )();
+
+  // Cached entries are JSON: mapping them outside the cache restores the dates.
+  return { interviews: rows.map(mapInterviewToListItemDTO), nextCursor, total };
+};
 
 export const getInterviewById = async ({
   id,
@@ -236,6 +263,6 @@ export const getMetric = async (userId: string) =>
     },
     ['metric', userId],
     {
-      tags: [INTERVIEWS_TAG, INTERVIEWS_SIZE_TAG],
+      tags: [INTERVIEWS_TAG],
     },
   )();
