@@ -1,33 +1,5 @@
-import { ActionResponseBase } from '@/lib/types';
+import { postAuthRequest } from '@/lib/auth-request';
 import { LoginSchemaDTO, loginSchema } from '@/lib/validators/auth';
 
-export async function loginAction(
-  values: LoginSchemaDTO,
-): Promise<ActionResponseBase> {
-  try {
-    const parsed = loginSchema.safeParse(values);
-    if (!parsed.success) {
-      return { success: false, message: 'Invalid fields' };
-    }
-
-    const response = await fetch('/api/auth/login', {
-      method: 'POST',
-      body: JSON.stringify({
-        email: parsed.data.email,
-        password: parsed.data.password,
-      }),
-    });
-
-    if (!response.ok) {
-      const payload = await response.json().catch(() => null);
-      return {
-        success: false,
-        message: payload?.message,
-      };
-    }
-    return { success: true };
-  } catch (error) {
-    console.error(error);
-    return { success: false, message: 'Unknown error' };
-  }
-}
+export const loginAction = async (values: LoginSchemaDTO) =>
+  postAuthRequest('/api/auth/login', loginSchema, values);

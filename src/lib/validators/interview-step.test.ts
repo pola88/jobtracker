@@ -1,9 +1,12 @@
 /** @jest-environment node */
 import { InterviewStepStatus } from '@prisma/client';
 
+import { buildInterviewStepRecord } from '@/test-utils/prisma-fixtures';
+
 import {
   interviewStepBaseSchema,
   interviewStepFormSchema,
+  mapInterviewStepToDTO,
 } from './interview-step';
 
 const buildStep = (overrides: Record<string, unknown> = {}) => ({
@@ -86,5 +89,24 @@ describe('interviewStepBaseSchema', () => {
     );
 
     expect(result.error?.issues[0].message).toBe('Interview ID is invalid');
+  });
+});
+
+describe('mapInterviewStepToDTO', () => {
+  it('returns only the DTO fields', () => {
+    expect(mapInterviewStepToDTO(buildInterviewStepRecord())).toEqual({
+      id: 'clstep0000000000000000001',
+      interviewId: 'clint00000000000000000001',
+      title: 'Technical interview',
+      status: 'scheduled',
+      scheduledAt: new Date('2024-03-05T15:00:00.000Z'),
+      notes: undefined,
+    });
+  });
+
+  it('keeps a missing date as null instead of 1970', () => {
+    const step = buildInterviewStepRecord({ scheduledAt: null });
+
+    expect(mapInterviewStepToDTO(step).scheduledAt).toBeNull();
   });
 });

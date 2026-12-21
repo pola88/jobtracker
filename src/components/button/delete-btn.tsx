@@ -3,6 +3,9 @@
 import { Trash2 } from 'lucide-react';
 import { MouseEvent, useCallback, useTransition } from 'react';
 
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
+
 import Button from '@/components/button';
 import {
   AlertDialog,
@@ -14,11 +17,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { ActionResponseBase } from '@/lib/types';
 
 interface DeleteButtonWithConfirmProps {
   title?: string;
   description?: string;
-  onConfirm: () => Promise<void>;
+  onConfirm: () => Promise<ActionResponseBase>;
   className?: string;
 }
 
@@ -34,16 +38,20 @@ export const DeleteButtonWithConfirm = ({
   title = 'Are you absolutely sure?',
   description = 'This action cannot be undone. This will permanently delete it from our servers.',
 }: DeleteButtonWithConfirmProps) => {
+  const t = useTranslations('generic_errors');
   const [isPending, startTransition] = useTransition();
 
   const handleDelete = useCallback(
     (evt: MouseEvent) => {
       evt.stopPropagation();
       startTransition(async () => {
-        await onConfirm();
+        const result = await onConfirm();
+        if (!result.success) {
+          toast.error(t('delete_failed'), { position: 'top-right' });
+        }
       });
     },
-    [onConfirm],
+    [onConfirm, t],
   );
 
   return (

@@ -12,7 +12,6 @@ const PUBLIC_ROUTES = [
   '/api/auth/register',
   '/api/auth/logout',
 ];
-const AUTH_ROUTES = ['/login', '/register'];
 
 const handleI18nRouting = createMiddleware(routing);
 
@@ -48,16 +47,13 @@ export default async function proxy(request: NextRequest) {
       normalizedPathname === route ||
       normalizedPathname.startsWith(`${route}/`),
   );
-  const isAuthRoute = AUTH_ROUTES.includes(normalizedPathname);
 
+  // Only the signature is checked here. Revoked tokens need the database, so
+  // the layouts decide who is signed in; redirecting here would cause a loop.
   if (!decoded?.sub && !isPublicRoute) {
     const loginUrl = new URL(`/${locale}/login`, request.url);
     loginUrl.searchParams.set('redirectTo', pathname);
     return NextResponse.redirect(loginUrl);
-  }
-
-  if (decoded?.sub && isAuthRoute) {
-    return NextResponse.redirect(new URL(`/${locale}/interviews`, request.url));
   }
 
   return response;

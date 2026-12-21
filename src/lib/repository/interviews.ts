@@ -25,8 +25,14 @@ import {
   InterviewListQuery,
   mapInterviewToDTO,
 } from '@/lib/validators/interview';
-import { InterviewNoteDTO } from '@/lib/validators/interview-note';
-import { InterviewStepDTO } from '@/lib/validators/interview-step';
+import {
+  InterviewNoteDTO,
+  mapInterviewNoteToDTO,
+} from '@/lib/validators/interview-note';
+import {
+  InterviewStepDTO,
+  mapInterviewStepToDTO,
+} from '@/lib/validators/interview-step';
 
 const toOptionalDecimal = (value?: number) =>
   value !== undefined ? new Prisma.Decimal(value) : undefined;
@@ -154,14 +160,13 @@ export const getInterviewById = async ({ id, userId }: UserScopedId) =>
 export const getInterviewSteps = async ({
   interviewId,
   userId,
-}: UserScopedInterview) =>
-  unstable_cache(
-    async (): Promise<InterviewStepDTO[]> => {
-      return (await prisma.interviewStep.findMany({
+}: UserScopedInterview): Promise<InterviewStepDTO[]> => {
+  const steps = await unstable_cache(
+    async () =>
+      prisma.interviewStep.findMany({
         where: { interviewId, interview: { userId } },
         orderBy: { createdAt: 'desc' },
-      })) as InterviewStepDTO[];
-    },
+      }),
     ['interview-steps', interviewId, userId],
     {
       revalidate: false,
@@ -169,23 +174,30 @@ export const getInterviewSteps = async ({
     },
   )();
 
+  // Cached entries are JSON: mapping them outside the cache restores the dates.
+  return steps.map(mapInterviewStepToDTO);
+};
+
 export const getInterviewNotes = async ({
   interviewId,
   userId,
-}: UserScopedInterview) =>
-  unstable_cache(
-    async (): Promise<InterviewNoteDTO[]> => {
-      return (await prisma.interviewNote.findMany({
+}: UserScopedInterview): Promise<InterviewNoteDTO[]> => {
+  const notes = await unstable_cache(
+    async () =>
+      prisma.interviewNote.findMany({
         where: { interviewId, interview: { userId } },
         orderBy: { createdAt: 'desc' },
-      })) as InterviewNoteDTO[];
-    },
+      }),
     ['interview-notes', interviewId, userId],
     {
       revalidate: false,
       tags: [interviewNotesTag(interviewId)],
     },
   )();
+
+  // Cached entries are JSON: mapping them outside the cache restores the dates.
+  return notes.map(mapInterviewNoteToDTO);
+};
 
 export const getMetric = async (userId: string) =>
   unstable_cache(

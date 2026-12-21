@@ -13,8 +13,9 @@ export const DeleteBtn = ({ interviewId }: DeleteBtnProps) => {
   const touch = useInterviewStore((state) => state.touch);
 
   const handleDelete = useCallback(async () => {
-    await deleteInterviewAction(interviewId);
-    touch();
+    const result = await deleteInterviewAction(interviewId);
+    if (result.success) touch();
+    return result;
   }, [interviewId, touch]);
 
   return <DeleteButtonWithConfirm onConfirm={handleDelete} />;
