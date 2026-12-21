@@ -4,6 +4,11 @@ import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import {
+  CLIENTS_SIZE_TAG,
+  businessProfileTag,
+  businessProfilesTag,
+} from '@/lib/cache-tags';
+import {
   countClients,
   createBusinessProfile as createBusinessProfileInDb,
   deleteBusinessProfile as deleteBusinessProfileInDb,
@@ -42,12 +47,10 @@ export const createBusinessProfile = async (
       data: parsed.data,
     });
 
-    updateTag(
-      `business-profiles-${businessProfileData.isClient ? 'clients' : 'own'}`,
-    );
+    updateTag(businessProfilesTag(businessProfileData.isClient));
 
     if (businessProfile.isClient) {
-      updateTag('client-size');
+      updateTag(CLIENTS_SIZE_TAG);
     }
 
     return { success: true, businessProfileId: businessProfile.id };
@@ -78,10 +81,8 @@ export const editBusinessProfile = async (
       return { success: false, message: 'Invalid business profile' };
     }
 
-    updateTag(`business-profile-${businessProfile.id}`);
-    updateTag(
-      `business-profiles-${businessProfileData.isClient ? 'clients' : 'own'}`,
-    );
+    updateTag(businessProfileTag(businessProfile.id));
+    updateTag(businessProfilesTag(businessProfileData.isClient));
 
     return {
       success: true,
@@ -103,12 +104,10 @@ export const deleteBusinessProfile = async (
       userId: user.id,
     });
 
-    updateTag(
-      `business-profiles-${businessProfile.isClient ? 'clients' : 'own'}`,
-    );
+    updateTag(businessProfilesTag(businessProfile.isClient));
 
     if (businessProfile.isClient) {
-      updateTag('client-size');
+      updateTag(CLIENTS_SIZE_TAG);
     }
 
     return {

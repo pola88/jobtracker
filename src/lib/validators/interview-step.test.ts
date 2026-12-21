@@ -1,0 +1,90 @@
+/** @jest-environment node */
+import { InterviewStepStatus } from '@prisma/client';
+
+import {
+  interviewStepBaseSchema,
+  interviewStepFormSchema,
+} from './interview-step';
+
+const buildStep = (overrides: Record<string, unknown> = {}) => ({
+  title: 'Tech screen',
+  status: InterviewStepStatus.scheduled,
+  scheduledAt: '2024-05-01T10:00:00.000Z',
+  ...overrides,
+});
+
+describe('interviewStepFormSchema', () => {
+  it('accepts a valid step and coerces scheduledAt to a Date', () => {
+    const result = interviewStepFormSchema.parse(buildStep());
+
+    expect(result.scheduledAt).toEqual(new Date('2024-05-01T10:00:00.000Z'));
+  });
+
+  it('rejects a title shorter than 2 characters', () => {
+    const result = interviewStepFormSchema.safeParse(buildStep({ title: 'a' }));
+
+    expect(result.error?.issues[0]).toMatchObject({
+      path: ['title'],
+      message: 'Title is required',
+    });
+  });
+
+  it.each(Object.values(InterviewStepStatus))(
+    'accepts status "%s"',
+    (status) => {
+      expect(
+        interviewStepFormSchema.safeParse(buildStep({ status })).success,
+      ).toBe(true);
+    },
+  );
+
+  it('rejects an unknown status', () => {
+    const result = interviewStepFormSchema.safeParse(
+      buildStep({ status: 'done' }),
+    );
+
+    expect(result.error?.issues[0].message).toBe('Status is invalid');
+  });
+
+  it('rejects an unparseable scheduledAt', () => {
+    expect(
+      interviewStepFormSchema.safeParse(buildStep({ scheduledAt: 'nope' }))
+        .success,
+    ).toBe(false);
+  });
+
+  it('trims notes', () => {
+    expect(
+      interviewStepFormSchema.parse(buildStep({ notes: '  bring laptop  ' }))
+        .notes,
+    ).toBe('bring laptop');
+  });
+
+  it.each([undefined, '', '   '])('turns notes %p into undefined', (notes) => {
+    expect(interviewStepFormSchema.parse(buildStep({ notes })).notes).toBe(
+      undefined,
+    );
+  });
+
+  it('strips id and interviewId from the output', () => {
+    const result = interviewStepFormSchema.parse(
+      buildStep({ id: 'x', interviewId: 'y' }),
+    );
+
+    expect(result).not.toHaveProperty('id');
+    expect(result).not.toHaveProperty('interviewId');
+  });
+});
+
+describe('interviewStepBaseSchema', () => {
+  it('rejects a non-uuid interviewId', () => {
+    const result = interviewStepBaseSchema.safeParse(
+      buildStep({
+        id: '3f1c2b9a-8d4e-4f6a-9b1c-2d3e4f5a6b7c',
+        interviewId: 'nope',
+      }),
+    );
+
+    expect(result.error?.issues[0].message).toBe('Interview ID is invalid');
+  });
+});

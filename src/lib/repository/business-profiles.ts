@@ -1,7 +1,17 @@
 import { unstable_cache } from 'next/cache';
 import 'server-only';
 
+import {
+  CLIENTS_SIZE_TAG,
+  businessProfileTag,
+  businessProfilesTag,
+} from '@/lib/cache-tags';
 import { prisma } from '@/lib/prisma';
+import {
+  cursorPageCacheKey,
+  findCursorPage,
+} from '@/lib/repository/pagination';
+import { UserScoped, UserScopedId } from '@/lib/repository/types';
 import {
   BusinessProfileDTO,
   BusinessProfileFormDTO,
@@ -27,13 +37,12 @@ const toBusinessProfileData = (data: BusinessProfileFormDTO) => ({
   customFields: data.customFields,
 });
 
+type BusinessProfileInput = { data: BusinessProfileFormDTO };
+
 export const createBusinessProfile = async ({
   userId,
   data,
-}: {
-  userId: string;
-  data: BusinessProfileFormDTO;
-}) =>
+}: UserScoped<BusinessProfileInput>) =>
   prisma.businessProfile.create({
     data: {
       ...toBusinessProfileData(data),
@@ -45,28 +54,16 @@ export const updateBusinessProfile = async ({
   id,
   userId,
   data,
-}: {
-  id: string;
-  userId: string;
-  data: BusinessProfileFormDTO;
-}) =>
+}: UserScopedId & BusinessProfileInput) =>
   prisma.businessProfile.update({
     where: { id, userId },
     data: toBusinessProfileData(data),
   });
 
-export const deleteBusinessProfile = async ({
-  id,
-  userId,
-}: {
-  id: string;
-  userId: string;
-}) =>
+export const deleteBusinessProfile = async ({ id, userId }: UserScopedId) =>
   prisma.businessProfile.delete({
     where: { id, userId },
   });
-
-type GetClientsProps = ClientListQuery & { userId: string };
 
 interface GetClientsResult {
   clients: BusinessProfileDTO[];
@@ -82,43 +79,32 @@ export const countClients = async (userId: string): Promise<number> =>
     },
     ['client-size', userId],
     {
-      tags: ['client-size'],
+      tags: [CLIENTS_SIZE_TAG],
     },
   )();
 
 export const getClients = async ({
   userId,
-  cursor,
-  pageSize,
-  sortBy,
-}: GetClientsProps): Promise<GetClientsResult> =>
+  ...query
+}: UserScoped<ClientListQuery>): Promise<GetClientsResult> =>
   unstable_cache(
     async () => {
-      const clients = await prisma.businessProfile.findMany({
-        where: { userId, isClient: true },
-        orderBy: sortBy ?? { updatedAt: 'desc' },
-        take: pageSize + 1,
-        cursor: cursor ? { id: cursor } : undefined,
-        skip: cursor ? 1 : 0,
-      });
-      const hasMore = clients.length > pageSize;
-      const sliced = hasMore ? clients.slice(0, pageSize) : clients;
-      const nextCursor = hasMore ? sliced[sliced.length - 1]?.id : undefined;
+      const { rows, nextCursor } = await findCursorPage(query, (pageArgs) =>
+        prisma.businessProfile.findMany({
+          where: { userId, isClient: true },
+          orderBy: query.sortBy ?? { updatedAt: 'desc' },
+          ...pageArgs,
+        }),
+      );
 
       return {
-        clients: sliced.map(mapBusinessProfileToDTO),
+        clients: rows.map(mapBusinessProfileToDTO),
         nextCursor,
       };
     },
-    [
-      'clients',
-      userId,
-      cursor?.toString() || 'empty',
-      pageSize.toString(),
-      JSON.stringify(sortBy),
-    ],
+    cursorPageCacheKey('clients', userId, query),
     {
-      tags: ['business-profiles-clients'],
+      tags: [businessProfilesTag(true)],
     },
   )();
 
@@ -135,17 +121,14 @@ export const getOwnBusinessProfile = async (
     },
     [`business-profiles`, userId],
     {
-      tags: [`business-profiles-own`],
+      tags: [businessProfilesTag(false)],
     },
   )();
 
 export const getBusinessProfile = async ({
   id,
   userId,
-}: {
-  id: string;
-  userId: string;
-}): Promise<BusinessProfileDTO | null> =>
+}: UserScopedId): Promise<BusinessProfileDTO | null> =>
   unstable_cache(
     async () => {
       const businessProfile = await prisma.businessProfile.findFirst({
@@ -156,6 +139,6 @@ export const getBusinessProfile = async ({
     },
     [`business-profile-${id}`, userId],
     {
-      tags: [`business-profile-${id}`],
+      tags: [businessProfileTag(id)],
     },
   )();

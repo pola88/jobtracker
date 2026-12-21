@@ -2,7 +2,16 @@ import { Prisma } from '@prisma/client';
 import { unstable_cache } from 'next/cache';
 import 'server-only';
 
+import {
+  INVOICE_LINE_ITEMS_SIZE_TAG,
+  INVOICE_LINE_ITEMS_TAG,
+} from '@/lib/cache-tags';
 import { prisma } from '@/lib/prisma';
+import {
+  cursorPageCacheKey,
+  findCursorPage,
+} from '@/lib/repository/pagination';
+import { UserScoped, UserScopedId } from '@/lib/repository/types';
 import {
   InvoiceLineItemDTO,
   InvoiceLineItemFormDTO,
@@ -16,67 +25,47 @@ const toInvoiceLineItemData = (data: InvoiceLineItemFormDTO) => ({
   rate: new Prisma.Decimal(data.rate),
 });
 
-export type GetInvoiceLineItemsProps = InvoiceLineItemListQuery & {
-  userId: string;
-};
-
 interface GetInvoiceLineItemsResult {
   invoiceLineItems: InvoiceLineItemDTO[];
   nextCursor?: string;
 }
 
-interface IdAndUserIdProps {
-  id: string;
-  userId: string;
-}
-
-export const getOne = async ({ id, userId }: IdAndUserIdProps) =>
+export const findInvoiceLineItemForUser = async ({
+  id,
+  userId,
+}: UserScopedId) =>
   prisma.invoiceLineItem.findUnique({
     where: { id, userId },
   });
 
-export const deleteInvoiceLineItem = async ({ id, userId }: IdAndUserIdProps) =>
+export const deleteInvoiceLineItem = async ({ id, userId }: UserScopedId) =>
   prisma.invoiceLineItem.delete({
     where: { id, userId },
   });
 
 export const getInvoiceLineItems = async ({
   userId,
-  cursor,
-  pageSize,
-  sortBy,
-}: GetInvoiceLineItemsProps) =>
+  ...query
+}: UserScoped<InvoiceLineItemListQuery>) =>
   unstable_cache(
     async (): Promise<GetInvoiceLineItemsResult> => {
-      const rows = await prisma.invoiceLineItem.findMany({
-        where: {
-          userId,
-        },
-        orderBy: sortBy ?? { updatedAt: 'desc' },
-        take: pageSize + 1,
-        cursor: cursor ? { id: cursor } : undefined,
-        skip: cursor ? 1 : 0,
-      });
-
-      const hasMore = rows.length > pageSize;
-      const sliced = hasMore ? rows.slice(0, pageSize) : rows;
-      const nextCursor = hasMore ? sliced[sliced.length - 1]?.id : undefined;
+      const { rows, nextCursor } = await findCursorPage(query, (pageArgs) =>
+        prisma.invoiceLineItem.findMany({
+          where: { userId },
+          orderBy: query.sortBy ?? { updatedAt: 'desc' },
+          ...pageArgs,
+        }),
+      );
 
       return {
-        invoiceLineItems: sliced.map(mapInvoiceLineItemToDTO),
+        invoiceLineItems: rows.map(mapInvoiceLineItemToDTO),
         nextCursor,
       };
     },
-    [
-      'invoice-line-items-list',
-      userId,
-      cursor?.toString() || 'empty',
-      pageSize.toString(),
-      JSON.stringify(sortBy),
-    ],
+    cursorPageCacheKey('invoice-line-items-list', userId, query),
     {
       revalidate: false,
-      tags: ['invoice-line-items'],
+      tags: [INVOICE_LINE_ITEMS_TAG],
     },
   )();
 
@@ -90,17 +79,14 @@ export const countInvoiceLineItems = async (userId: string) =>
     ['invoice-line-items', userId],
     {
       revalidate: false,
-      tags: ['invoice-line-items-size'],
+      tags: [INVOICE_LINE_ITEMS_SIZE_TAG],
     },
   )();
 
 export const createInvoiceLineItem = async ({
   userId,
   data,
-}: {
-  userId: string;
-  data: InvoiceLineItemFormDTO;
-}) =>
+}: UserScoped<{ data: InvoiceLineItemFormDTO }>) =>
   prisma.invoiceLineItem.create({
     data: {
       ...toInvoiceLineItemData(data),

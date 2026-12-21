@@ -3,10 +3,14 @@ import bcrypt from 'bcryptjs';
 import type { ResponseCookies } from 'next/dist/server/web/spec-extension/cookies';
 import { cookies } from 'next/headers';
 
+import { AUTH_COOKIE_NAME } from '@/lib/edge-auth';
 import { AuthTokenPayload, signJwt, verifyJwt } from '@/lib/jwt';
-import { prisma } from '@/lib/prisma';
+import {
+  findUserByEmail,
+  findUserById,
+  incrementUserTokenVersion,
+} from '@/lib/repository/users';
 
-export const AUTH_COOKIE_NAME = 'jobtrack_token';
 const cookieConfig = {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
@@ -38,12 +42,6 @@ export async function verifyCredentials(email: string, password: string) {
   return user && isValid ? user : null;
 }
 
-export async function findUserByEmail(email: string) {
-  return prisma.user.findUnique({
-    where: { email: email.toLowerCase() },
-  });
-}
-
 export function createAuthToken(
   user: Pick<User, 'id' | 'email' | 'tokenVersion'>,
 ) {
@@ -52,10 +50,7 @@ export function createAuthToken(
 
 /** Invalidates every token issued for the user (e.g. on logout). */
 export async function revokeUserTokens(userId: string) {
-  await prisma.user.update({
-    where: { id: userId },
-    data: { tokenVersion: { increment: 1 } },
-  });
+  await incrementUserTokenVersion(userId);
 }
 
 export async function persistAuthToken(token: string, jar?: CookieJar) {
@@ -78,17 +73,14 @@ export async function getCurrentUser() {
   const decoded = decodeAuthToken(token);
   if (!decoded?.sub) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: decoded.sub },
-  });
+  const user = await findUserById(decoded.sub);
   if (!user || user.tokenVersion !== decoded.ver) return null;
 
   return user;
 }
 
 export async function getTokenFromCookie() {
-  const token = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
-  return token;
+  return (await cookies()).get(AUTH_COOKIE_NAME)?.value;
 }
 
 export async function requireCurrentUser() {

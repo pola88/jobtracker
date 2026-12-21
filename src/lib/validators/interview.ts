@@ -1,13 +1,19 @@
-import { CompensationType, InterviewStatus } from '@prisma/client';
-import { Interview } from '@prisma/client';
+import { CompensationType, Interview, InterviewStatus } from '@prisma/client';
 import { z } from 'zod';
 
+import { entityIdSchema } from '@/lib/validators/id';
 import { createListQuerySchema } from '@/lib/validators/list-query';
 
 export const CURRENCIES = ['USD', 'ARS', 'EUR', 'GBP'] as const;
 
+// 0 and empty input both mean "not set".
+const optionalCompensationSchema = z.coerce
+  .number()
+  .optional()
+  .transform((value) => value || undefined);
+
 export const interviewBaseSchema = z.object({
-  id: z.uuid(),
+  id: entityIdSchema(),
   company: z.string().min(2, 'La empresa es obligatoria'),
   position: z.string().optional().nullable(),
   recruiter: z
@@ -17,28 +23,16 @@ export const interviewBaseSchema = z.object({
     .transform((value) => value?.trim() || null),
   date: z.coerce.date({ error: 'La fecha es obligatoria' }),
   compensationType: z.enum(CompensationType),
-  compensationLower: z.coerce
-    .number()
-    .optional()
-    .transform((value) => {
-      if (!value) return undefined;
-      const parsed = Number(value);
-      return Number.isFinite(parsed) ? parsed : undefined;
-    }),
-  compensationUpper: z.coerce
-    .number()
-    .optional()
-    .transform((value) => {
-      if (!value) return undefined;
-      const parsed = Number(value);
-      return Number.isFinite(parsed) ? parsed : undefined;
-    }),
+  compensationLower: optionalCompensationSchema,
+  compensationUpper: optionalCompensationSchema,
   currency: z.enum(CURRENCIES),
   status: z.enum(InterviewStatus, {
     error: 'El estado es obligatorio',
   }),
   link: z
     .url({ protocol: /^https?$/ })
+    .or(z.literal(''))
+    .transform((value) => value || null)
     .optional()
     .nullable(),
   createdAt: z.coerce.date(),
@@ -73,13 +67,16 @@ export const interviewListQuerySchema = createListQuerySchema(
 export type InterviewListQueryInput = z.input<typeof interviewListQuerySchema>;
 export type InterviewListQuery = z.infer<typeof interviewListQuerySchema>;
 
+const toOptionalNumber = (value: Interview['compensationLower']) =>
+  value === null ? undefined : Number(value);
+
 export function mapInterviewToDTO(interview: Interview): InterviewDTO {
   const { userId: _userId, ...rest } = interview;
   return {
     ...rest,
     currency: getCurrency(interview.currency),
-    compensationUpper: Number(interview.compensationUpper),
-    compensationLower: Number(interview.compensationLower),
+    compensationUpper: toOptionalNumber(interview.compensationUpper),
+    compensationLower: toOptionalNumber(interview.compensationLower),
     date: new Date(interview.date),
     createdAt: new Date(interview.createdAt),
     updatedAt: new Date(interview.updatedAt),

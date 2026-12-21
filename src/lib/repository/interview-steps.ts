@@ -2,13 +2,21 @@ import 'server-only';
 
 import { prisma } from '@/lib/prisma';
 import { touchInterview } from '@/lib/repository/interviews';
+import { UserScopedInterview } from '@/lib/repository/types';
 import { InterviewStepFormDTO } from '@/lib/validators/interview-step';
+
+type InterviewStepRef = UserScopedInterview & { stepId: string };
 
 const toInterviewStepData = (data: InterviewStepFormDTO) => ({
   title: data.title,
   scheduledAt: data.scheduledAt,
   status: data.status,
   notes: data.notes,
+});
+
+const stepWhere = ({ stepId, interviewId, userId }: InterviewStepRef) => ({
+  id: stepId,
+  interview: { id: interviewId, userId },
 });
 
 export const createInterviewStep = async ({
@@ -25,67 +33,23 @@ export const createInterviewStep = async ({
     await touchInterview(interviewId, tx);
   });
 
-export const findInterviewStepForUser = async ({
-  stepId,
-  interviewId,
-  userId,
-}: {
-  stepId: string;
-  interviewId: string;
-  userId: string;
-}) =>
+export const findInterviewStepForUser = async (ref: InterviewStepRef) =>
   prisma.interviewStep.findFirst({
-    where: {
-      id: stepId,
-      interview: { id: interviewId, userId },
-    },
+    where: stepWhere(ref),
     select: { id: true, interviewId: true },
   });
 
 export const updateInterviewStep = async ({
-  stepId,
-  interviewId,
-  userId,
   data,
-}: {
-  stepId: string;
-  interviewId: string;
-  userId: string;
-  data: InterviewStepFormDTO;
-}) =>
+  ...ref
+}: InterviewStepRef & { data: InterviewStepFormDTO }) =>
   prisma.interviewStep.update({
-    where: { id: stepId, interview: { id: interviewId, userId } },
+    where: stepWhere(ref),
     data: toInterviewStepData(data),
   });
 
-export const findInterviewStepByIdForUser = async ({
-  stepId,
-  interviewId,
-  userId,
-}: {
-  stepId: string;
-  interviewId: string;
-  userId: string;
-}) =>
-  prisma.interviewStep.findFirst({
-    where: {
-      id: stepId,
-      interview: { id: interviewId, userId },
-    },
-  });
-
-export const deleteInterviewStep = async ({
-  stepId,
-  interviewId,
-  userId,
-}: {
-  stepId: string;
-  interviewId: string;
-  userId: string;
-}) =>
+export const deleteInterviewStep = async (ref: InterviewStepRef) =>
   prisma.$transaction(async (tx) => {
-    await tx.interviewStep.delete({
-      where: { id: stepId, interview: { id: interviewId, userId } },
-    });
-    await touchInterview(interviewId, tx);
+    await tx.interviewStep.delete({ where: stepWhere(ref) });
+    await touchInterview(ref.interviewId, tx);
   });

@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+import { entityIdSchema } from '@/lib/validators/id';
+
 export const interviewNoteBaseSchema = z.object({
-  id: z.uuid('ID is invalid'),
-  interviewId: z.uuid('Interview ID is invalid'),
+  id: entityIdSchema('ID is invalid'),
+  interviewId: entityIdSchema('Interview ID is invalid'),
   content: z
     .string()
     .min(3, 'Note must be at least 3 characters')

@@ -1,8 +1,7 @@
 import createMiddleware from 'next-intl/middleware';
 import { type NextRequest, NextResponse } from 'next/server';
 
-import { AUTH_COOKIE_NAME } from '@/lib/auth';
-import { verifyTokenOnEdge } from '@/lib/edge-auth';
+import { AUTH_COOKIE_NAME, verifyTokenOnEdge } from '@/lib/edge-auth';
 
 import { routing } from './i18n/routing';
 

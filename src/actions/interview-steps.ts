@@ -7,7 +7,6 @@ import { interviewStepsTag, invalidateInterviewCaches } from '@/lib/cache-tags';
 import {
   createInterviewStep,
   deleteInterviewStep,
-  findInterviewStepByIdForUser,
   findInterviewStepForUser,
   updateInterviewStep as updateInterviewStepInDb,
 } from '@/lib/repository/interview-steps';
@@ -105,7 +104,7 @@ export async function deleteInterviewStepAction({
 }: DeleteInterviewStepAttrs) {
   try {
     const user = await requireCurrentUser();
-    const step = await findInterviewStepByIdForUser({
+    const step = await findInterviewStepForUser({
       stepId,
       interviewId,
       userId: user.id,

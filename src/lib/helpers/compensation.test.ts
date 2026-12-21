@@ -46,4 +46,36 @@ describe('formatCompensation', () => {
     );
     expect(result.endsWith('/h')).toBe(true);
   });
+
+  it('returns "Sin definir" when lower compensation is zero', () => {
+    expect(
+      formatCompensation(
+        buildInterview({
+          compensationLower: 0 as never,
+          compensationUpper: 70000 as never,
+        }),
+      ),
+    ).toBe('Sin definir');
+  });
+
+  it('formats with USD when currency is null', () => {
+    const withNull = formatCompensation(
+      buildInterview({ currency: null, compensationLower: 1000 as never }),
+    );
+    const withUsd = formatCompensation(
+      buildInterview({ currency: 'USD', compensationLower: 1000 as never }),
+    );
+    expect(withNull).toBe(withUsd);
+  });
+
+  it('formats with the interview currency', () => {
+    const eur = formatCompensation(
+      buildInterview({ currency: 'EUR', compensationLower: 1000 as never }),
+    );
+    const usd = formatCompensation(
+      buildInterview({ currency: 'USD', compensationLower: 1000 as never }),
+    );
+    expect(eur).not.toBe(usd);
+    expect(normalize(eur)).toMatch(/1\.000/);
+  });
 });

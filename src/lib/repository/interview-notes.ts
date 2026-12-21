@@ -2,10 +2,18 @@ import 'server-only';
 
 import { prisma } from '@/lib/prisma';
 import { touchInterview } from '@/lib/repository/interviews';
+import { UserScopedInterview } from '@/lib/repository/types';
 import { InterviewNoteFormDTO } from '@/lib/validators/interview-note';
+
+type InterviewNoteRef = UserScopedInterview & { noteId: string };
 
 const toInterviewNoteData = (data: InterviewNoteFormDTO) => ({
   content: data.content,
+});
+
+const noteWhere = ({ noteId, interviewId, userId }: InterviewNoteRef) => ({
+  id: noteId,
+  interview: { id: interviewId, userId },
 });
 
 export const createInterviewNote = async ({
@@ -24,52 +32,19 @@ export const createInterviewNote = async ({
   });
 
 export const updateInterviewNote = async ({
-  noteId,
-  interviewId,
-  userId,
   data,
-}: {
-  noteId: string;
-  interviewId: string;
-  userId: string;
-  data: InterviewNoteFormDTO;
-}) =>
+  ...ref
+}: InterviewNoteRef & { data: InterviewNoteFormDTO }) =>
   prisma.interviewNote.update({
-    where: {
-      id: noteId,
-      interview: { id: interviewId, userId },
-    },
+    where: noteWhere(ref),
     data: toInterviewNoteData(data),
   });
 
-export const findInterviewNoteForUser = async ({
-  noteId,
-  interviewId,
-  userId,
-}: {
-  noteId: string;
-  interviewId: string;
-  userId: string;
-}) =>
-  prisma.interviewNote.findFirst({
-    where: {
-      id: noteId,
-      interview: { id: interviewId, userId },
-    },
-  });
+export const findInterviewNoteForUser = async (ref: InterviewNoteRef) =>
+  prisma.interviewNote.findFirst({ where: noteWhere(ref) });
 
-export const deleteInterviewNote = async ({
-  noteId,
-  interviewId,
-  userId,
-}: {
-  noteId: string;
-  interviewId: string;
-  userId: string;
-}) =>
+export const deleteInterviewNote = async (ref: InterviewNoteRef) =>
   prisma.$transaction(async (tx) => {
-    await tx.interviewNote.delete({
-      where: { id: noteId, interview: { id: interviewId, userId } },
-    });
-    await touchInterview(interviewId, tx);
+    await tx.interviewNote.delete({ where: noteWhere(ref) });
+    await touchInterview(ref.interviewId, tx);
   });
