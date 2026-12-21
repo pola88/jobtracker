@@ -1,10 +1,17 @@
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { redirect } from 'next/navigation';
+
+import { getCurrentUser } from '@/lib/auth';
 
 const UnauthenticatedLayout = async ({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) => {
+  if (await getCurrentUser()) {
+    redirect(`/${await getLocale()}/interviews`);
+  }
+
   const t = await getTranslations('home.page');
   return (
     <div className='grid min-h-screen grid-cols-1 lg:grid-cols-2'>
