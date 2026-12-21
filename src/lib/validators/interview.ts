@@ -1,4 +1,9 @@
-import { CompensationType, Interview, InterviewStatus } from '@prisma/client';
+import {
+  CompensationType,
+  Interview,
+  InterviewStatus,
+  InterviewStep,
+} from '@prisma/client';
 import { z } from 'zod';
 
 import { entityIdSchema } from '@/lib/validators/id';
@@ -67,9 +72,32 @@ export const INTERVIEW_SORTABLE_FIELDS = [
   'createdAt',
 ] as const;
 
+export const statusGroupSchema = z.enum([
+  'active',
+  'applied',
+  'stand_by',
+  'closed',
+]);
+
+export type StatusGroup = z.infer<typeof statusGroupSchema>;
+
+/** Filters of the list. Together they cover every status. */
+export const STATUS_GROUPS = {
+  active: ['active'],
+  applied: ['applied'],
+  stand_by: ['stand_by'],
+  closed: ['accepted', 'rejected', 'not_interested', 'ghosted'],
+} satisfies Record<StatusGroup, InterviewStatus[]>;
+
+export const MAX_SEARCH_LENGTH = 100;
+
 export const interviewListQuerySchema = createListQuerySchema(
   INTERVIEW_SORTABLE_FIELDS,
-);
+).extend({
+  group: statusGroupSchema.optional(),
+  /** Text to find in the company or the position. */
+  search: z.string().trim().max(MAX_SEARCH_LENGTH).optional(),
+});
 
 export type InterviewListQueryInput = z.input<typeof interviewListQuerySchema>;
 export type InterviewListQuery = z.infer<typeof interviewListQuerySchema>;
@@ -87,5 +115,27 @@ export function mapInterviewToDTO(interview: Interview): InterviewDTO {
     date: new Date(interview.date),
     createdAt: new Date(interview.createdAt),
     updatedAt: new Date(interview.updatedAt),
+  };
+}
+
+/** An application in the list, with its first step that has no result yet. */
+export type InterviewListItemDTO = InterviewDTO & {
+  nextStep: Pick<InterviewStep, 'title' | 'scheduledAt'> | null;
+};
+
+export function mapInterviewToListItemDTO({
+  steps: [nextStep],
+  ...interview
+}: Interview & {
+  steps: Pick<InterviewStep, 'title' | 'scheduledAt'>[];
+}): InterviewListItemDTO {
+  return {
+    ...mapInterviewToDTO(interview),
+    nextStep: nextStep
+      ? {
+          title: nextStep.title,
+          scheduledAt: nextStep.scheduledAt && new Date(nextStep.scheduledAt),
+        }
+      : null,
   };
 }

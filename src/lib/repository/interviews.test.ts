@@ -17,7 +17,11 @@ import {
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    interview: { findFirst: jest.fn(), findMany: jest.fn() },
+    interview: {
+      count: jest.fn(),
+      findFirst: jest.fn(),
+      findMany: jest.fn(),
+    },
     interviewNote: { findMany: jest.fn() },
     interviewStep: { findMany: jest.fn() },
   },
@@ -30,22 +34,68 @@ jest.mock('next/cache', () => ({
 }));
 
 describe('getInterviews', () => {
-  it('breaks ties by id, so pages never skip or repeat rows', async () => {
-    const findMany = jest.mocked(prisma.interview.findMany);
-    findMany.mockResolvedValue([]);
+  const findMany = jest.mocked(prisma.interview.findMany);
+  const count = jest.mocked(prisma.interview.count);
+  const OWNER_QUERY = { userId: 'owner-id', pageSize: 10 };
 
-    await getInterviews({
-      userId: 'owner-id',
-      pageSize: 10,
-      sortBy: { status: 'asc' },
-    });
+  beforeEach(() => {
+    findMany.mockResolvedValue([]);
+    count.mockResolvedValue(0);
+  });
+
+  it('breaks ties by id, so pages never skip or repeat rows', async () => {
+    await getInterviews({ ...OWNER_QUERY, sortBy: { status: 'asc' } });
 
     expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { userId: 'owner-id' },
-        orderBy: [{ status: 'asc' }, { id: 'asc' }],
-      }),
+      expect.objectContaining({ orderBy: [{ status: 'asc' }, { id: 'asc' }] }),
     );
+  });
+
+  const contains = { contains: 'acme', mode: 'insensitive' };
+  const matchesText = { OR: [{ company: contains }, { position: contains }] };
+  const isClosed = {
+    status: { in: ['accepted', 'rejected', 'not_interested', 'ghosted'] },
+  };
+
+  it.each([
+    ['nothing', {}, {}],
+    ['a status group', { group: 'closed' }, isClosed],
+    ['a text', { search: 'acme' }, matchesText],
+    [
+      'both',
+      { group: 'closed', search: 'acme' },
+      { ...isClosed, ...matchesText },
+    ],
+  ] as const)(
+    'filters the rows and the total of the owner by %s',
+    async (_case, filters, where) => {
+      await getInterviews({ ...OWNER_QUERY, ...filters });
+
+      const scopedWhere = { userId: 'owner-id', ...where };
+      expect(findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: scopedWhere }),
+      );
+      expect(count).toHaveBeenCalledWith({ where: scopedWhere });
+    },
+  );
+
+  it('returns the next step with Date values on a cache hit', async () => {
+    const record = buildInterviewRecord();
+    const { title, scheduledAt } = buildInterviewStepRecord();
+    findMany.mockResolvedValue([
+      { ...record, steps: [{ title, scheduledAt }] },
+      { ...record, id: 'without-steps', steps: [] },
+    ] as never);
+    count.mockResolvedValue(2);
+
+    await expect(getInterviews(OWNER_QUERY)).resolves.toEqual({
+      interviews: [
+        { ...mapInterviewToDTO(record), nextStep: { title, scheduledAt } },
+        { ...mapInterviewToDTO(record), id: 'without-steps', nextStep: null },
+      ],
+      nextCursor: undefined,
+      total: 2,
+    });
   });
 });
 

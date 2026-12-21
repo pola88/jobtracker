@@ -15,14 +15,13 @@ jest.mock('next/navigation');
 jest.mock('sonner', () => ({ toast: { error: jest.fn() } }));
 
 const originalFetch = global.fetch;
-const originalMatchMedia = window.matchMedia;
 
 const renderSidebar = (pathname: string, locale: 'en' | 'es' = 'es') => {
   const router = mockRouter();
   jest.mocked(usePathname).mockReturnValue(pathname);
   renderWithIntl(
     <SidebarProvider>
-      <AppSidebar userEmail='ana@example.com' />
+      <AppSidebar userEmail='ana@example.com' applicationCount={38} />
       <MobileNav />
     </SidebarProvider>,
     locale,
@@ -37,17 +36,11 @@ const clickLogout = (index: number) =>
 
 beforeEach(() => {
   global.fetch = jest.fn().mockResolvedValue({ ok: true });
-  window.matchMedia = jest.fn().mockReturnValue({
-    matches: false,
-    addEventListener: jest.fn(),
-    removeEventListener: jest.fn(),
-  });
 });
 
 afterEach(() => {
   jest.restoreAllMocks();
   global.fetch = originalFetch;
-  window.matchMedia = originalMatchMedia;
 });
 
 // jsdom doesn't apply CSS, so both the sidebar and the mobile bar are rendered.
@@ -109,8 +102,9 @@ describe.each(NAVIGATIONS)('%s', (_name, index) => {
   });
 });
 
-it('shows whose session is open', () => {
+it('shows whose session is open and how many applications it has', () => {
   renderSidebar('/es/interviews');
 
   expect(screen.getByText('ana@example.com')).toBeInTheDocument();
+  expect(screen.getByText('38')).toBeInTheDocument();
 });

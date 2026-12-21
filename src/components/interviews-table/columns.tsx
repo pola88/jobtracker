@@ -1,27 +1,24 @@
-'use client';
-
 import { ColumnDef } from '@tanstack/react-table';
-import { ExternalLink } from 'lucide-react';
 
 import { CompanyAvatar } from '@/components/company-avatar';
 import { styles } from '@/components/data-table/styles';
 import { InterviewStatus } from '@/components/interview-status';
 import { Link } from '@/i18n/navigation';
-import { daysFromNow, formatDate } from '@/lib/helpers/date';
+import { formatShortDate } from '@/lib/helpers/date';
 import { type TFunction } from '@/lib/types';
-import { InterviewDTO } from '@/lib/validators/interview';
+import { InterviewListItemDTO } from '@/lib/validators/interview';
 
-import { SortHeader } from '../data-table/sort-header';
 import { InterviewActions } from './actions';
+import { NextStep } from './next-step';
 
 export const getColumns = (
   t: TFunction,
   tTable: TFunction,
   locale: string,
-): ColumnDef<InterviewDTO>[] => [
+): ColumnDef<InterviewListItemDTO>[] => [
   {
     accessorKey: 'company',
-    header: ({ column }) => <SortHeader column={column} text={t('company')} />,
+    header: t('company'),
     cell: ({ row }) => (
       <Link
         href={`/interviews/${row.original.id}`}
@@ -39,67 +36,38 @@ export const getColumns = (
   {
     accessorKey: 'position',
     header: t('position'),
-    cell: ({ row }) => row.original.position || '-',
   },
   {
     accessorKey: 'date',
-    header: ({ column }) => <SortHeader column={column} text={t('date')} />,
-    cell: ({ row }) => {
-      return (
-        <span>{formatDate(row.original.date, 'yyyy LLL dd', locale)}</span>
-      );
-    },
+    header: t('date'),
+    cell: ({ row }) => (
+      <span className='text-muted-foreground'>
+        {formatShortDate(row.original.date, locale)}
+      </span>
+    ),
   },
   {
     accessorKey: 'status',
-    header: ({ column }) => <SortHeader column={column} text={t('status')} />,
-    enableSorting: true,
-    cell: ({ row }) => {
-      return (
-        <InterviewStatus
-          // Remounts when the status was changed elsewhere, like in the modal.
-          key={`${row.original.id}-${row.original.status}`}
-          interviewId={row.original.id}
-          status={row.original.status}
-        />
-      );
-    },
-  },
-  {
-    accessorKey: 'link',
-    header: t('link'),
-    cell: ({ row }) => {
-      return row.original.link ? (
-        <a
-          target='_blank'
-          href={row.original.link}
-          rel='noopener noreferrer'
-          onClick={(evt) => evt.stopPropagation()}
-          className='flex gap-2 items-center'
-        >
-          {t('link')} <ExternalLink className='h-4 w-4' />
-        </a>
-      ) : (
-        '-'
-      );
-    },
-  },
-  {
-    accessorKey: 'updatedAt',
-    header: ({ column }) => (
-      <SortHeader column={column} text={t('updatedAt')} />
+    header: t('status'),
+    cell: ({ row }) => (
+      <InterviewStatus
+        // Remounts when the status was changed elsewhere.
+        key={`${row.original.id}-${row.original.status}`}
+        interviewId={row.original.id}
+        status={row.original.status}
+      />
     ),
-    cell: ({ row }) => {
-      return <span>{daysFromNow(row.original.updatedAt, locale)}</span>;
-    },
   },
   {
-    accessorKey: '',
-    header: tTable('actions'),
-    cell: ({ row }) => {
-      return (
-        <InterviewActions className={styles.actions} interview={row.original} />
-      );
-    },
+    id: 'next_step',
+    header: t('next_step'),
+    cell: ({ row }) => <NextStep interview={row.original} />,
+  },
+  {
+    id: 'actions',
+    header: () => <span className='sr-only'>{tTable('actions')}</span>,
+    cell: ({ row }) => (
+      <InterviewActions className={styles.actions} interview={row.original} />
+    ),
   },
 ];

@@ -5,6 +5,12 @@ import { entityIdSchema } from '@/lib/validators/id';
 
 export { InterviewStepStatus };
 
+/** Steps that don't have a result yet. */
+export const PENDING_STEP_STATUSES: InterviewStepStatus[] = [
+  'scheduled',
+  'waiting',
+];
+
 export const interviewStepBaseSchema = z.object({
   id: entityIdSchema(),
   interviewId: entityIdSchema('validation.interview_id_invalid'),

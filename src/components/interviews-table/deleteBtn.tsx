@@ -7,16 +7,25 @@ import { DeleteButtonWithConfirm } from '../button/delete-btn';
 
 interface DeleteBtnProps {
   interviewId: string;
+  label?: string;
+  onDeleted?: () => void;
 }
 
-export const DeleteBtn = ({ interviewId }: DeleteBtnProps) => {
+export const DeleteBtn = ({
+  interviewId,
+  label,
+  onDeleted,
+}: DeleteBtnProps) => {
   const touch = useInterviewStore((state) => state.touch);
 
   const handleDelete = useCallback(async () => {
     const result = await deleteInterviewAction(interviewId);
-    if (result.success) touch();
+    if (result.success) {
+      touch();
+      onDeleted?.();
+    }
     return result;
-  }, [interviewId, touch]);
+  }, [interviewId, touch, onDeleted]);
 
-  return <DeleteButtonWithConfirm onConfirm={handleDelete} />;
+  return <DeleteButtonWithConfirm onConfirm={handleDelete} label={label} />;
 };

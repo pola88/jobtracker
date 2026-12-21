@@ -2,11 +2,7 @@
 import { InterviewStatus } from '@prisma/client';
 
 import { requireCurrentUser } from '@/lib/auth';
-import {
-  INTERVIEWS_SIZE_TAG,
-  INTERVIEWS_TAG,
-  interviewTag,
-} from '@/lib/cache-tags';
+import { INTERVIEWS_TAG, interviewTag } from '@/lib/cache-tags';
 import * as interviewsRepository from '@/lib/repository/interviews';
 import {
   type InterviewFormDTO,
@@ -24,7 +20,6 @@ import {
 } from '@/test-utils/prisma-fixtures';
 
 import {
-  countInterviewAction,
   createInterviewAction,
   deleteInterviewAction,
   getInterviewByIdAction,
@@ -39,7 +34,6 @@ import {
 jest.mock('next/cache', () => ({ updateTag: jest.fn() }));
 jest.mock('@/lib/auth', () => ({ requireCurrentUser: jest.fn() }));
 jest.mock('@/lib/repository/interviews', () => ({
-  countInterview: jest.fn(),
   createInterview: jest.fn(),
   deleteInterview: jest.fn(),
   findInterviewForUser: jest.fn(),
@@ -131,10 +125,10 @@ describe('createInterviewAction', () => {
     });
   });
 
-  it('invalidates the interviews list and its size', async () => {
+  it('invalidates the interviews list', async () => {
     await createInterviewAction(buildForm());
 
-    expect(getInvalidatedTags()).toEqual([INTERVIEWS_TAG, INTERVIEWS_SIZE_TAG]);
+    expect(getInvalidatedTags()).toEqual([INTERVIEWS_TAG]);
   });
 
   it.each([
@@ -265,11 +259,11 @@ describe('deleteInterviewAction', () => {
     });
   });
 
-  it('invalidates the interviews list and its size', async () => {
+  it('invalidates the interviews list', async () => {
     await deleteInterviewAction(INTERVIEW.id);
 
     expect(getInvalidatedTags()).toEqual(
-      expect.arrayContaining([INTERVIEWS_TAG, INTERVIEWS_SIZE_TAG]),
+      expect.arrayContaining([INTERVIEWS_TAG]),
     );
   });
 
@@ -433,8 +427,9 @@ describe('updateInterviewStatusAction', () => {
 describe('getInterviewsAction', () => {
   it('returns the page for the signed-in user', async () => {
     const page = {
-      interviews: [mapInterviewToDTO(INTERVIEW)],
+      interviews: [{ ...mapInterviewToDTO(INTERVIEW), nextStep: null }],
       nextCursor: INTERVIEW.id,
+      total: 11,
     };
     repository.getInterviews.mockResolvedValue(page);
 
@@ -443,6 +438,8 @@ describe('getInterviewsAction', () => {
         cursor: 'some-cursor',
         pageSize: 20,
         sortBy: { company: 'asc' },
+        group: 'closed',
+        search: '  acme ',
       }),
     ).resolves.toEqual(page);
     expect(repository.getInterviews).toHaveBeenCalledWith({
@@ -450,6 +447,8 @@ describe('getInterviewsAction', () => {
       cursor: 'some-cursor',
       pageSize: 20,
       sortBy: { company: 'asc' },
+      group: 'closed',
+      search: 'acme',
     });
   });
 
@@ -483,6 +482,9 @@ describe('getInterviewsAction', () => {
     ['sorting by a relation', { sortBy: { user: { passwordHash: 'asc' } } }],
     ['an unknown sort direction', { sortBy: { company: 'sideways' } }],
     ['a page size over the limit', { pageSize: 101 }],
+    ['an unknown status group', { group: 'archived' }],
+    ['a very long search', { search: 'x'.repeat(101) }],
+    ['a search that is not text', { search: { not: '' } }],
   ])('rejects %s without touching the repository', async (_label, query) => {
     await expect(
       getInterviewsAction(query as InterviewListQueryInput),
@@ -503,13 +505,6 @@ describe('interview reads', () => {
   const byInterview = { interviewId: INTERVIEW.id, userId: OWNER.id };
 
   it.each([
-    {
-      name: 'countInterviewAction',
-      read: () => countInterviewAction(),
-      query: repository.countInterview,
-      args: OWNER.id,
-      result: 3,
-    },
     {
       name: 'getMetricAction',
       read: () => getMetricAction(),
@@ -555,7 +550,6 @@ describe('interview reads', () => {
       () => getInterviewsAction({}),
       repository.getInterviews,
     ],
-    ['countInterviewAction', countInterviewAction, repository.countInterview],
     ['getMetricAction', getMetricAction, repository.getMetric],
     [
       'getInterviewByIdAction',

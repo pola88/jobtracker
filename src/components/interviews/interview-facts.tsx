@@ -2,7 +2,9 @@ import { ReactNode } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { DeleteBtn } from '@/components/interviews-table/deleteBtn';
 import { useHydrated } from '@/hooks/use-hydrated';
+import { useRouter } from '@/i18n/navigation';
 import { formatCompensation } from '@/lib/helpers/compensation';
 import { daysFromNow } from '@/lib/helpers/date';
 import { getLastStepDate } from '@/lib/helpers/steps';
@@ -38,6 +40,7 @@ type InterviewFactsProps = {
 export const InterviewFacts = ({ interview, steps }: InterviewFactsProps) => {
   const t = useTranslations('interview');
   const locale = useLocale();
+  const router = useRouter();
   const isHydrated = useHydrated();
   const compensation = formatCompensation(interview, locale);
   const lastStepDate = steps && getLastStepDate(steps);
@@ -75,6 +78,13 @@ export const InterviewFacts = ({ interview, steps }: InterviewFactsProps) => {
           )}
         </dl>
       </Fact>
+      <div>
+        <DeleteBtn
+          interviewId={interview.id}
+          label={t('detail.delete')}
+          onDeleted={() => router.replace('/interviews')}
+        />
+      </div>
     </>
   );
 };

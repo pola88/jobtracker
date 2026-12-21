@@ -1,5 +1,8 @@
 import { isPast } from '@/lib/helpers/date';
-import type { InterviewStepDTO } from '@/lib/validators/interview-step';
+import {
+  type InterviewStepDTO,
+  PENDING_STEP_STATUSES,
+} from '@/lib/validators/interview-step';
 
 type StepProgress = {
   /** One per step that wasn't canceled, oldest first. */
@@ -9,7 +12,7 @@ type StepProgress = {
 };
 
 const isPending = ({ status }: InterviewStepDTO) =>
-  status === 'scheduled' || status === 'waiting';
+  PENDING_STEP_STATUSES.includes(status);
 
 // Without a date, a pending step is still to come and a finished one is old.
 const getSortTime = (step: InterviewStepDTO) =>

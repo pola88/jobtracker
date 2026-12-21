@@ -136,33 +136,43 @@
     "headers": {
       "actions": "Actions"
     },
-    "show": "Show",
-    "no_results": "No results.",
-    "summary": "Showing {count, number} of {total, number} Rows",
+    "page_size": "Rows per page",
+    "summary": "Showing {from, number}–{to, number} of {total, number}",
     "previous_page": "Previous page",
     "next_page": "Next page"
   },
   "interviews": {
-    "add_application": "Add Application",
-    "metrics": {
-      "total": "Total Applications"
-    },
+    "add_application": "New application",
     "page": {
-      "title": "Job tracker",
-      "description": "Manage your applications and interviews",
-      "table": {
-        "title": "All Applications",
-        "description": "Track and manage your job applications"
-      }
+      "title": "Applications",
+      "description": "{total, number} in total · {active, number} active"
     },
+    "filters": {
+      "label": "Filter by status",
+      "all": "All",
+      "active": "Active",
+      "applied": "Applied",
+      "stand_by": "Stand by",
+      "closed": "Closed"
+    },
+    "search": "Search company or position",
+    "sort": {
+      "label": "Sort",
+      "updated": "Recently updated",
+      "applied": "Recently applied",
+      "company": "Company A–Z"
+    },
+    "next_step": {
+      "no_news": "{days, plural, one {No news for # day} other {No news for # days}}"
+    },
+    "empty": "You don't have any applications yet.",
+    "no_results": "No applications match your search or filter.",
     "columns": {
       "company": "Company",
       "position": "Role",
       "date": "Application Date",
       "status": "Status",
-      "link": "Link",
-      "updatedAt": "Updated at",
-      "actions": "Actions"
+      "next_step": "Next step"
     },
     "status": {
       "applied": "Applied",
@@ -196,6 +206,7 @@
         "title": "We couldn't find this application",
         "description": "It may have been deleted, or the link may be wrong."
       },
+      "delete": "Delete application",
       "retry": "Try again"
     },
     "form": {

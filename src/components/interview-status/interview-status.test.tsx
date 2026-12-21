@@ -65,7 +65,7 @@ describe('InterviewStatusBadge', () => {
   it('shows the status in Spanish', () => {
     renderWithIntl(<InterviewStatusBadge status='rejected' />, 'es');
 
-    expect(screen.getByText('Rechazado')).toBeVisible();
+    expect(screen.getByText('Rechazada')).toBeVisible();
   });
 
   it('shows an unknown status as it is instead of crashing', () => {

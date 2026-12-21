@@ -1,1 +1,1 @@
-export { InterviewsTable } from './table';
+export { InterviewsList } from './interviews-list';

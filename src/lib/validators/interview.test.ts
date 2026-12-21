@@ -5,6 +5,7 @@ import { buildInterviewRecord } from '@/test-utils/prisma-fixtures';
 
 import {
   INTERVIEW_SORTABLE_FIELDS,
+  STATUS_GROUPS,
   interviewFormSchema,
   interviewListQuerySchema,
   mapInterviewToDTO,
@@ -245,5 +246,13 @@ describe('mapInterviewToDTO', () => {
 
     expect(dto.compensationLower).toBeUndefined();
     expect(dto.compensationUpper).toBeUndefined();
+  });
+});
+
+describe('STATUS_GROUPS', () => {
+  it('has every status in exactly one group', () => {
+    expect(Object.values(STATUS_GROUPS).flat().sort()).toEqual(
+      Object.values(InterviewStatus).sort(),
+    );
   });
 });
