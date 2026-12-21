@@ -24,12 +24,6 @@ interface DeleteButtonWithConfirmProps {
   className?: string;
 }
 
-interface DeleteButtonProps {
-  isPending?: boolean;
-  className?: string;
-  onClick?: () => void;
-}
-
 export const DeleteButtonWithConfirm = ({
   onConfirm,
   className,
@@ -58,6 +52,7 @@ export const DeleteButtonWithConfirm = ({
         <Button
           variant='ghost'
           size='icon'
+          aria-label={t('common.delete')}
           isLoading={isPending}
           className={className}
         >
@@ -81,24 +76,5 @@ export const DeleteButtonWithConfirm = ({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-};
-
-export const DeleteButton = ({
-  isPending,
-  className,
-  onClick,
-}: DeleteButtonProps) => {
-  return (
-    <Button
-      type='button'
-      variant='ghost'
-      size='icon'
-      isLoading={isPending}
-      className={className}
-      {...(onClick ? { onClick } : {})}
-    >
-      <Trash2 className='text-destructive' />
-    </Button>
   );
 };

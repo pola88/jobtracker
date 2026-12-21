@@ -16,18 +16,20 @@ import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { CheckboxField } from './checkbox-field';
 import { DateField } from './date-field';
+import { DateTimeField } from './date-time-field';
 import SelectField from './select-field';
 import { FieldProps } from './types';
-
-type FieldType = 'select' | 'textarea' | 'date' | 'input' | 'checkbox';
 
 const fieldComponentMap = {
   select: SelectField,
   textarea: Textarea,
   date: DateField,
+  datetime: DateTimeField,
   input: Input,
   checkbox: CheckboxField,
 } as const;
+
+type FieldType = keyof typeof fieldComponentMap;
 
 const Field = <T extends FieldValues>({
   form,

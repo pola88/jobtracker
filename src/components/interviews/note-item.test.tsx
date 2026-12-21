@@ -53,9 +53,10 @@ describe('editing a note', () => {
   });
 
   it('keeps the editor open when saving fails', async () => {
-    jest
-      .mocked(updateInterviewNoteAction)
-      .mockResolvedValue({ success: false, message: 'Invalid note' });
+    jest.mocked(updateInterviewNoteAction).mockResolvedValue({
+      success: false,
+      message: 'action_errors.note_invalid',
+    });
 
     await submitEdit();
 

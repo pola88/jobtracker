@@ -43,7 +43,7 @@ export async function createInterviewAction(
 
     const parsed = interviewFormSchema.safeParse(formData);
     if (!parsed.success) {
-      return { success: false, message: 'Datos inválidos' };
+      return { success: false, message: 'generic_errors.invalid_data' };
     }
 
     const interview = await createInterview({
@@ -56,12 +56,11 @@ export async function createInterviewAction(
 
     return {
       success: true,
-      message: 'Entrevista creada',
       interviewId: interview.id,
     };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo crear la entrevista' };
+    return { success: false, message: 'action_errors.interview_create_failed' };
   }
 }
 
@@ -74,7 +73,7 @@ export async function updateInterviewAction(
 
     const parsed = interviewFormSchema.safeParse(formData);
     if (!parsed.success) {
-      return { success: false, message: 'Datos inválidos' };
+      return { success: false, message: 'generic_errors.invalid_data' };
     }
 
     const interview = await findInterviewForUser({
@@ -82,7 +81,7 @@ export async function updateInterviewAction(
       userId: user.id,
     });
     if (!interview) {
-      return { success: false, message: 'Entrevista no encontrada' };
+      return { success: false, message: 'action_errors.interview_not_found' };
     }
 
     await updateInterview({
@@ -94,12 +93,11 @@ export async function updateInterviewAction(
     invalidateInterviewCaches(interviewId);
     return {
       success: true,
-      message: 'Entrevista actualizada',
       interviewId,
     };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo actualizar la entrevista' };
+    return { success: false, message: 'action_errors.interview_update_failed' };
   }
 }
 
@@ -111,23 +109,23 @@ export async function deleteInterviewAction(
 
     const parsed = entityIdSchema().safeParse(interviewId);
     if (!parsed.success) {
-      return { success: false, message: 'Datos inválidos' };
+      return { success: false, message: 'generic_errors.invalid_data' };
     }
 
     const ref = { id: parsed.data, userId: user.id };
     const interview = await findInterviewForUser(ref);
     if (!interview) {
-      return { success: false, message: 'Entrevista no encontrada' };
+      return { success: false, message: 'action_errors.interview_not_found' };
     }
 
     await deleteInterview(ref);
 
     invalidateInterviewCaches(ref.id);
     updateTag(INTERVIEWS_SIZE_TAG);
-    return { success: true, message: 'Entrevista eliminada' };
+    return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo eliminar la entrevista' };
+    return { success: false, message: 'action_errors.interview_delete_failed' };
   }
 }
 
@@ -143,22 +141,22 @@ export async function updateInterviewStatusAction(
       status: newStatus,
     });
     if (!parsed.success) {
-      return { success: false, message: 'Datos inválidos' };
+      return { success: false, message: 'generic_errors.invalid_data' };
     }
 
     const ref = { id: parsed.data.id, userId: user.id };
     const interview = await findInterviewForUser(ref);
     if (!interview) {
-      return { success: false, message: 'Entrevista no encontrada' };
+      return { success: false, message: 'action_errors.interview_not_found' };
     }
 
     await updateInterviewStatus({ ...ref, status: parsed.data.status });
 
     invalidateInterviewCaches(ref.id);
-    return { success: true, message: 'Estado actualizado' };
+    return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo actualizar el estado' };
+    return { success: false, message: 'action_errors.interview_status_failed' };
   }
 }
 

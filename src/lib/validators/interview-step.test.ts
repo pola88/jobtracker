@@ -28,7 +28,7 @@ describe('interviewStepFormSchema', () => {
 
     expect(result.error?.issues[0]).toMatchObject({
       path: ['title'],
-      message: 'Title is required',
+      message: 'validation.title_required',
     });
   });
 
@@ -46,7 +46,7 @@ describe('interviewStepFormSchema', () => {
       buildStep({ status: 'done' }),
     );
 
-    expect(result.error?.issues[0].message).toBe('Status is invalid');
+    expect(result.error?.issues[0].message).toBe('validation.status_invalid');
   });
 
   it('rejects an unparseable scheduledAt', () => {
@@ -95,7 +95,9 @@ describe('interviewStepBaseSchema', () => {
       }),
     );
 
-    expect(result.error?.issues[0].message).toBe('Interview ID is invalid');
+    expect(result.error?.issues[0].message).toBe(
+      'validation.interview_id_invalid',
+    );
   });
 });
 

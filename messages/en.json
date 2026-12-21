@@ -1,4 +1,8 @@
 {
+  "metadata": {
+    "title": "JobTrack | Your interview hub",
+    "description": "JobTrack brings your job interviews together with actionable metrics."
+  },
   "home": {
     "page": {
       "title": "Turn your job search into a measurable process.",
@@ -39,7 +43,7 @@
         }
       }
     },
-    "with_account": "Don't have an account yet?",
+    "with_account": "Already have an account?",
     "login_link": "LogIn"
   },
   "api": {
@@ -60,7 +64,13 @@
   "common": {
     "cancel": "Cancel",
     "continue": "Continue",
-    "save": "Save"
+    "save": "Save",
+    "pick_date": "Pick a date",
+    "time": "Time",
+    "saved": "Saved correctly",
+    "edit": "Edit",
+    "delete": "Delete",
+    "close": "Close"
   },
   "delete_dialog": {
     "title": "Are you absolutely sure?",
@@ -72,12 +82,64 @@
     "delete_failed": "Could not delete it. Please try again.",
     "update_failed": "Could not save the change. Please try again.",
     "load_failed": "Could not load it. Please try again.",
-    "too_many_requests": "Too many attempts. Please try again later."
+    "too_many_requests": "Too many attempts. Please try again later.",
+    "submit_failed": "Something got wrong, try again!",
+    "invalid_fields": "Invalid fields",
+    "request_failed": "Unknown error"
+  },
+  "validation": {
+    "email_invalid": "Invalid email",
+    "password_too_short": "Password must be at least 8 characters",
+    "password_uppercase_missing": "Must include an uppercase letter",
+    "password_number_missing": "Must include a number",
+    "password_required": "Password is required",
+    "company_required": "Company is required",
+    "title_required": "Title is required",
+    "date_required": "Date is required",
+    "date_invalid": "Date is invalid",
+    "status_required": "Status is required",
+    "status_invalid": "Status is invalid",
+    "number_invalid": "Must be a number",
+    "option_invalid": "Invalid option",
+    "link_invalid": "Must be a link that starts with http:// or https://",
+    "note_too_short": "Note must be at least 3 characters",
+    "note_too_long": "Note is too long",
+    "id_invalid": "ID is invalid",
+    "interview_id_invalid": "Interview ID is invalid",
+    "created_at_invalid": "Created at is invalid"
+  },
+  "action_errors": {
+    "interview_not_found": "Interview not found",
+    "interview_create_failed": "Could not create the interview",
+    "interview_update_failed": "Could not update the interview",
+    "interview_delete_failed": "Could not delete the interview",
+    "interview_status_failed": "Could not update the status",
+    "note_invalid": "Invalid note",
+    "note_not_found": "Note not found",
+    "note_save_failed": "Could not save the note",
+    "note_delete_failed": "Could not delete the note",
+    "step_invalid": "Invalid step",
+    "step_not_found": "Step not found",
+    "step_save_failed": "Could not save the step",
+    "step_update_failed": "Could not update the step",
+    "step_delete_failed": "Could not delete the step"
+  },
+  "sidebar": {
+    "title": "Panel",
+    "interviews": "Interviews",
+    "logout": "Log out",
+    "mobile_title": "Sidebar",
+    "mobile_description": "Displays the mobile sidebar."
   },
   "table": {
     "headers": {
       "actions": "Actions"
-    }
+    },
+    "show": "Show",
+    "no_results": "No results.",
+    "summary": "Showing {count, number} of {total, number} Rows",
+    "previous_page": "Previous page",
+    "next_page": "Next page"
   },
   "interviews": {
     "add_application": "Add Application",
@@ -85,6 +147,7 @@
       "total": "Total Applications"
     },
     "page": {
+      "title": "Job tracker",
       "description": "Manage your applications and interviews",
       "table": {
         "title": "All Applications",

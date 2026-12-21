@@ -1,6 +1,5 @@
 import type { HTMLInputTypeAttribute } from 'react';
 import {
-  ArrayPath,
   DefaultValues,
   FieldErrors,
   FieldValues,
@@ -11,7 +10,7 @@ import {
 import { ZodSchema } from 'zod';
 
 import { TranslationKey } from '@/i18n/type';
-import { ActionResponseBase } from '@/lib/types';
+import { SubmitResult } from '@/lib/types';
 
 import { ButtonProps } from '../ui/button';
 
@@ -21,7 +20,6 @@ export type SelectFieldOption = {
 };
 
 type BaseFieldProps<T extends FieldValues> = {
-  form: UseFormReturn<T>;
   name: Path<T>;
   label?: string;
   placeholder?: string;
@@ -44,63 +42,43 @@ type SelectFieldVariant<T extends FieldValues> = BaseFieldProps<T> & {
   options: SelectFieldOption[];
 };
 
-export type FieldProps<T extends FieldValues> = {
-  basei18nkey?: TranslationKey;
-} & (TextFieldProps<T> | TextareaFieldProps<T> | SelectFieldVariant<T>);
+export type RegularField<T extends FieldValues> =
+  | TextFieldProps<T>
+  | TextareaFieldProps<T>
+  | SelectFieldVariant<T>;
 
-export type SpacerField<T extends FieldValues> = {
-  basei18nkey?: TranslationKey;
+export type SpacerField = {
   name: string;
   type: 'spacer';
   fullWidth?: boolean;
-  shouldHide?: (values: T) => boolean;
 };
 
 export type GroupField<T extends FieldValues> = {
-  basei18nkey?: TranslationKey;
   name: string;
   type: 'group';
-  fields: Array<Omit<FieldProps<T>, 'form'> | GroupField<T>>;
+  fields: Array<RegularField<T> | GroupField<T>>;
   columns?: 1 | 2 | 3 | 4;
   fullWidth?: boolean;
-  label?: string;
-  shouldHide?: (values: T) => boolean;
 };
 
-export type ObjectArrayItemField<T extends FieldValues> = Omit<
-  FieldProps<T>,
-  'form' | 'name'
-> & {
-  name: string;
-};
+export type FormField<T extends FieldValues> =
+  | RegularField<T>
+  | SpacerField
+  | GroupField<T>;
 
-export type ObjectArrayField<T extends FieldValues> = {
-  basei18nkey?: TranslationKey;
-  type: 'objectArray';
-  name: ArrayPath<T>;
-  label?: string;
-  description?: string;
-  emptyText?: string;
-  addLabel?: string;
-  fullWidth?: boolean;
-  disabled?: boolean;
-  newItem: () => Record<string, unknown>;
-  orderKey?: string;
-  itemFields: ObjectArrayItemField<T>[];
-  itemColumns?: 1 | 2 | 3 | 4;
-};
+export type FormTranslationKey = Extract<TranslationKey, `${string}.form`>;
+export type FormFieldsTranslationKey = `${FormTranslationKey}.fields`;
 
-export type Field<T extends FieldValues> =
-  | Omit<FieldProps<T>, 'form'>
-  | SpacerField<T>
-  | GroupField<T>
-  | ObjectArrayField<T>;
+export type FieldProps<T extends FieldValues> = RegularField<T> & {
+  form: UseFormReturn<T>;
+  basei18nkey: FormFieldsTranslationKey;
+};
 
 export type FormProps<T extends FieldValues> = {
   defaultValues: DefaultValues<T>;
-  onSubmit: (data: T) => Promise<ActionResponseBase>;
+  onSubmit: (data: T) => Promise<SubmitResult>;
   schema: ZodSchema<T>;
-  fields?: Field<T>[];
+  fields?: FormField<T>[];
   render?: (form: UseFormReturn<T>) => React.ReactNode;
   isLoading?: boolean;
   submitLabel?: string;
@@ -109,15 +87,27 @@ export type FormProps<T extends FieldValues> = {
   toastMsg?: string;
   skipToast?: boolean;
   afterSubmit?: (success: boolean, errors?: FieldErrors<T>) => void;
-  basei18nkey?: TranslationKey;
+  /** Holds the `submit` text and the texts of the `fields`. */
+  basei18nkey: FormTranslationKey;
 };
 
 export type SelectFieldProps = {
   name: string;
-  basei18nkey?: TranslationKey;
+  basei18nkey: FormFieldsTranslationKey;
   value: string;
   onChange: (value: string) => void;
   options: SelectFieldOption[];
   disabled?: boolean;
   placeholder?: string;
+};
+
+/** The ids and aria attributes are set by `FormControl`. */
+export type DateFieldProps = {
+  id?: string;
+  value?: Date | null;
+  onChange: (value?: Date) => void;
+  disabled?: boolean;
+  className?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
 };

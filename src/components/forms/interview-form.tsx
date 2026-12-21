@@ -6,7 +6,7 @@ import { CompensationType } from '@prisma/client';
 
 import { ActionResponse } from '@/actions/interviews';
 import Form, { type FormRef } from '@/components/form';
-import { Field as FieldType } from '@/components/form/types';
+import { FormField } from '@/components/form/types';
 import {
   CURRENCIES,
   InterviewFormDTO,
@@ -26,7 +26,7 @@ const getDefaultValues = (): InterviewFormDTO => ({
   currency: 'USD',
 });
 
-const fields: FieldType<InterviewFormDTO>[] = [
+const fields: FormField<InterviewFormDTO>[] = [
   {
     name: 'company',
     type: 'text',

@@ -6,10 +6,15 @@ import {
   buildInterviewStepRecord,
 } from '@/test-utils/prisma-fixtures';
 
-import { getInterviewNotes, getInterviewSteps } from './interviews';
+import {
+  getInterviewNotes,
+  getInterviewSteps,
+  getInterviews,
+} from './interviews';
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
+    interview: { findMany: jest.fn() },
     interviewNote: { findMany: jest.fn() },
     interviewStep: { findMany: jest.fn() },
   },
@@ -20,6 +25,26 @@ jest.mock('next/cache', () => ({
   unstable_cache: (read: () => Promise<unknown>) => async () =>
     JSON.parse(JSON.stringify(await read())),
 }));
+
+describe('getInterviews', () => {
+  it('breaks ties by id, so pages never skip or repeat rows', async () => {
+    const findMany = jest.mocked(prisma.interview.findMany);
+    findMany.mockResolvedValue([]);
+
+    await getInterviews({
+      userId: 'owner-id',
+      pageSize: 10,
+      sortBy: { status: 'asc' },
+    });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'owner-id' },
+        orderBy: [{ status: 'asc' }, { id: 'asc' }],
+      }),
+    );
+  });
+});
 
 describe('getInterviewNotes', () => {
   const NOTE = buildInterviewNoteRecord();

@@ -15,7 +15,7 @@ const SelectField = ({
   onChange,
   options,
   disabled,
-  placeholder = 'Select an option',
+  placeholder,
   basei18nkey,
 }: SelectFieldProps) => {
   const t = useTranslations(basei18nkey);

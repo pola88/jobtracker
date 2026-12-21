@@ -96,7 +96,6 @@ describe('addInterviewNoteAction', () => {
   it('returns the created note', async () => {
     await expect(addInterviewNoteAction(INTERVIEW.id, FORM)).resolves.toEqual({
       success: true,
-      message: 'Nota agregada',
       note: NOTE,
     });
   });
@@ -112,7 +111,10 @@ describe('addInterviewNoteAction', () => {
   it('rejects invalid content without touching the repository', async () => {
     await expect(
       addInterviewNoteAction(INTERVIEW.id, { content: 'ab' }),
-    ).resolves.toEqual({ success: false, message: 'Nota inválida' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.note_invalid',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -124,7 +126,7 @@ describe('addInterviewNoteAction', () => {
 
     await expect(addInterviewNoteAction(id, FORM)).resolves.toEqual({
       success: false,
-      message: 'Entrevista no encontrada',
+      message: 'action_errors.interview_not_found',
     });
     expect(repository.createInterviewNote).not.toHaveBeenCalled();
     expect(getInvalidatedTags()).toEqual([]);
@@ -136,7 +138,7 @@ describe('addInterviewNoteAction', () => {
 
     await expect(addInterviewNoteAction(INTERVIEW.id, FORM)).resolves.toEqual({
       success: false,
-      message: 'No se pudo guardar la nota',
+      message: 'action_errors.note_save_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -147,7 +149,7 @@ describe('addInterviewNoteAction', () => {
 
     await expect(addInterviewNoteAction(INTERVIEW.id, FORM)).resolves.toEqual({
       success: false,
-      message: 'No se pudo guardar la nota',
+      message: 'action_errors.note_save_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -201,7 +203,10 @@ describe('updateInterviewNoteAction', () => {
   it('rejects invalid content without touching the repository', async () => {
     await expect(
       updateInterviewNoteAction(INTERVIEW.id, NOTE.id, { content: 'ab' }),
-    ).resolves.toEqual({ success: false, message: 'Invalid note' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.note_invalid',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -213,7 +218,10 @@ describe('updateInterviewNoteAction', () => {
 
     await expect(
       updateInterviewNoteAction(id, NOTE.id, UPDATE_FORM),
-    ).resolves.toEqual({ success: false, message: 'Invalid note' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.note_invalid',
+    });
     expect(repository.updateInterviewNote).not.toHaveBeenCalled();
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -224,7 +232,10 @@ describe('updateInterviewNoteAction', () => {
 
     await expect(
       updateInterviewNoteAction(INTERVIEW.id, NOTE.id, UPDATE_FORM),
-    ).resolves.toEqual({ success: false, message: 'Invalid note' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.note_invalid',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -236,7 +247,10 @@ describe('updateInterviewNoteAction', () => {
 
     await expect(
       updateInterviewNoteAction(INTERVIEW.id, MISSING_ID, UPDATE_FORM),
-    ).resolves.toEqual({ success: false, message: 'Invalid note' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.note_invalid',
+    });
     expect(getInvalidatedTags()).toEqual([]);
   });
 });
@@ -247,7 +261,6 @@ describe('deleteInterviewNoteAction', () => {
   it('deletes the note scoped to the signed-in user', async () => {
     await expect(deleteInterviewNoteAction(REF)).resolves.toEqual({
       success: true,
-      message: 'Nota eliminada',
     });
 
     expect(repository.deleteInterviewNote).toHaveBeenCalledTimes(1);
@@ -283,7 +296,7 @@ describe('deleteInterviewNoteAction', () => {
 
     await expect(deleteInterviewNoteAction(ref)).resolves.toEqual({
       success: false,
-      message: 'Nota no encontrada',
+      message: 'action_errors.note_not_found',
     });
     expect(repository.deleteInterviewNote).not.toHaveBeenCalled();
     expect(getInvalidatedTags()).toEqual([]);
@@ -295,7 +308,7 @@ describe('deleteInterviewNoteAction', () => {
 
     await expect(deleteInterviewNoteAction(REF)).resolves.toEqual({
       success: false,
-      message: 'No se pudo eliminar la nota',
+      message: 'action_errors.note_delete_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -306,7 +319,7 @@ describe('deleteInterviewNoteAction', () => {
 
     await expect(deleteInterviewNoteAction(REF)).resolves.toEqual({
       success: false,
-      message: 'No se pudo eliminar la nota',
+      message: 'action_errors.note_delete_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });

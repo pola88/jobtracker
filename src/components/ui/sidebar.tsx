@@ -5,6 +5,7 @@ import { PanelLeft } from 'lucide-react';
 import * as React from 'react';
 
 import { type VariantProps, cva } from 'class-variance-authority';
+import { useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -190,6 +191,7 @@ const Sidebar = React.forwardRef<
     },
     ref,
   ) => {
+    const t = useTranslations('sidebar');
     const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
     if (collapsible === 'none') {
@@ -222,8 +224,8 @@ const Sidebar = React.forwardRef<
             side={side}
           >
             <SheetHeader className='sr-only'>
-              <SheetTitle>Sidebar</SheetTitle>
-              <SheetDescription>Displays the mobile sidebar.</SheetDescription>
+              <SheetTitle>{t('mobile_title')}</SheetTitle>
+              <SheetDescription>{t('mobile_description')}</SheetDescription>
             </SheetHeader>
             <div className='flex h-full w-full flex-col'>{children}</div>
           </SheetContent>

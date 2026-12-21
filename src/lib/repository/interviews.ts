@@ -111,7 +111,9 @@ export const getInterviews = async ({
       const { rows, nextCursor } = await findCursorPage(query, (pageArgs) =>
         prisma.interview.findMany({
           where: { userId },
-          orderBy: query.sortBy ?? { updatedAt: 'desc' },
+          // Rows can tie on the sorted column. Without a unique one to break the
+          // tie, their order can change between pages and the cursor skips rows.
+          orderBy: [query.sortBy ?? { updatedAt: 'desc' }, { id: 'asc' }],
           ...pageArgs,
         }),
       );

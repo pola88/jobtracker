@@ -4,7 +4,7 @@ import { forwardRef } from 'react';
 
 import type { ActionResponse } from '@/actions/interview-notes';
 import Form, { type FormRef } from '@/components/form';
-import { Field } from '@/components/form/types';
+import { FormField } from '@/components/form/types';
 import {
   InterviewNoteDTO,
   InterviewNoteFormDTO,
@@ -15,7 +15,7 @@ const DEFAULT_VALUES: InterviewNoteFormDTO = {
   content: '',
 };
 
-const fields: Field<InterviewNoteFormDTO>[] = [
+const fields: FormField<InterviewNoteFormDTO>[] = [
   {
     name: 'content',
     type: 'textarea',

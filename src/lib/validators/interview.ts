@@ -8,29 +8,31 @@ export const CURRENCIES = ['USD', 'ARS', 'EUR', 'GBP'] as const;
 
 // 0 and empty input both mean "not set".
 const optionalCompensationSchema = z.coerce
-  .number()
+  .number({ error: 'validation.number_invalid' })
   .optional()
   .transform((value) => value || undefined);
 
 export const interviewBaseSchema = z.object({
   id: entityIdSchema(),
-  company: z.string().min(2, 'La empresa es obligatoria'),
+  company: z.string().min(2, 'validation.company_required'),
   position: z.string().optional().nullable(),
   recruiter: z
     .string()
     .optional()
     .nullable()
     .transform((value) => value?.trim() || null),
-  date: z.coerce.date({ error: 'La fecha es obligatoria' }),
-  compensationType: z.enum(CompensationType),
+  date: z.coerce.date({ error: 'validation.date_required' }),
+  compensationType: z.enum(CompensationType, {
+    error: 'validation.option_invalid',
+  }),
   compensationLower: optionalCompensationSchema,
   compensationUpper: optionalCompensationSchema,
-  currency: z.enum(CURRENCIES),
+  currency: z.enum(CURRENCIES, { error: 'validation.option_invalid' }),
   status: z.enum(InterviewStatus, {
-    error: 'El estado es obligatorio',
+    error: 'validation.status_required',
   }),
   link: z
-    .url({ protocol: /^https?$/ })
+    .url({ protocol: /^https?$/, error: 'validation.link_invalid' })
     .or(z.literal(''))
     .transform((value) => value || null)
     .optional()

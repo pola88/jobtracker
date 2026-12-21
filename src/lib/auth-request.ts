@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
 
-import { ActionResponseBase } from '@/lib/types';
+import { SubmitResult } from '@/lib/types';
 
 type AuthEndpoint = '/api/auth/login' | '/api/auth/register';
 
@@ -9,11 +9,11 @@ export async function postAuthRequest<TValues>(
   endpoint: AuthEndpoint,
   schema: ZodType<TValues>,
   values: TValues,
-): Promise<ActionResponseBase> {
+): Promise<SubmitResult> {
   try {
     const parsed = schema.safeParse(values);
     if (!parsed.success) {
-      return { success: false, message: 'Invalid fields' };
+      return { success: false, message: 'generic_errors.invalid_fields' };
     }
 
     const response = await fetch(endpoint, {
@@ -29,6 +29,6 @@ export async function postAuthRequest<TValues>(
     return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'Unknown error' };
+    return { success: false, message: 'generic_errors.request_failed' };
   }
 }

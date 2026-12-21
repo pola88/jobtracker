@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
@@ -121,15 +121,35 @@ describe('editing a step', () => {
     ).toBeVisible();
   });
 
+  it('saves another time on the same day', async () => {
+    const { user } = await openEditor();
+
+    fireEvent.change(screen.getByLabelText('Time'), {
+      target: { value: '18:45' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+
+    const scheduledAt = new Date(STEP.scheduledAt!);
+    scheduledAt.setHours(18, 45);
+    await waitFor(() =>
+      expect(updateInterviewStepAction).toHaveBeenCalledWith(
+        STEP.interviewId,
+        STEP.id,
+        expect.objectContaining({ scheduledAt }),
+      ),
+    );
+  });
+
   it('keeps the form open and shows the reason when saving fails', async () => {
-    jest
-      .mocked(updateInterviewStepAction)
-      .mockResolvedValue({ success: false, message: 'Paso no encontrado' });
+    jest.mocked(updateInterviewStepAction).mockResolvedValue({
+      success: false,
+      message: 'action_errors.step_not_found',
+    });
     const { user } = await openEditor();
 
     await saveTitle(user, 'System design');
 
-    expect(await screen.findByText('Paso no encontrado')).toBeVisible();
+    expect(await screen.findByText('Step not found')).toBeVisible();
     expect(getTitleInput()).toHaveValue('System design');
   });
 
@@ -186,5 +206,7 @@ describe('showing a step', () => {
     expect(screen.getByText('Programado')).toBeVisible();
     expect(screen.getByText('mar, 05 mar 2024')).toBeVisible();
     expect(screen.getByText('Sin notas')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Editar' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Eliminar' })).toBeVisible();
   });
 });

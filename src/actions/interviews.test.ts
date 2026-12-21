@@ -127,7 +127,6 @@ describe('createInterviewAction', () => {
   it('returns the new interview id', async () => {
     await expect(createInterviewAction(buildForm())).resolves.toEqual({
       success: true,
-      message: 'Entrevista creada',
       interviewId: INTERVIEW.id,
     });
   });
@@ -144,7 +143,7 @@ describe('createInterviewAction', () => {
   ])('rejects %s without touching the repository', async (_label, invalid) => {
     await expect(createInterviewAction(buildForm(invalid))).resolves.toEqual({
       success: false,
-      message: 'Datos inválidos',
+      message: 'generic_errors.invalid_data',
     });
     expectRepositoryNotCalled();
     expect(getInvalidatedTags()).toEqual([]);
@@ -156,7 +155,7 @@ describe('createInterviewAction', () => {
 
     await expect(createInterviewAction(buildForm())).resolves.toEqual({
       success: false,
-      message: 'No se pudo crear la entrevista',
+      message: 'action_errors.interview_create_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -167,7 +166,7 @@ describe('createInterviewAction', () => {
 
     await expect(createInterviewAction(buildForm())).resolves.toEqual({
       success: false,
-      message: 'No se pudo crear la entrevista',
+      message: 'action_errors.interview_create_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -190,7 +189,6 @@ describe('updateInterviewAction', () => {
       updateInterviewAction(INTERVIEW.id, buildForm()),
     ).resolves.toEqual({
       success: true,
-      message: 'Entrevista actualizada',
       interviewId: INTERVIEW.id,
     });
   });
@@ -206,7 +204,10 @@ describe('updateInterviewAction', () => {
   it('rejects invalid data without touching the repository', async () => {
     await expect(
       updateInterviewAction(INTERVIEW.id, buildForm({ company: '' })),
-    ).resolves.toEqual({ success: false, message: 'Datos inválidos' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'generic_errors.invalid_data',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -218,7 +219,7 @@ describe('updateInterviewAction', () => {
 
     await expect(updateInterviewAction(id, buildForm())).resolves.toEqual({
       success: false,
-      message: 'Entrevista no encontrada',
+      message: 'action_errors.interview_not_found',
     });
     expect(repository.updateInterview).not.toHaveBeenCalled();
     expect(getInvalidatedTags()).toEqual([]);
@@ -232,7 +233,7 @@ describe('updateInterviewAction', () => {
       updateInterviewAction(INTERVIEW.id, buildForm()),
     ).resolves.toEqual({
       success: false,
-      message: 'No se pudo actualizar la entrevista',
+      message: 'action_errors.interview_update_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -245,7 +246,7 @@ describe('updateInterviewAction', () => {
       updateInterviewAction(INTERVIEW.id, buildForm()),
     ).resolves.toEqual({
       success: false,
-      message: 'No se pudo actualizar la entrevista',
+      message: 'action_errors.interview_update_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -255,7 +256,6 @@ describe('deleteInterviewAction', () => {
   it('deletes the interview scoped to the signed-in user', async () => {
     await expect(deleteInterviewAction(INTERVIEW.id)).resolves.toEqual({
       success: true,
-      message: 'Entrevista eliminada',
     });
 
     expect(repository.deleteInterview).toHaveBeenCalledTimes(1);
@@ -287,7 +287,7 @@ describe('deleteInterviewAction', () => {
     async (_label, id) => {
       await expect(deleteInterviewAction(id)).resolves.toEqual({
         success: false,
-        message: 'Datos inválidos',
+        message: 'generic_errors.invalid_data',
       });
       expectRepositoryNotCalled();
     },
@@ -303,7 +303,7 @@ describe('deleteInterviewAction', () => {
 
       await expect(deleteInterviewAction(id)).resolves.toEqual({
         success: false,
-        message: 'Entrevista no encontrada',
+        message: 'action_errors.interview_not_found',
       });
       expect(repository.deleteInterview).not.toHaveBeenCalled();
       expect(getInvalidatedTags()).toEqual([]);
@@ -316,7 +316,7 @@ describe('deleteInterviewAction', () => {
 
     await expect(deleteInterviewAction(INTERVIEW.id)).resolves.toEqual({
       success: false,
-      message: 'No se pudo eliminar la entrevista',
+      message: 'action_errors.interview_delete_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -327,7 +327,7 @@ describe('deleteInterviewAction', () => {
 
     await expect(deleteInterviewAction(INTERVIEW.id)).resolves.toEqual({
       success: false,
-      message: 'No se pudo eliminar la entrevista',
+      message: 'action_errors.interview_delete_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -337,7 +337,7 @@ describe('updateInterviewStatusAction', () => {
   it('updates the status scoped to the signed-in user', async () => {
     await expect(
       updateInterviewStatusAction(INTERVIEW.id, InterviewStatus.rejected),
-    ).resolves.toEqual({ success: true, message: 'Estado actualizado' });
+    ).resolves.toEqual({ success: true });
 
     expect(repository.updateInterviewStatus).toHaveBeenCalledTimes(1);
     expect(repository.updateInterviewStatus).toHaveBeenCalledWith({
@@ -363,7 +363,10 @@ describe('updateInterviewStatusAction', () => {
     async (_label, id) => {
       await expect(
         updateInterviewStatusAction(id, InterviewStatus.rejected),
-      ).resolves.toEqual({ success: false, message: 'Datos inválidos' });
+      ).resolves.toEqual({
+        success: false,
+        message: 'generic_errors.invalid_data',
+      });
       expectRepositoryNotCalled();
     },
   );
@@ -374,7 +377,10 @@ describe('updateInterviewStatusAction', () => {
         INTERVIEW.id,
         'not-a-status' as InterviewStatus,
       ),
-    ).resolves.toEqual({ success: false, message: 'Datos inválidos' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'generic_errors.invalid_data',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -390,7 +396,7 @@ describe('updateInterviewStatusAction', () => {
         updateInterviewStatusAction(id, InterviewStatus.rejected),
       ).resolves.toEqual({
         success: false,
-        message: 'Entrevista no encontrada',
+        message: 'action_errors.interview_not_found',
       });
       expect(repository.updateInterviewStatus).not.toHaveBeenCalled();
       expect(getInvalidatedTags()).toEqual([]);
@@ -405,7 +411,7 @@ describe('updateInterviewStatusAction', () => {
       updateInterviewStatusAction(INTERVIEW.id, InterviewStatus.rejected),
     ).resolves.toEqual({
       success: false,
-      message: 'No se pudo actualizar el estado',
+      message: 'action_errors.interview_status_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -418,7 +424,7 @@ describe('updateInterviewStatusAction', () => {
       updateInterviewStatusAction(INTERVIEW.id, InterviewStatus.rejected),
     ).resolves.toEqual({
       success: false,
-      message: 'No se pudo actualizar el estado',
+      message: 'action_errors.interview_status_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });

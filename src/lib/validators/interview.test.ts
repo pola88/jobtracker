@@ -34,7 +34,7 @@ describe('interviewFormSchema', () => {
 
     expect(result.error?.issues[0]).toMatchObject({
       path: ['company'],
-      message: 'La empresa es obligatoria',
+      message: 'validation.company_required',
     });
   });
 
@@ -63,7 +63,7 @@ describe('interviewFormSchema', () => {
   it('rejects an unknown status with a custom message', () => {
     const result = interviewFormSchema.safeParse(buildForm({ status: 'x' }));
 
-    expect(result.error?.issues[0].message).toBe('El estado es obligatorio');
+    expect(result.error?.issues[0].message).toBe('validation.status_required');
   });
 
   it('rejects an unknown compensation type', () => {
