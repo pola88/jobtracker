@@ -2,7 +2,7 @@
 
 @AGENTS.md
 
-Job application / interview tracker with invoicing. Built to show high-quality, AI-assisted development, so **code quality is a feature**.
+Job application / interview tracker. Built to show high-quality, AI-assisted development, so **code quality is a feature**.
 
 ## Stack
 
@@ -13,7 +13,7 @@ Job application / interview tracker with invoicing. Built to show high-quality, 
 - **react-hook-form + zod v4** for forms and validation
 - **shadcn/ui + Radix** primitives in `src/components/ui` (don't hand-edit unless needed), Tailwind 4
 - Custom JWT auth: `src/lib/auth.ts` (node), `src/lib/edge-auth.ts` (edge), route guard in `src/proxy.ts`
-- `@react-pdf/renderer` for invoices, `@tanstack/react-table` for tables, `@dnd-kit` for drag & drop
+- `@tanstack/react-table` for tables, `@dnd-kit` for drag & drop
 
 ## Commands
 
@@ -37,7 +37,7 @@ UI (src/app, src/components) → server actions (src/actions) → repository (sr
   5. returns a response that extends `ActionResponseBase` (`src/lib/types.ts`)
 - **`src/lib/repository/*`**: the **only** layer that touches Prisma. Every query is scoped by `userId`. Returns DTOs via the `mapXToDTO` mappers.
 - **`src/lib/validators/*`**: zod schemas, DTO types (`XDTO`, `XFormDTO`) and `mapXToDTO` mappers. One file per entity.
-- **`src/lib/helpers/*`**: pure, framework-free functions (dates, compensation, business profile). Look here before writing a new util.
+- **`src/lib/helpers/*`**: pure, framework-free functions (dates, compensation). Look here before writing a new util.
 - **`src/stores/*`**: zustand stores for client state. Modals use `useModalStore` through `useModal` (`src/hooks/use-modal.ts`).
 - **Client components never receive, send or store `userId`**. The server derives the user from the auth cookie.
 

@@ -94,47 +94,6 @@
       "accepted": "Aceptado"
     }
   },
-  "invoices": {
-    "page": {
-      "title": "Facturas",
-      "description": "Gestiona todas las facturas en un solo lugar"
-    }
-  },
-  "invoices-settings": {
-    "page": {
-      "title": "Configuración de facturas",
-      "description": "Agrega tu perfil de negocio, clientes e items para tus facturas",
-      "tabs": {
-        "business-profile": "Perfil de negocios",
-        "customers": "Clientes",
-        "items": "Items"
-      }
-    }
-  },
-  "invoices-new": {
-    "page": {
-      "title": "Nueva factura",
-      "description": "Crea una nueva factura"
-    }
-  },
-  "invoice-line-item": {
-    "page": {
-      "new-btn": "Agregar item"
-    },
-    "columns": {
-      "description": "Descripcion",
-      "quantity": "Cantidad",
-      "rate": "Precio",
-      "updatedAt": "Actualizado"
-    },
-    "form": {
-      "fields": {
-        "description": { "label": "Descripcion", "placeholder": "Descripcion" },
-        "quantity": { "label": "Cantidad", "placeholder": "Cantidad" },
-        "rate": { "label": "Precio", "placeholder": "Precio" }
-      }
-    }
-  },
   "interview": {
     "form": {
       "submit": "Agregar entrevista",
@@ -206,72 +165,6 @@
         "content": {
           "label": "",
           "placeholder": "Agrega notas, impresiones, o feedback de la entrevista..."
-        }
-      }
-    }
-  },
-  "business-profile": {
-    "form": {
-      "fields": {
-        "isOrganization": {
-          "label": "Organización",
-          "placeholder": "Organización"
-        },
-        "companyName": {
-          "label": "Nombre de la empresa",
-          "placeholder": "Nombre de la empresa"
-        },
-        "firstName": {
-          "label": "Nombre",
-          "placeholder": "Nombre"
-        },
-        "lastName": {
-          "label": "Apellido",
-          "placeholder": "Apellido"
-        },
-        "email": {
-          "label": "Correo electrónico",
-          "placeholder": "Correo electrónico"
-        },
-        "website": {
-          "label": "Sitio web",
-          "placeholder": "Sitio web"
-        },
-        "address-row": {
-          "label": "Contacto"
-        },
-        "addressLine1": {
-          "label": "Dirección (Línea 1)",
-          "placeholder": "Dirección (Línea 1)"
-        },
-        "addressLine2": {
-          "label": "Dirección (Línea 2)",
-          "placeholder": "Dirección (Línea 2)"
-        },
-        "city": {
-          "label": "Ciudad",
-          "placeholder": "Ciudad"
-        },
-        "state": {
-          "label": "Estado",
-          "placeholder": "Estado"
-        },
-        "postalCode": {
-          "label": "Código postal",
-          "placeholder": "Código postal"
-        },
-        "phoneNumber": {
-          "label": "Número de teléfono",
-          "placeholder": "Número de teléfono"
-        },
-        "country": {
-          "label": "País",
-          "placeholder": "Selecciona un país"
-        },
-        "customFields": {
-          "label": "Campos extras",
-          "description": "Entre el titulo y el valor de cada campo",
-          "empty": "Sin items"
         }
       }
     }

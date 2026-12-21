@@ -94,47 +94,6 @@
       "accepted": "Accepted"
     }
   },
-  "invoices": {
-    "page": {
-      "title": "Invoices",
-      "description": "Manage your invoices"
-    }
-  },
-  "invoices-settings": {
-    "page": {
-      "title": "Invoices settings",
-      "description": "Add your business profile, customers and invoice items",
-      "tabs": {
-        "business-profile": "Business Profile",
-        "customers": "Customers",
-        "items": "Items"
-      }
-    }
-  },
-  "invoices-new": {
-    "page": {
-      "title": "New invoice",
-      "description": "Create a new invoice"
-    }
-  },
-  "invoice-line-item": {
-    "page": {
-      "new-btn": "Add line item"
-    },
-    "columns": {
-      "description": "Description",
-      "quantity": "Quantity",
-      "rate": "Rate",
-      "updatedAt": "Updated at"
-    },
-    "form": {
-      "fields": {
-        "description": { "label": "Description", "placeholder": "Description" },
-        "quantity": { "label": "Quantity", "placeholder": "Quantity" },
-        "rate": { "label": "Rate", "placeholder": "Rate" }
-      }
-    }
-  },
   "interview": {
     "form": {
       "submit": "Add application",
@@ -206,72 +165,6 @@
         "content": {
           "label": "",
           "placeholder": "Add a general note about this application..."
-        }
-      }
-    }
-  },
-  "business-profile": {
-    "form": {
-      "fields": {
-        "isOrganization": {
-          "label": "Organization",
-          "placeholder": "Organization"
-        },
-        "companyName": {
-          "label": "Company name",
-          "placeholder": "Company name"
-        },
-        "firstName": {
-          "label": "First name",
-          "placeholder": "First name"
-        },
-        "lastName": {
-          "label": "Last name",
-          "placeholder": "Last name"
-        },
-        "email": {
-          "label": "Email",
-          "placeholder": "Email"
-        },
-        "website": {
-          "label": "Website",
-          "placeholder": "Website"
-        },
-        "address-row": {
-          "label": "Contact"
-        },
-        "addressLine1": {
-          "label": "Address (Line 1)",
-          "placeholder": "Address (Line 1)"
-        },
-        "addressLine2": {
-          "label": "Address (Line 2)",
-          "placeholder": "Address (Line 2)"
-        },
-        "city": {
-          "label": "City",
-          "placeholder": "City"
-        },
-        "state": {
-          "label": "State",
-          "placeholder": "State"
-        },
-        "postalCode": {
-          "label": "Postal code",
-          "placeholder": "Postal Code"
-        },
-        "phoneNumber": {
-          "label": "Phone number",
-          "placeholder": "Phone number"
-        },
-        "country": {
-          "label": "Country",
-          "placeholder": "Choice a country"
-        },
-        "customFields": {
-          "label": "Custom fields",
-          "description": "Enter the title and value for each custom field",
-          "empty": "No items yet"
         }
       }
     }

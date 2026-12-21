@@ -13,12 +13,12 @@ If you were given a path or area, audit that. Otherwise audit the current change
 
 ## What to check (in this codebase)
 
-1. **Authorization / IDOR**: every server action in `src/actions` calls `requireCurrentUser()`, and every repository query in `src/lib/repository` filters by that user's id, including updates and deletes by id and nested entities (steps, notes, line items, business profiles). Check that `userId` never comes from client input.
+1. **Authorization / IDOR**: every server action in `src/actions` calls `requireCurrentUser()`, and every repository query in `src/lib/repository` filters by that user's id, including updates and deletes by id and nested entities (steps, notes). Check that `userId` never comes from client input.
 2. **Input validation**: all action and API inputs go through zod `safeParse` before use. Look for mass assignment (spreading unvalidated objects into Prisma `data`).
 3. **Authentication**: `src/lib/auth.ts`, `src/lib/jwt.ts`, `src/lib/edge-auth.ts`: secret loaded from env with no fallback, algorithm pinned, expiry checked, verification consistent between edge and node. Cookie flags (`httpOnly`, `secure`, `sameSite`). bcrypt cost. User enumeration in login/register messages. Rate limiting on auth endpoints.
 4. **Route protection**: `PUBLIC_ROUTES` and the matching logic in `src/proxy.ts`. Look for prefix/locale bypasses and unprotected pages or API routes under `src/app/[locale]/api`.
 5. **Injection**: `$queryRaw` / `$executeRaw` with interpolation, dynamic `orderBy` and filter keys from user input.
-6. **XSS / output**: `dangerouslySetInnerHTML`, unsanitized URLs (e.g. interview links rendered as `href`, check for the `javascript:` scheme), user data rendered in PDF invoices.
+6. **XSS / output**: `dangerouslySetInnerHTML`, unsanitized URLs (e.g. interview links rendered as `href`, check for the `javascript:` scheme).
 7. **Secrets and data exposure**: `NEXT_PUBLIC_*` vars, secrets in the repo, DTOs leaking fields (password hashes, other users' data), detailed errors returned to the client.
 8. **Caching**: `unstable_cache` / `updateTag` keys that aren't user-scoped and could serve one user's data to another.
 9. **Dependencies**: `npm audit --omit=dev` (report only high/critical items with a real impact).
