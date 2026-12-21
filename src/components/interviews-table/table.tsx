@@ -36,7 +36,7 @@ export function InterviewsTable() {
   const hasNothingToShow = hasError && !page;
 
   return (
-    <div className='glass-panel rounded-xl border'>
+    <div className='panel overflow-hidden'>
       {hasError && (
         <div className='px-4'>
           <LoadError />

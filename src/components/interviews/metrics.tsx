@@ -10,13 +10,13 @@ export const Metrics = async () => {
   const stats = await getMetricAction();
 
   return (
-    <div className='flex gap-4 mb-10'>
+    <div className='mb-10 grid grid-cols-2 gap-4 xl:grid-cols-4'>
       <MetricCard
         title={t('metrics.total')}
         value={stats.total}
         icon={
-          <div className='shrink-0 bg-indigo-50 rounded-lg p-3 '>
-            <TrendingUp className='w-6 h-6 text-indigo-600' />
+          <div className='shrink-0 bg-secondary rounded-lg p-3 '>
+            <TrendingUp className='w-6 h-6 text-secondary-foreground' />
           </div>
         }
       />
@@ -24,8 +24,8 @@ export const Metrics = async () => {
         title={t('status.active')}
         value={stats.active}
         icon={
-          <div className='shrink-0 bg-blue-50 rounded-lg p-3 '>
-            <Clock className='w-6 h-6 text-blue-600' />
+          <div className='shrink-0 bg-accent rounded-lg p-3 '>
+            <Clock className='w-6 h-6 text-primary' />
           </div>
         }
       />
@@ -33,8 +33,8 @@ export const Metrics = async () => {
         title={t('status.stand_by')}
         value={stats.stand_by}
         icon={
-          <div className='shrink-0 bg-yellow-50 rounded-lg p-3 '>
-            <TrendingUp className='w-6 h-6 text-yellow-600' />
+          <div className='shrink-0 bg-warning rounded-lg p-3 '>
+            <TrendingUp className='w-6 h-6 text-warning-foreground' />
           </div>
         }
       />
@@ -42,8 +42,8 @@ export const Metrics = async () => {
         title={t('status.rejected')}
         value={stats.rejected}
         icon={
-          <div className='shrink-0 bg-red-50 rounded-lg p-3 '>
-            <TrendingUp className='w-6 h-6 text-red-600' />
+          <div className='shrink-0 bg-danger rounded-lg p-3 '>
+            <TrendingUp className='w-6 h-6 text-danger-foreground' />
           </div>
         }
       />

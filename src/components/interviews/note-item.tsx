@@ -40,7 +40,7 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
   };
 
   return (
-    <div className='rounded-2xl border border-border/60 bg-card/80 p-4 shadow-xs relative group/interview-note'>
+    <div className='panel p-4 relative group/interview-note'>
       {editMode && (
         <InterviewNoteForm
           action={(data) =>
@@ -62,12 +62,12 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
           </div>
 
           <div className='flex gap-2 items-center'>
-            <Clock className='h-3.5 w-3.5 text-gray-500' />
-            <span className='text-xs text-gray-500'>
+            <Clock className='h-3.5 w-3.5 text-muted-foreground' />
+            <span className='text-xs text-muted-foreground'>
               {daysFromNow(currentNote.createdAt, locale)}
             </span>
           </div>
-          <p className='text-sm text-gray-700 leading-relaxed whitespace-pre-wrap mt-2'>
+          <p className='text-sm leading-relaxed whitespace-pre-wrap mt-2'>
             {currentNote.content}
           </p>
         </>

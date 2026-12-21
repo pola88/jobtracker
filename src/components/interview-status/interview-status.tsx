@@ -38,10 +38,10 @@ type StatusProp = {
 const STATUS_VARIANTS: Record<InterviewStatusEnum, BadgeProps['variant']> = {
   applied: 'info',
   accepted: 'success',
-  ghosted: 'default',
+  ghosted: 'secondary',
   active: 'info',
   stand_by: 'warning',
-  not_interested: 'default',
+  not_interested: 'secondary',
   rejected: 'danger',
 };
 
@@ -58,7 +58,7 @@ export const InterviewStatusBadge = ({
       variant={STATUS_VARIANTS[status] ?? 'default'}
       className={cn(
         'capitalize w-32 flex justify-end gap-0',
-        isLoading && 'text-gray-300',
+        isLoading && 'opacity-50',
         className,
       )}
     >

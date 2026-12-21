@@ -125,8 +125,9 @@
     "step_delete_failed": "No se pudo eliminar el paso"
   },
   "sidebar": {
-    "title": "Panel",
-    "interviews": "Entrevistas",
+    "interviews": "Postulaciones",
+    "logout_failed": "No se pudo cerrar la sesión. Intente nuevamente.",
+    "main_nav": "Principal",
     "logout": "Cerrar sesión",
     "mobile_title": "Barra lateral",
     "mobile_description": "Muestra la barra lateral en dispositivos móviles."
@@ -183,24 +184,24 @@
       "submit": "Agregar entrevista",
       "fields": {
         "company": {
-          "label": "Nombre de la compania*",
-          "placeholder": "Nombre de la compania"
+          "label": "Nombre de la compañía*",
+          "placeholder": "Nombre de la compañía"
         },
         "position": {
           "label": "Posición",
           "placeholder": "Posición"
         },
         "link": {
-          "label": "URL Application",
+          "label": "Link del aviso",
           "placeholder": "https://www.linkedin.com/..."
         },
         "date": {
-          "label": "Dia aplicado*",
-          "placeholder": "Dia aplicado"
+          "label": "Fecha de postulación*",
+          "placeholder": "Fecha de postulación"
         },
         "compensationType": {
-          "label": "Tipo de compensacion",
-          "placeholder": "Tipo de compensacion",
+          "label": "Tipo de compensación",
+          "placeholder": "Tipo de compensación",
           "values": {
             "fixed": "Fijo",
             "hourly": "Por hora"

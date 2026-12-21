@@ -3,28 +3,25 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 
-import { NavProps } from './types';
+import { useNavItems } from './use-nav-items';
 
-const Nav = ({ navItems }: NavProps) => {
-  const pathname = usePathname();
+const Nav = () => {
+  const navItems = useNavItems();
 
   return (
     <SidebarMenu>
-      {navItems.map(({ href, label, icon: Icon }) => {
-        const isActive = pathname === href || pathname.startsWith(`${href}/`);
-        return (
-          <SidebarMenuItem key={href}>
-            <SidebarMenuButton asChild isActive={isActive}>
-              <Link href={href} aria-current={isActive ? 'page' : undefined}>
-                <Icon />
-                <span>{label}</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        );
-      })}
+      {navItems.map(({ href, label, icon: Icon, isActive }) => (
+        <SidebarMenuItem key={href}>
+          <SidebarMenuButton asChild isActive={isActive}>
+            <Link href={href} aria-current={isActive ? 'page' : undefined}>
+              <Icon />
+              <span>{label}</span>
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
     </SidebarMenu>
   );
 };

@@ -2,7 +2,7 @@ import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
-import localFont from 'next/font/local';
+import { Public_Sans } from 'next/font/google';
 import { notFound } from 'next/navigation';
 
 import { Toaster } from '@/components/ui/sonner';
@@ -10,15 +10,9 @@ import { routing } from '@/i18n/routing';
 
 import './globals.css';
 
-const geistSans = localFont({
-  src: './fonts/GeistVF.woff',
-  variable: '--font-geist-sans',
-  weight: '100 900',
-});
-const geistMono = localFont({
-  src: './fonts/GeistMonoVF.woff',
-  variable: '--font-geist-mono',
-  weight: '100 900',
+const publicSans = Public_Sans({
+  subsets: ['latin'],
+  variable: '--font-public-sans',
 });
 
 type LocaleParams = { params: Promise<{ locale: string }> };
@@ -46,10 +40,12 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang={locale} suppressHydrationWarning>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
-      >
+    <html
+      lang={locale}
+      className={publicSans.variable}
+      suppressHydrationWarning
+    >
+      <body className='antialiased'>
         <NextIntlClientProvider>
           {children}
           <Toaster />

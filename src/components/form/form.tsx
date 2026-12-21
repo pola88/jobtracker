@@ -70,7 +70,7 @@ const FormInner = <T extends FieldValues>(
         toast.success(toastMsg || t('common.saved'), {
           position: 'top-right',
           classNames: {
-            toast: '!bg-emerald-500/90 !text-black',
+            toast: '!bg-success !text-success-foreground',
           },
         });
       }
