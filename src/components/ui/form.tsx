@@ -12,6 +12,8 @@ import {
   useFormContext,
 } from 'react-hook-form';
 
+import { useTranslations } from 'next-intl';
+
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 
@@ -150,7 +152,13 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? '') : children;
+  const t = useTranslations();
+  // Validation messages are translation keys. A default zod message isn't, and
+  // it's always in English.
+  const messageKey = error?.message ?? '';
+  const body = error
+    ? t(t.has(messageKey) ? messageKey : 'generic_errors.invalid_data')
+    : children;
 
   if (!body) {
     return null;

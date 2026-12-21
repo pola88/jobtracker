@@ -1,6 +1,7 @@
 import { Analytics } from '@vercel/analytics/next';
 import type { Metadata } from 'next';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 
@@ -20,22 +21,25 @@ const geistMono = localFont({
   weight: '100 900',
 });
 
-export const metadata: Metadata = {
-  title: {
-    template: '%s | JobTrack',
-    default: 'JobTrack | Tu hub de entrevistas',
-  },
-  description:
-    'JobTrack centraliza tus entrevistas laborales con métricas accionables.',
-};
+type LocaleParams = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({
+  params,
+}: LocaleParams): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+
+  const t = await getTranslations({ locale, namespace: 'metadata' });
+  return {
+    title: { template: '%s | JobTrack', default: t('title') },
+    description: t('description'),
+  };
+}
 
 export default async function RootLayout({
   children,
   params,
-}: Readonly<{
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}>) {
+}: Readonly<LocaleParams & { children: React.ReactNode }>) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();

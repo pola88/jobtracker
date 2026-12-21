@@ -13,7 +13,7 @@ Job application / interview tracker. Built to show high-quality, AI-assisted dev
 - **react-hook-form + zod v4** for forms and validation
 - **shadcn/ui + Radix** primitives in `src/components/ui` (don't hand-edit unless needed), Tailwind 4
 - Custom JWT auth: `src/lib/auth.ts` (node), `src/lib/edge-auth.ts` (edge), route guard in `src/proxy.ts`
-- `@tanstack/react-table` for tables, `@dnd-kit` for drag & drop
+- `@tanstack/react-table` for tables
 
 ## Commands
 

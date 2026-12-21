@@ -1,47 +1,65 @@
 'use client';
 
 import { CalendarIcon } from 'lucide-react';
-import { FieldValues } from 'react-hook-form';
+import { enUS, es } from 'react-day-picker/locale';
 
 import { format } from 'date-fns';
+import { type Locale, useLocale, useTranslations } from 'next-intl';
 
+import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
 
-import { Button } from '../ui/button';
+import { DateFieldProps } from './types';
 
-// export interface DateFieldProps {
-//   id: string;
-//   value: Date;
-//   onChange: (value?: Date) => void;
-//   required?: undefined;
-// }
+const CALENDAR_LOCALES: Record<Locale, typeof enUS> = { en: enUS, es };
 
-export function DateField({ id, value, onChange, required }: FieldValues) {
+export function DateField({
+  id,
+  value,
+  onChange,
+  disabled,
+  className,
+  'aria-describedby': describedBy,
+  'aria-invalid': isInvalid,
+}: DateFieldProps) {
+  const t = useTranslations('common');
+  const locale = CALENDAR_LOCALES[useLocale()];
+
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
           id={id}
+          type='button'
           variant='outline'
+          disabled={disabled}
           data-empty={!value}
-          className='data-[empty=true]:text-muted-foreground w-full justify-between text-left font-normal'
+          aria-describedby={describedBy}
+          aria-invalid={isInvalid}
+          className={cn(
+            'data-[empty=true]:text-muted-foreground w-full justify-between text-left font-normal',
+            className,
+          )}
         >
-          {value ? format(value, 'PPP') : <span>Pick a date</span>}
+          <span className='truncate'>
+            {value ? format(value, 'PPP', { locale }) : t('pick_date')}
+          </span>
           <CalendarIcon />
         </Button>
       </PopoverTrigger>
       <PopoverContent className='w-auto p-0' align='start'>
         <Calendar
           mode='single'
-          selected={value}
+          locale={locale}
+          selected={value ?? undefined}
           onSelect={onChange}
-          defaultMonth={value}
-          required={required}
+          defaultMonth={value ?? undefined}
         />
       </PopoverContent>
     </Popover>

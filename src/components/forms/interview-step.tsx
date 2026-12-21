@@ -2,11 +2,9 @@
 
 import { forwardRef } from 'react';
 
-import { useTranslations } from 'next-intl';
-
 import type { ActionResponse } from '@/actions/interview-steps';
 import Form, { type FormRef } from '@/components/form';
-import { Field as FieldType } from '@/components/form/types';
+import { FormField } from '@/components/form/types';
 import {
   InterviewStepDTO,
   type InterviewStepFormDTO,
@@ -14,7 +12,7 @@ import {
   interviewStepFormSchema,
 } from '@/lib/validators/interview-step';
 
-const fields: FieldType<InterviewStepFormDTO>[] = [
+const fields: FormField<InterviewStepFormDTO>[] = [
   {
     name: 'title',
     type: 'text',
@@ -22,7 +20,7 @@ const fields: FieldType<InterviewStepFormDTO>[] = [
   },
   {
     name: 'scheduledAt',
-    type: 'date',
+    type: 'datetime',
     fullWidth: false,
   },
   {
@@ -50,20 +48,12 @@ type InterviewStepFormProps = {
 
 export const InterviewStepForm = forwardRef<FormRef, InterviewStepFormProps>(
   ({ action, defaultValues, submitLabel, onCancel, onSuccess }, ref) => {
-    const t = useTranslations('generic_errors');
-
     const onSubmit = async (data: InterviewStepFormDTO) => {
-      try {
-        const result = await action(data);
-        if (result.success && result.step) {
-          onSuccess?.(result.step);
-        }
-        return result;
-      } catch (error) {
-        // The request itself failed, so there is no action response to show.
-        console.error(error);
-        return { success: false, message: t('update_failed') };
+      const result = await action(data);
+      if (result.success && result.step) {
+        onSuccess?.(result.step);
       }
+      return result;
     };
 
     return (

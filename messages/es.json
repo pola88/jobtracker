@@ -1,4 +1,8 @@
 {
+  "metadata": {
+    "title": "JobTrack | Tu hub de entrevistas",
+    "description": "JobTrack centraliza tus entrevistas laborales con métricas accionables."
+  },
   "home": {
     "page": {
       "title": "Convierte tu búsqueda de empleo en un proceso medible.",
@@ -9,7 +13,7 @@
     "form": {
       "title": "Ingresa a JobTrack",
       "loading": "Cargando formulario...",
-      "submit": "Iniciar session",
+      "submit": "Iniciar sesión",
       "fields": {
         "email": {
           "label": "Correo electrónico",
@@ -60,24 +64,82 @@
   "common": {
     "cancel": "Cancelar",
     "continue": "Continuar",
-    "save": "Guardar"
+    "save": "Guardar",
+    "pick_date": "Elige una fecha",
+    "time": "Hora",
+    "saved": "Guardado correctamente",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "close": "Cerrar"
   },
   "delete_dialog": {
     "title": "¿Seguro que quieres eliminarlo?",
     "description": "Esta acción no se puede deshacer. Se eliminará de forma permanente de nuestros servidores."
   },
   "generic_errors": {
-    "invalid_data": "Datos invalidos",
-    "unknown_error": "Error inesperado. Intente devuelta.",
+    "invalid_data": "Datos inválidos",
+    "unknown_error": "Error inesperado. Intente nuevamente.",
     "delete_failed": "No se pudo eliminar. Intente nuevamente.",
     "update_failed": "No se pudo guardar el cambio. Intente nuevamente.",
     "load_failed": "No se pudo cargar la información. Intente nuevamente.",
-    "too_many_requests": "Demasiados intentos. Intente nuevamente más tarde."
+    "too_many_requests": "Demasiados intentos. Intente nuevamente más tarde.",
+    "submit_failed": "Algo salió mal. Intente nuevamente.",
+    "invalid_fields": "Campos inválidos",
+    "request_failed": "Error desconocido"
+  },
+  "validation": {
+    "email_invalid": "Email inválido",
+    "password_too_short": "La contraseña debe tener al menos 8 caracteres",
+    "password_uppercase_missing": "Debe incluir una mayúscula",
+    "password_number_missing": "Debe incluir un número",
+    "password_required": "La contraseña es obligatoria",
+    "company_required": "La empresa es obligatoria",
+    "title_required": "El título es obligatorio",
+    "date_required": "La fecha es obligatoria",
+    "date_invalid": "La fecha no es válida",
+    "status_required": "El estado es obligatorio",
+    "status_invalid": "El estado no es válido",
+    "number_invalid": "Debe ser un número",
+    "option_invalid": "Opción inválida",
+    "link_invalid": "Debe ser un enlace que empiece con http:// o https://",
+    "note_too_short": "La nota debe tener al menos 3 caracteres",
+    "note_too_long": "La nota es demasiado larga",
+    "id_invalid": "El ID no es válido",
+    "interview_id_invalid": "El ID de la entrevista no es válido",
+    "created_at_invalid": "La fecha de creación no es válida"
+  },
+  "action_errors": {
+    "interview_not_found": "Entrevista no encontrada",
+    "interview_create_failed": "No se pudo crear la entrevista",
+    "interview_update_failed": "No se pudo actualizar la entrevista",
+    "interview_delete_failed": "No se pudo eliminar la entrevista",
+    "interview_status_failed": "No se pudo actualizar el estado",
+    "note_invalid": "Nota inválida",
+    "note_not_found": "Nota no encontrada",
+    "note_save_failed": "No se pudo guardar la nota",
+    "note_delete_failed": "No se pudo eliminar la nota",
+    "step_invalid": "Paso inválido",
+    "step_not_found": "Paso no encontrado",
+    "step_save_failed": "No se pudo guardar el paso",
+    "step_update_failed": "No se pudo actualizar el paso",
+    "step_delete_failed": "No se pudo eliminar el paso"
+  },
+  "sidebar": {
+    "title": "Panel",
+    "interviews": "Entrevistas",
+    "logout": "Cerrar sesión",
+    "mobile_title": "Barra lateral",
+    "mobile_description": "Muestra la barra lateral en dispositivos móviles."
   },
   "table": {
     "headers": {
       "actions": "Acciones"
-    }
+    },
+    "show": "Mostrar",
+    "no_results": "Sin resultados.",
+    "summary": "Mostrando {count, number} de {total, number} filas",
+    "previous_page": "Página anterior",
+    "next_page": "Página siguiente"
   },
   "interviews": {
     "add_application": "Agregar postulación",
@@ -85,6 +147,7 @@
       "total": "Total de postulaciones"
     },
     "page": {
+      "title": "Seguimiento de postulaciones",
       "description": "Gestiona entrevistas, ofertas e ingresos desde un solo lugar.",
       "table": {
         "title": "Postulaciones",
@@ -92,8 +155,8 @@
       }
     },
     "columns": {
-      "company": "Compania",
-      "position": "Posicion",
+      "company": "Compañía",
+      "position": "Posición",
       "date": "Postulado",
       "status": "Estado",
       "link": "Link",
@@ -124,8 +187,8 @@
           "placeholder": "Nombre de la compania"
         },
         "position": {
-          "label": "Posicion",
-          "placeholder": "Posicion"
+          "label": "Posición",
+          "placeholder": "Posición"
         },
         "link": {
           "label": "URL Application",
@@ -175,7 +238,7 @@
           "placeholder": "Fecha y hora"
         },
         "status": {
-          "label": "Cómo fue?",
+          "label": "¿Cómo fue?",
           "placeholder": "Bien, neutral...",
           "values": {
             "passed": "Aprobado",

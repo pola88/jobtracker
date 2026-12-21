@@ -1,19 +1,21 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 
 import { loginAction } from '@/actions/login';
 import Form from '@/components/form';
+import { useRouter } from '@/i18n/navigation';
+import { getSafeRedirectPath } from '@/lib/helpers/redirect';
 import { LoginSchemaDTO, loginSchema } from '@/lib/validators/auth';
 
-import { Field } from '../form/types';
+import { FormField } from '../form/types';
 
 const DEFAULT_VALUES: LoginSchemaDTO = {
   email: '',
   password: '',
 };
 
-const fields: Field<LoginSchemaDTO>[] = [
+const fields: FormField<LoginSchemaDTO>[] = [
   {
     name: 'email',
     type: 'email',
@@ -29,7 +31,7 @@ const fields: Field<LoginSchemaDTO>[] = [
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get('redirectTo') ?? '/interviews';
+  const redirectTo = getSafeRedirectPath(searchParams.get('redirectTo'));
 
   const onSubmit = async (data: LoginSchemaDTO) => {
     const result = await loginAction(data);

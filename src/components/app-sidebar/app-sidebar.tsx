@@ -2,7 +2,7 @@
 
 import { LogOut } from 'lucide-react';
 
-import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import {
   Sidebar,
@@ -14,10 +14,12 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
+import { useRouter } from '@/i18n/navigation';
 
 import JobsNav from './jobs-nav';
 
 export function AppSidebar() {
+  const t = useTranslations('sidebar');
   const router = useRouter();
 
   const handleLogout = async () => {
@@ -33,7 +35,7 @@ export function AppSidebar() {
           <p className='text-xs uppercase tracking-wide text-muted-foreground'>
             JobTrack
           </p>
-          <p className='text-2xl font-semibold'>Panel</p>
+          <p className='text-2xl font-semibold'>{t('title')}</p>
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -44,9 +46,9 @@ export function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={handleLogout} tooltip='Cerrar sesión'>
+            <SidebarMenuButton onClick={handleLogout} tooltip={t('logout')}>
               <LogOut />
-              <span>Cerrar sesión</span>
+              <span>{t('logout')}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

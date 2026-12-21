@@ -36,7 +36,7 @@ export async function addInterviewNoteAction(
 
     const parsed = interviewNoteFormSchema.safeParse(formData);
     if (!parsed.success) {
-      return { success: false, message: 'Nota inválida' };
+      return { success: false, message: 'action_errors.note_invalid' };
     }
 
     const interview = await findInterviewForUser({
@@ -45,7 +45,7 @@ export async function addInterviewNoteAction(
     });
 
     if (!interview) {
-      return { success: false, message: 'Entrevista no encontrada' };
+      return { success: false, message: 'action_errors.interview_not_found' };
     }
 
     const note = await createInterviewNote({
@@ -58,12 +58,11 @@ export async function addInterviewNoteAction(
 
     return {
       success: true,
-      message: 'Nota agregada',
       note,
     };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo guardar la nota' };
+    return { success: false, message: 'action_errors.note_save_failed' };
   }
 }
 
@@ -77,7 +76,7 @@ export async function updateInterviewNoteAction(
 
     const parsed = interviewNoteFormSchema.safeParse(formData);
     if (!parsed.success) {
-      return { success: false, message: 'Invalid note' };
+      return { success: false, message: 'action_errors.note_invalid' };
     }
 
     const interview = await findInterviewForUser({
@@ -86,7 +85,7 @@ export async function updateInterviewNoteAction(
     });
 
     if (!interview) {
-      return { success: false, message: 'Invalid note' };
+      return { success: false, message: 'action_errors.note_invalid' };
     }
 
     const note = await updateInterviewNote({
@@ -101,7 +100,7 @@ export async function updateInterviewNoteAction(
     return { success: true, note };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'Invalid note' };
+    return { success: false, message: 'action_errors.note_invalid' };
   }
 }
 
@@ -118,16 +117,16 @@ export async function deleteInterviewNoteAction({
     });
 
     if (!note) {
-      return { success: false, message: 'Nota no encontrada' };
+      return { success: false, message: 'action_errors.note_not_found' };
     }
 
     await deleteInterviewNote({ noteId, interviewId, userId: user.id });
 
     invalidateInterviewCaches();
     updateTag(interviewNotesTag(interviewId));
-    return { success: true, message: 'Nota eliminada' };
+    return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo eliminar la nota' };
+    return { success: false, message: 'action_errors.note_delete_failed' };
   }
 }

@@ -1,5 +1,7 @@
 import en from '@/../messages/en.json';
 
+import { routing } from './routing';
+
 type Messages = typeof en;
 
 type NestedKeyOf<ObjectType extends object> = {
@@ -11,3 +13,9 @@ type NestedKeyOf<ObjectType extends object> = {
 type TranslationKey = NestedKeyOf<Messages>;
 
 export type { Messages, TranslationKey };
+
+declare module 'next-intl' {
+  interface AppConfig {
+    Locale: (typeof routing.locales)[number];
+  }
+}

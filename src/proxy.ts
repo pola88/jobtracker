@@ -4,6 +4,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import { AUTH_COOKIE_NAME, verifyTokenOnEdge } from '@/lib/edge-auth';
 
 import { routing } from './i18n/routing';
+import { stripLocalePrefix } from './i18n/strip-locale-prefix';
 
 const PUBLIC_ROUTES = [
   '/login',
@@ -24,22 +25,12 @@ function getLocaleFromPathname(pathname: string) {
     : routing.defaultLocale;
 }
 
-function stripLocalePrefix(pathname: string, locale: string) {
-  const localePrefix = `/${locale}`;
-  if (!pathname.startsWith(localePrefix)) {
-    return pathname;
-  }
-
-  const normalizedPathname = pathname.slice(localePrefix.length);
-  return normalizedPathname === '' ? '/' : normalizedPathname;
-}
-
 export default async function proxy(request: NextRequest) {
   const response = handleI18nRouting(request);
 
   const { pathname } = request.nextUrl;
   const locale = getLocaleFromPathname(pathname);
-  const normalizedPathname = stripLocalePrefix(pathname, locale);
+  const normalizedPathname = stripLocalePrefix(pathname);
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const decoded = await verifyTokenOnEdge(token);
   const isPublicRoute = PUBLIC_ROUTES.some(

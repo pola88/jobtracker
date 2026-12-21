@@ -19,7 +19,7 @@ export default async function InterviewsLayout({
   const t = await getTranslations({ locale, namespace: 'interviews.page' });
   return (
     <AppShell
-      title='Job tracker'
+      title={t('title')}
       description={t('description')}
       actions={<AddApplicationBtn />}
     >

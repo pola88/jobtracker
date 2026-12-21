@@ -2,11 +2,13 @@
 
 import {
   flexRender,
+  functionalUpdate,
   getCoreRowModel,
   useReactTable,
 } from '@tanstack/react-table';
 
-import Button from '@/components/button';
+import { useTranslations } from 'next-intl';
+
 import { DataTableSkeleton } from '@/components/skeletons/data-table';
 import {
   Select,
@@ -25,6 +27,7 @@ import {
 } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
+import { Pagination } from './pagination';
 import { styles } from './styles';
 import { DataTableProps } from './types';
 
@@ -32,14 +35,12 @@ const DataTable = <TData, TValue>({
   columns,
   data,
   onRowClick,
-  setCursor,
   pagination,
-  isLoading,
-  onPageSizeChange,
   onSortingChange,
   sorting,
   topRight,
 }: DataTableProps<TData, TValue>) => {
+  const t = useTranslations('table');
   const table = useReactTable({
     data: data ?? [],
     columns,
@@ -54,35 +55,23 @@ const DataTable = <TData, TValue>({
       manualPagination: true,
       rowCount: pagination.countElement,
     }),
-    onSortingChange: onSortingChange
-      ? (updaterOrValue) => {
-          if (typeof updaterOrValue === 'function') {
-            const oldSorting = table?.getState().sorting ?? [];
-            const newSorting = updaterOrValue(oldSorting);
-            onSortingChange(newSorting);
-          } else {
-            console.log('updaterOrValue', updaterOrValue);
-            onSortingChange(updaterOrValue);
-          }
-        }
-      : undefined,
+    onSortingChange: (updater) =>
+      onSortingChange?.(functionalUpdate(updater, sorting ?? [])),
   });
-
-  const fetchingData = isLoading || data === null;
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
-        {pagination?.pageSize && (
+        {pagination && (
           <Select
-            defaultValue={`${pagination?.pageSize}`}
+            value={`${pagination.pageSize}`}
             onValueChange={(newPageSize) =>
-              onPageSizeChange?.(Number(newPageSize))
+              pagination.onPageSizeChange(Number(newPageSize))
             }
           >
-            <SelectTrigger className='w-30 flex gap-2'>
-              Show
-              <SelectValue placeholder='Show' />
+            <SelectTrigger className='w-auto flex gap-2'>
+              {t('show')}
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
               {[10, 20, 30, 40, 50].map((pageSize) => (
@@ -96,8 +85,8 @@ const DataTable = <TData, TValue>({
         {topRight && <div>{topRight}</div>}
       </div>
 
-      {fetchingData && <DataTableSkeleton table={table} />}
-      {!fetchingData && (
+      {!data && <DataTableSkeleton table={table} />}
+      {data && (
         <Table>
           <TableHeader className={styles.tableHeader}>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -142,7 +131,7 @@ const DataTable = <TData, TValue>({
                   colSpan={columns.length}
                   className={styles.noResults}
                 >
-                  No results.
+                  {t('no_results')}
                 </TableCell>
               </TableRow>
             )}
@@ -150,32 +139,12 @@ const DataTable = <TData, TValue>({
         </Table>
       )}
 
-      <div className='flex justify-between p-4 border-t'>
-        <div>
-          Showing {table.getRowModel().rows.length.toLocaleString()} of{' '}
-          {table.getRowCount().toLocaleString()} Rows
-        </div>
-        <div className='flex items-center gap-2'>
-          <Button
-            variant='outline'
-            size='sm'
-            className='p-2'
-            onClick={() => setCursor?.(pagination?.prevCursor || null)}
-            disabled={pagination?.prevCursor === undefined}
-          >
-            {'<'}
-          </Button>
-          <Button
-            variant='outline'
-            size='sm'
-            className='p-2'
-            onClick={() => setCursor?.(pagination?.nextCursor || null)}
-            disabled={pagination?.nextCursor === undefined}
-          >
-            {'>'}
-          </Button>
-        </div>
-      </div>
+      {pagination && (
+        <Pagination
+          rowCount={table.getRowModel().rows.length}
+          pagination={pagination}
+        />
+      )}
     </div>
   );
 };

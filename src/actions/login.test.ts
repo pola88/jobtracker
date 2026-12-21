@@ -49,7 +49,7 @@ describe('loginAction', () => {
   ])('rejects %s without calling the endpoint', async (_label, values) => {
     await expect(loginAction(values)).resolves.toEqual({
       success: false,
-      message: 'Invalid fields',
+      message: 'generic_errors.invalid_fields',
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -82,7 +82,7 @@ describe('loginAction', () => {
 
     await expect(loginAction(CREDENTIALS)).resolves.toEqual({
       success: false,
-      message: 'Unknown error',
+      message: 'generic_errors.request_failed',
     });
   });
 });

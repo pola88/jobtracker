@@ -66,6 +66,13 @@ describe('ShowInterviewModal', () => {
     expect(await screen.findByText(NOTE.content)).toBeVisible();
   });
 
+  it('names the close button in Spanish', async () => {
+    renderWithIntl(<ShowInterviewModal />, 'es');
+    await openInterview(FIRST.id);
+
+    expect(screen.getByRole('button', { name: 'Cerrar' })).toBeVisible();
+  });
+
   it('never shows the previous interview while the next one loads', async () => {
     renderWithIntl(<ShowInterviewModal />);
     await openInterview(FIRST.id);

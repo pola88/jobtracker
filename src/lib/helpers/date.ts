@@ -35,3 +35,20 @@ export function daysFromNow(
 ): string | null {
   return parseDate(date).toRelative({ locale });
 }
+
+/** The format that `<input type="time">` reads and writes. */
+export const TIME_FORMAT = 'HH:mm';
+
+/**
+ * Same day at another "HH:mm" time, in the local time zone. Null when the
+ * time is incomplete or invalid.
+ */
+export const setTimeOfDay = (day: Date, time: string): Date | null => {
+  const parsedTime = DateTime.fromFormat(time, TIME_FORMAT);
+  if (!parsedTime.isValid) return null;
+
+  const { hour, minute } = parsedTime;
+  return DateTime.fromJSDate(day)
+    .set({ hour, minute, second: 0, millisecond: 0 })
+    .toJSDate();
+};

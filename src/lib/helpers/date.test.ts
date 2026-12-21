@@ -1,7 +1,13 @@
 /** @jest-environment node */
 import { DateTime, Settings } from 'luxon';
 
-import { MEDIUM_DATE_FORMAT, daysFromNow, formatDate, parseDate } from './date';
+import {
+  MEDIUM_DATE_FORMAT,
+  daysFromNow,
+  formatDate,
+  parseDate,
+  setTimeOfDay,
+} from './date';
 
 const NOW = new Date(2024, 5, 15, 12, 0, 0);
 let originalLocale: string;
@@ -104,4 +110,20 @@ describe('daysFromNow', () => {
   it('returns null for an invalid date', () => {
     expect(daysFromNow('garbage')).toBeNull();
   });
+});
+
+describe('setTimeOfDay', () => {
+  it('changes only the time, in the local time zone', () => {
+    const day = new Date(2024, 2, 5, 23, 59, 58, 999);
+
+    expect(setTimeOfDay(day, '08:05')).toEqual(new Date(2024, 2, 5, 8, 5));
+    expect(day).toEqual(new Date(2024, 2, 5, 23, 59, 58, 999));
+  });
+
+  it.each(['', '14', '14:', '25:00', '10:60', '--:--'])(
+    'returns null for the time "%s"',
+    (time) => {
+      expect(setTimeOfDay(new Date(2024, 2, 5), time)).toBeNull();
+    },
+  );
 });

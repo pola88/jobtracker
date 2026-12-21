@@ -4,13 +4,13 @@ import { z } from 'zod';
 import { entityIdSchema } from '@/lib/validators/id';
 
 export const interviewNoteBaseSchema = z.object({
-  id: entityIdSchema('ID is invalid'),
-  interviewId: entityIdSchema('Interview ID is invalid'),
+  id: entityIdSchema('validation.id_invalid'),
+  interviewId: entityIdSchema('validation.interview_id_invalid'),
   content: z
     .string()
-    .min(3, 'Note must be at least 3 characters')
-    .max(2000, 'Note is too long'),
-  createdAt: z.date('Created at is invalid'),
+    .min(3, 'validation.note_too_short')
+    .max(2000, 'validation.note_too_long'),
+  createdAt: z.date('validation.created_at_invalid'),
 });
 
 export const interviewNoteFormSchema = interviewNoteBaseSchema.pick({

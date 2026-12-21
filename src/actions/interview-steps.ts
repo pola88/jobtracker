@@ -36,7 +36,7 @@ export async function addInterviewStepAction(
 
     const parsed = interviewStepFormSchema.safeParse(formData);
     if (!parsed.success) {
-      return { success: false, message: 'Paso inválido' };
+      return { success: false, message: 'action_errors.step_invalid' };
     }
 
     const interview = await findInterviewForUser({
@@ -45,7 +45,7 @@ export async function addInterviewStepAction(
     });
 
     if (!interview) {
-      return { success: false, message: 'Entrevista no encontrada' };
+      return { success: false, message: 'action_errors.interview_not_found' };
     }
 
     const step = await createInterviewStep({
@@ -55,10 +55,10 @@ export async function addInterviewStepAction(
 
     invalidateInterviewCaches();
     updateTag(interviewStepsTag(interviewId));
-    return { success: true, message: 'Paso agregado', step };
+    return { success: true, step };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo guardar el paso' };
+    return { success: false, message: 'action_errors.step_save_failed' };
   }
 }
 
@@ -72,7 +72,7 @@ export async function updateInterviewStepAction(
 
     const parsed = interviewStepFormSchema.safeParse(formData);
     if (!parsed.success) {
-      return { success: false, message: 'Paso inválido' };
+      return { success: false, message: 'action_errors.step_invalid' };
     }
 
     const step = await findInterviewStepForUser({
@@ -82,7 +82,7 @@ export async function updateInterviewStepAction(
     });
 
     if (!step) {
-      return { success: false, message: 'Paso no encontrado' };
+      return { success: false, message: 'action_errors.step_not_found' };
     }
 
     const updatedStep = await updateInterviewStep({
@@ -94,10 +94,10 @@ export async function updateInterviewStepAction(
 
     invalidateInterviewCaches();
     updateTag(interviewStepsTag(step.interviewId));
-    return { success: true, message: 'Paso actualizado', step: updatedStep };
+    return { success: true, step: updatedStep };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo actualizar el paso' };
+    return { success: false, message: 'action_errors.step_update_failed' };
   }
 }
 
@@ -114,7 +114,7 @@ export async function deleteInterviewStepAction({
     });
 
     if (!step) {
-      return { success: false, message: 'Paso no encontrado' };
+      return { success: false, message: 'action_errors.step_not_found' };
     }
 
     await deleteInterviewStep({
@@ -125,9 +125,9 @@ export async function deleteInterviewStepAction({
 
     updateTag(interviewStepsTag(step.interviewId));
     invalidateInterviewCaches();
-    return { success: true, message: 'Paso eliminado' };
+    return { success: true };
   } catch (error) {
     console.error(error);
-    return { success: false, message: 'No se pudo eliminar el paso' };
+    return { success: false, message: 'action_errors.step_delete_failed' };
   }
 }

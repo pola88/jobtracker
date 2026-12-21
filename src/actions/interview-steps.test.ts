@@ -106,7 +106,6 @@ describe('addInterviewStepAction', () => {
 
     await expect(addInterviewStepAction(INTERVIEW.id, FORM)).resolves.toEqual({
       success: true,
-      message: 'Paso agregado',
       step,
     });
   });
@@ -122,7 +121,10 @@ describe('addInterviewStepAction', () => {
   it('rejects invalid data without touching the repository', async () => {
     await expect(
       addInterviewStepAction(INTERVIEW.id, INVALID_FORM),
-    ).resolves.toEqual({ success: false, message: 'Paso inválido' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.step_invalid',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -134,7 +136,7 @@ describe('addInterviewStepAction', () => {
 
     await expect(addInterviewStepAction(id, FORM)).resolves.toEqual({
       success: false,
-      message: 'Entrevista no encontrada',
+      message: 'action_errors.interview_not_found',
     });
     expect(repository.createInterviewStep).not.toHaveBeenCalled();
     expect(getInvalidatedTags()).toEqual([]);
@@ -146,7 +148,7 @@ describe('addInterviewStepAction', () => {
 
     await expect(addInterviewStepAction(INTERVIEW.id, FORM)).resolves.toEqual({
       success: false,
-      message: 'No se pudo guardar el paso',
+      message: 'action_errors.step_save_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -157,7 +159,7 @@ describe('addInterviewStepAction', () => {
 
     await expect(addInterviewStepAction(INTERVIEW.id, FORM)).resolves.toEqual({
       success: false,
-      message: 'No se pudo guardar el paso',
+      message: 'action_errors.step_save_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -182,7 +184,7 @@ describe('updateInterviewStepAction', () => {
 
     await expect(
       updateInterviewStepAction(INTERVIEW.id, STEP.id, FORM),
-    ).resolves.toEqual({ success: true, message: 'Paso actualizado', step });
+    ).resolves.toEqual({ success: true, step });
   });
 
   it('keeps a missing date as null', async () => {
@@ -207,7 +209,10 @@ describe('updateInterviewStepAction', () => {
   it('rejects invalid data without touching the repository', async () => {
     await expect(
       updateInterviewStepAction(INTERVIEW.id, STEP.id, INVALID_FORM),
-    ).resolves.toEqual({ success: false, message: 'Paso inválido' });
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.step_invalid',
+    });
     expectRepositoryNotCalled();
   });
 
@@ -222,7 +227,10 @@ describe('updateInterviewStepAction', () => {
 
       await expect(
         updateInterviewStepAction(interviewId, stepId, FORM),
-      ).resolves.toEqual({ success: false, message: 'Paso no encontrado' });
+      ).resolves.toEqual({
+        success: false,
+        message: 'action_errors.step_not_found',
+      });
       expect(repository.updateInterviewStep).not.toHaveBeenCalled();
       expect(getInvalidatedTags()).toEqual([]);
     },
@@ -236,7 +244,7 @@ describe('updateInterviewStepAction', () => {
       updateInterviewStepAction(INTERVIEW.id, STEP.id, FORM),
     ).resolves.toEqual({
       success: false,
-      message: 'No se pudo actualizar el paso',
+      message: 'action_errors.step_update_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -249,7 +257,7 @@ describe('updateInterviewStepAction', () => {
       updateInterviewStepAction(INTERVIEW.id, STEP.id, FORM),
     ).resolves.toEqual({
       success: false,
-      message: 'No se pudo actualizar el paso',
+      message: 'action_errors.step_update_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });
@@ -261,7 +269,6 @@ describe('deleteInterviewStepAction', () => {
   it('deletes the step scoped to the signed-in user', async () => {
     await expect(deleteInterviewStepAction(REF)).resolves.toEqual({
       success: true,
-      message: 'Paso eliminado',
     });
 
     expect(repository.deleteInterviewStep).toHaveBeenCalledTimes(1);
@@ -297,7 +304,7 @@ describe('deleteInterviewStepAction', () => {
 
     await expect(deleteInterviewStepAction(ref)).resolves.toEqual({
       success: false,
-      message: 'Paso no encontrado',
+      message: 'action_errors.step_not_found',
     });
     expect(repository.deleteInterviewStep).not.toHaveBeenCalled();
     expect(getInvalidatedTags()).toEqual([]);
@@ -309,7 +316,7 @@ describe('deleteInterviewStepAction', () => {
 
     await expect(deleteInterviewStepAction(REF)).resolves.toEqual({
       success: false,
-      message: 'No se pudo eliminar el paso',
+      message: 'action_errors.step_delete_failed',
     });
     expectRepositoryNotCalled();
   });
@@ -320,7 +327,7 @@ describe('deleteInterviewStepAction', () => {
 
     await expect(deleteInterviewStepAction(REF)).resolves.toEqual({
       success: false,
-      message: 'No se pudo eliminar el paso',
+      message: 'action_errors.step_delete_failed',
     });
     expect(getInvalidatedTags()).toEqual([]);
   });

@@ -7,11 +7,11 @@ export { InterviewStepStatus };
 
 export const interviewStepBaseSchema = z.object({
   id: entityIdSchema(),
-  interviewId: entityIdSchema('Interview ID is invalid'),
-  title: z.string().min(2, 'Title is required'),
-  status: z.enum(InterviewStepStatus, { error: 'Status is invalid' }),
+  interviewId: entityIdSchema('validation.interview_id_invalid'),
+  title: z.string().min(2, 'validation.title_required'),
+  status: z.enum(InterviewStepStatus, { error: 'validation.status_invalid' }),
   // Without nullable(), coerce would turn a missing date into 1970.
-  scheduledAt: z.coerce.date().nullable(),
+  scheduledAt: z.coerce.date({ error: 'validation.date_invalid' }).nullable(),
   notes: z
     .union([z.string(), z.literal('')])
     .optional()

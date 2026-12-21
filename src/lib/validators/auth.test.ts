@@ -12,13 +12,13 @@ describe('registerSchema', () => {
   });
 
   it.each([
+    ['shorter than 8 characters', 'Pass1', 'validation.password_too_short'],
     [
-      'shorter than 8 characters',
-      'Pass1',
-      'La contraseña debe tener al menos 8 caracteres',
+      'missing an uppercase letter',
+      'password1',
+      'validation.password_uppercase_missing',
     ],
-    ['missing an uppercase letter', 'password1', 'Debe incluir una mayúscula'],
-    ['missing a number', 'Password', 'Debe incluir un número'],
+    ['missing a number', 'Password', 'validation.password_number_missing'],
   ])('rejects a password %s', (_label, password, message) => {
     const result = registerSchema.safeParse({
       email: 'user@example.com',
@@ -44,7 +44,7 @@ describe('registerSchema', () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]).toMatchObject({
       path: ['email'],
-      message: 'Email inválido',
+      message: 'validation.email_invalid',
     });
   });
 });
@@ -66,7 +66,7 @@ describe('loginSchema', () => {
     expect(result.success).toBe(false);
     expect(result.error?.issues[0]).toMatchObject({
       path: ['password'],
-      message: 'La contraseña es obligatoria',
+      message: 'validation.password_required',
     });
   });
 
