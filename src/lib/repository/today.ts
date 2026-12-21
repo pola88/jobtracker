@@ -50,7 +50,8 @@ export const findStalledInterviews = async (
   const interviews = await prisma.interview.findMany({
     where: {
       userId,
-      ...IS_OPEN,
+      // A saved one has nobody to answer yet.
+      status: { notIn: [...STATUS_GROUPS.closed, 'saved'] },
       updatedAt: {
         lte: DateTime.now().minus({ days: STALE_AFTER_DAYS }).toJSDate(),
       },
@@ -81,6 +82,7 @@ export const findFunnelInterviews = async ({
   prisma.interview.findMany({
     where: {
       userId,
+      status: { not: 'saved' },
       date: { gte: DateTime.now().minus({ days }).toJSDate() },
     },
     select: { status: true, steps: { select: { type: true } } },

@@ -3,8 +3,8 @@ import { useTranslations } from 'next-intl';
 import { addInterviewStepAction } from '@/actions/interview-steps';
 import { STALE_AFTER_DAYS } from '@/lib/helpers/interviews';
 
+import { ChoiceGroup } from '../../choice-group';
 import { ActionDialog } from './action-dialog';
-import { ChoiceGroup } from './choice-group';
 import { NotesField } from './notes-field';
 
 const CHANNELS = ['linkedin', 'email', 'other'] as const;

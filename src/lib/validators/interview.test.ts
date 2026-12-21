@@ -43,6 +43,14 @@ describe('interviewFormSchema', () => {
     expect(interviewFormSchema.parse(buildForm()).date).toBeInstanceOf(Date);
   });
 
+  it('asks for the date when it is missing', () => {
+    const result = interviewFormSchema.safeParse(
+      buildForm({ date: undefined }),
+    );
+
+    expect(result.error?.issues[0].message).toBe('validation.date_required');
+  });
+
   it('rejects an unparseable date', () => {
     expect(
       interviewFormSchema.safeParse(buildForm({ date: 'nope' })).success,
@@ -194,6 +202,8 @@ describe('mapInterviewToDTO', () => {
       company: 'Acme',
       position: 'Engineer',
       recruiter: 'Jane',
+      recruiterRole: null,
+      source: null,
       date: new Date('2024-03-01T15:00:00.000Z'),
       link: 'https://acme.example.com/jobs/1',
       compensationType: CompensationType.fixed,

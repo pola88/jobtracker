@@ -17,15 +17,19 @@ const optionalCompensationSchema = z.coerce
   .optional()
   .transform((value) => value || undefined);
 
+const optionalTextSchema = z
+  .string()
+  .optional()
+  .nullable()
+  .transform((value) => value?.trim() || null);
+
 export const interviewBaseSchema = z.object({
   id: entityIdSchema(),
   company: z.string().min(2, 'validation.company_required'),
-  position: z.string().optional().nullable(),
-  recruiter: z
-    .string()
-    .optional()
-    .nullable()
-    .transform((value) => value?.trim() || null),
+  position: optionalTextSchema,
+  recruiter: optionalTextSchema,
+  recruiterRole: optionalTextSchema,
+  source: optionalTextSchema,
   date: z.coerce.date({ error: 'validation.date_required' }),
   compensationType: z.enum(CompensationType, {
     error: 'validation.option_invalid',
@@ -52,12 +56,16 @@ export const interviewFormSchema = interviewBaseSchema.omit({
   updatedAt: true,
 });
 
+/** The status has its own action. */
+export const interviewUpdateSchema = interviewFormSchema.omit({ status: true });
+
 export const interviewStatusUpdateSchema = interviewBaseSchema.pick({
   id: true,
   status: true,
 });
 
 export type InterviewFormDTO = z.infer<typeof interviewFormSchema>;
+export type InterviewUpdateDTO = z.infer<typeof interviewUpdateSchema>;
 export type InterviewDTO = z.infer<typeof interviewBaseSchema>;
 
 const getCurrency = (currentCurrency: string | null) =>
@@ -76,6 +84,7 @@ export const statusGroupSchema = z.enum([
   'active',
   'applied',
   'stand_by',
+  'saved',
   'closed',
 ]);
 
@@ -86,6 +95,7 @@ export const STATUS_GROUPS = {
   active: ['active', 'offer'],
   applied: ['applied'],
   stand_by: ['stand_by'],
+  saved: ['saved'],
   closed: ['accepted', 'rejected', 'not_interested', 'ghosted'],
 } satisfies Record<StatusGroup, InterviewStatus[]>;
 

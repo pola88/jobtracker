@@ -3,6 +3,9 @@ type ChoiceGroupProps<T extends string> = {
   name: string;
   label: string;
   options: readonly { value: T; label: string }[];
+  /** Leave it out, with `onChange`, to read the choice from the form data. */
+  value?: T;
+  onChange?: (value: T) => void;
 };
 
 /** Required single choice, shown as a row of buttons. */
@@ -10,6 +13,8 @@ export const ChoiceGroup = <T extends string>({
   name,
   label,
   options,
+  value,
+  onChange,
 }: ChoiceGroupProps<T>) => (
   <fieldset>
     <legend className='mb-2 text-sm font-semibold'>{label}</legend>
@@ -24,6 +29,8 @@ export const ChoiceGroup = <T extends string>({
             name={name}
             value={option.value}
             required
+            checked={value === undefined ? undefined : option.value === value}
+            onChange={onChange && (() => onChange(option.value))}
             className='accent-primary outline-none'
           />
           {option.label}

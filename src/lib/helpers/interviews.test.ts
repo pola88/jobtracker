@@ -23,6 +23,7 @@ describe('getDaysWithoutNews', () => {
     ['a step waiting for an answer', 20, 'active', waiting, 20],
     ['a step without a date', 20, 'active', undated, 20],
     ['a step with a date', 20, 'active', dated, null],
+    ['a saved application', 20, 'saved', null, null],
     ['a closed status', 20, 'ghosted', null, null],
   ] as const)('with %s', (_case, days, status, nextStep, expected) => {
     const interview = {

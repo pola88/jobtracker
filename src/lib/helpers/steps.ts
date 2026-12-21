@@ -59,6 +59,12 @@ export const getLastStepDate = (steps: InterviewStepDTO[]) =>
       status !== 'canceled' && scheduledAt && isPast(scheduledAt),
   )?.scheduledAt;
 
+const STATUSES_BEFORE_ACTIVE: InterviewStatus[] = [
+  'saved',
+  'applied',
+  'stand_by',
+];
+
 /**
  * Status that the application should probably have after a step changes. Null
  * when the current one still makes sense.
@@ -77,7 +83,5 @@ export const getSuggestedStatus = (
   }
 
   if (status === 'failed') return 'rejected';
-  return currentStatus === 'applied' || currentStatus === 'stand_by'
-    ? 'active'
-    : null;
+  return STATUSES_BEFORE_ACTIVE.includes(currentStatus) ? 'active' : null;
 };

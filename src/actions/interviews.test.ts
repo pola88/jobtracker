@@ -59,6 +59,8 @@ const buildForm = (
   company: 'Acme',
   position: 'Engineer',
   recruiter: 'Jane',
+  recruiterRole: null,
+  source: null,
   date: new Date('2024-03-01T15:00:00.000Z'),
   compensationType: 'fixed',
   compensationLower: 50000,
@@ -166,6 +168,8 @@ describe('createInterviewAction', () => {
   });
 });
 
+const { status: _status, ...PARSED_UPDATE } = PARSED_FORM;
+
 describe('updateInterviewAction', () => {
   it('updates the interview scoped to the signed-in user with only the parsed fields', async () => {
     await updateInterviewAction(INTERVIEW.id, UNTRUSTED_FORM);
@@ -174,7 +178,7 @@ describe('updateInterviewAction', () => {
     expect(repository.updateInterview).toHaveBeenCalledWith({
       id: INTERVIEW.id,
       userId: OWNER.id,
-      data: PARSED_FORM,
+      data: PARSED_UPDATE,
     });
   });
 
@@ -362,6 +366,29 @@ describe('updateInterviewStatusAction', () => {
         message: 'generic_errors.invalid_data',
       });
       expectRepositoryNotCalled();
+    },
+  );
+
+  it.each([
+    ['saved', 'applied', expect.any(Date)],
+    ['saved', 'saved', undefined],
+    ['applied', 'active', undefined],
+  ] as const)(
+    'from %s to %s sets the application date to %s',
+    async (from, to, date) => {
+      repository.findInterviewForUser.mockResolvedValue({
+        ...INTERVIEW,
+        status: from,
+      });
+
+      await updateInterviewStatusAction(INTERVIEW.id, to);
+
+      expect(repository.updateInterviewStatus).toHaveBeenCalledWith({
+        id: INTERVIEW.id,
+        userId: OWNER.id,
+        status: to,
+        date,
+      });
     },
   );
 

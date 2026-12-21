@@ -38,7 +38,7 @@ type TextareaFieldProps<T extends FieldValues> = BaseFieldProps<T> & {
 };
 
 type SelectFieldVariant<T extends FieldValues> = BaseFieldProps<T> & {
-  type: 'select';
+  type: 'select' | 'choice';
   options: SelectFieldOption[];
 };
 
@@ -59,6 +59,8 @@ export type GroupField<T extends FieldValues> = {
   fields: Array<RegularField<T> | GroupField<T>>;
   columns?: 1 | 2 | 3 | 4;
   fullWidth?: boolean;
+  /** Starts closed. Its label is the text that opens it. */
+  isCollapsible?: boolean;
 };
 
 export type FormField<T extends FieldValues> =
@@ -75,6 +77,8 @@ export type FieldProps<T extends FieldValues> = RegularField<T> & {
 };
 
 export type FormProps<T extends FieldValues> = {
+  /** Replaces the footer: a button outside submits it with its `form` attribute. */
+  id?: string;
   defaultValues: DefaultValues<T>;
   onSubmit: (data: T) => Promise<SubmitResult>;
   schema: ZodSchema<T>;

@@ -42,7 +42,8 @@ export const getColumns = (
     header: t('date'),
     cell: ({ row }) => (
       <span className='text-muted-foreground'>
-        {formatShortDate(row.original.date, locale)}
+        {row.original.status !== 'saved' &&
+          formatShortDate(row.original.date, locale)}
       </span>
     ),
   },

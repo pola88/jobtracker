@@ -24,6 +24,7 @@ export type FormRef =
 
 const FormInner = <T extends FieldValues>(
   {
+    id,
     defaultValues,
     onSubmit,
     schema,
@@ -94,7 +95,7 @@ const FormInner = <T extends FieldValues>(
 
   return (
     <FormComponent {...form}>
-      <form onSubmit={submitHandler} className={styles.form}>
+      <form id={id} onSubmit={submitHandler} className={styles.form}>
         {render?.(form)}
         {fields && (
           <FormFields
@@ -108,7 +109,7 @@ const FormInner = <T extends FieldValues>(
             {translateMessage(rootMessage)}
           </p>
         )}
-        {!ref && (
+        {!ref && !id && (
           <div className={styles.footer}>
             {onCancel && (
               <Button

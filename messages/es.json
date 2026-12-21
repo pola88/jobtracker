@@ -146,7 +146,7 @@
     "add_application": "Nueva postulación",
     "page": {
       "title": "Postulaciones",
-      "description": "{total, number} en total · {active, plural, one {# activa} other {# activas}}"
+      "description": "{total, plural, one {# postulación} other {# postulaciones}} · {active, plural, one {# activa} other {# activas}}"
     },
     "filters": {
       "label": "Filtrar por estado",
@@ -154,7 +154,8 @@
       "active": "Activas",
       "applied": "Aplicadas",
       "stand_by": "Stand by",
-      "closed": "Cerradas"
+      "closed": "Cerradas",
+      "saved": "Guardadas"
     },
     "search": "Buscar empresa o puesto",
     "sort": {
@@ -176,6 +177,7 @@
       "next_step": "Próximo paso"
     },
     "status": {
+      "saved": "Guardada",
       "applied": "Aplicada",
       "active": "Activa",
       "stand_by": "Stand by",
@@ -184,7 +186,8 @@
       "ghosted": "Ghosted",
       "accepted": "Aceptada",
       "offer": "Oferta"
-    }
+    },
+    "add_description": "Con la empresa alcanza. El resto lo puedes completar después."
   },
   "interview": {
     "detail": {
@@ -209,18 +212,23 @@
         "description": "Puede que se haya eliminado o que el link sea incorrecto."
       },
       "delete": "Eliminar postulación",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "saved_on": "Guardada el {date}",
+      "saved": "Guardada",
+      "source": "Origen",
+      "edit": "Editar datos",
+      "edit_description": "El estado se cambia desde el encabezado."
     },
     "form": {
       "submit": "Agregar entrevista",
       "fields": {
         "company": {
-          "label": "Nombre de la compañía*",
-          "placeholder": "Nombre de la compañía"
+          "label": "Empresa*",
+          "placeholder": "Mercado Libre"
         },
         "position": {
-          "label": "Posición",
-          "placeholder": "Posición"
+          "label": "Puesto",
+          "placeholder": "Backend Sr."
         },
         "link": {
           "label": "Link del aviso",
@@ -249,6 +257,29 @@
         "currency": {
           "label": "Moneda",
           "placeholder": "Moneda"
+        },
+        "extra": {
+          "label": "Más datos (opcional)"
+        },
+        "status": {
+          "label": "Estado",
+          "placeholder": "Estado",
+          "values": {
+            "applied": "Ya me postulé",
+            "saved": "La guardo para después"
+          }
+        },
+        "recruiter": {
+          "label": "Contacto",
+          "placeholder": "Laura Giménez"
+        },
+        "recruiterRole": {
+          "label": "Rol del contacto",
+          "placeholder": "Engineering Manager"
+        },
+        "source": {
+          "label": "Origen",
+          "placeholder": "LinkedIn, referido..."
         }
       }
     }

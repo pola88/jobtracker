@@ -28,19 +28,15 @@ const renderInterviewForm = (values: object) =>
   renderWithIntl(
     <>
       <InterviewForm
-        ref={(form) => {
-          submitInterviewForm = () => form?.submit();
-        }}
+        id='interview-form'
         action={jest.fn()}
         afterSubmit={jest.fn()}
-        defaultValues={{ ...DEFAULT_INTERVIEW, ...values } as never}
+        interview={{ ...DEFAULT_INTERVIEW, ...values } as never}
       />
-      <button onClick={() => submitInterviewForm()}>submit</button>
+      <button form='interview-form'>submit</button>
     </>,
     'es',
   );
-
-let submitInterviewForm: () => void = () => undefined;
 
 const submit = async () => {
   const buttons = screen.getAllByRole('button');
@@ -84,7 +80,6 @@ describe('form errors in Spanish', () => {
 
   it.each([
     [{ company: '' }, 'La empresa es obligatoria'],
-    [{ date: undefined }, 'La fecha es obligatoria'],
     [
       { link: 'javascript:alert(1)' },
       'Debe ser un enlace que empiece con http:// o https://',

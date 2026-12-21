@@ -50,7 +50,7 @@ export const InterviewHeader = ({
               {position && <li>{position}</li>}
               <li>
                 {isHydrated &&
-                  t('applied_on', {
+                  t(status === 'saved' ? 'saved_on' : 'applied_on', {
                     date: formatDate(
                       date,
                       { day: 'numeric', month: 'long', year: 'numeric' },

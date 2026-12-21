@@ -38,7 +38,9 @@ export const InterviewCard = ({ interview }: InterviewCardProps) => {
       </span>
       <span className='text-muted-foreground'>
         {position && `${position} · `}
-        {t('applied_on', { date: formatShortDate(date, locale) })}
+        {t(status === 'saved' ? 'saved_on' : 'applied_on', {
+          date: formatShortDate(date, locale),
+        })}
       </span>
       <NextStep interview={interview} />
     </Link>

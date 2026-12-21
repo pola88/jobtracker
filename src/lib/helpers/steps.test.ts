@@ -108,6 +108,7 @@ describe('follow-ups', () => {
 describe('getSuggestedStatus', () => {
   it.each([
     ['interview', 'scheduled', 'applied', 'active'],
+    ['interview', 'scheduled', 'saved', 'active'],
     ['interview', 'passed', 'stand_by', 'active'],
     ['interview', 'passed', 'active', null],
     ['exercise', 'failed', 'active', 'rejected'],

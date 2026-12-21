@@ -21,9 +21,11 @@ import { entityIdSchema } from '@/lib/validators/id';
 import {
   InterviewFormDTO,
   InterviewListQueryInput,
+  InterviewUpdateDTO,
   interviewFormSchema,
   interviewListQuerySchema,
   interviewStatusUpdateSchema,
+  interviewUpdateSchema,
 } from '@/lib/validators/interview';
 
 export type ActionResponse = ActionResponseBase & {
@@ -60,12 +62,12 @@ export async function createInterviewAction(
 
 export async function updateInterviewAction(
   interviewId: string,
-  formData: InterviewFormDTO,
+  formData: InterviewUpdateDTO,
 ): Promise<ActionResponse> {
   try {
     const user = await requireCurrentUser();
 
-    const parsed = interviewFormSchema.safeParse(formData);
+    const parsed = interviewUpdateSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'generic_errors.invalid_data' };
     }
@@ -143,7 +145,14 @@ export async function updateInterviewStatusAction(
       return { success: false, message: 'action_errors.interview_not_found' };
     }
 
-    await updateInterviewStatus({ ...ref, status: parsed.data.status });
+    const { status } = parsed.data;
+    const isApplyingNow = interview.status === 'saved' && status !== 'saved';
+    await updateInterviewStatus({
+      ...ref,
+      status,
+      // Until now it was the day it was saved.
+      date: isApplyingNow ? new Date() : undefined,
+    });
 
     invalidateInterviewCaches(ref.id);
     return { success: true };
