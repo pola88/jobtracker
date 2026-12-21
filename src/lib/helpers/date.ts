@@ -7,13 +7,6 @@ export const parseDate = (date: Date | string): DateTime => {
   return DateTime.fromJSDate(date);
 };
 
-/** "Mar 05, 2024" in English; other locales use their own order. */
-export const MEDIUM_DATE_FORMAT: Intl.DateTimeFormatOptions = {
-  year: 'numeric',
-  month: 'short',
-  day: '2-digit',
-};
-
 /**
  * `format` is a fixed Luxon pattern, or Intl options when the order of the
  * parts should follow the locale.
@@ -52,3 +45,25 @@ export const setTimeOfDay = (day: Date, time: string): Date | null => {
     .set({ hour, minute, second: 0, millisecond: 0 })
     .toJSDate();
 };
+
+/** "today 16:00" for the days around today, "Thu, Sep 24 11:30" for the rest. */
+export const formatDayAndTime = (date: Date, locale: string): string => {
+  const dateTime = parseDate(date).reconfigure({ locale });
+  const now = DateTime.now();
+  const daysAway = dateTime
+    .startOf('day')
+    .diff(now.startOf('day'), 'days').days;
+
+  const day =
+    Math.abs(daysAway) <= 1
+      ? dateTime.toRelativeCalendar({ unit: 'days' })
+      : dateTime.toLocaleString({
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          ...(!dateTime.hasSame(now, 'year') && { year: 'numeric' }),
+        });
+  return `${day} ${dateTime.toFormat(TIME_FORMAT)}`;
+};
+
+export const isPast = (date: Date): boolean => date.getTime() < Date.now();

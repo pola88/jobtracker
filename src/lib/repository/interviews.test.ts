@@ -1,12 +1,15 @@
 /** @jest-environment node */
 import { prisma } from '@/lib/prisma';
+import { mapInterviewToDTO } from '@/lib/validators/interview';
 import { mapInterviewStepToDTO } from '@/lib/validators/interview-step';
 import {
   buildInterviewNoteRecord,
+  buildInterviewRecord,
   buildInterviewStepRecord,
 } from '@/test-utils/prisma-fixtures';
 
 import {
+  getInterviewById,
   getInterviewNotes,
   getInterviewSteps,
   getInterviews,
@@ -14,7 +17,7 @@ import {
 
 jest.mock('@/lib/prisma', () => ({
   prisma: {
-    interview: { findMany: jest.fn() },
+    interview: { findFirst: jest.fn(), findMany: jest.fn() },
     interviewNote: { findMany: jest.fn() },
     interviewStep: { findMany: jest.fn() },
   },
@@ -43,6 +46,28 @@ describe('getInterviews', () => {
         orderBy: [{ status: 'asc' }, { id: 'asc' }],
       }),
     );
+  });
+});
+
+describe('getInterviewById', () => {
+  it('returns Date values on a cache hit, scoped to the owner', async () => {
+    const record = buildInterviewRecord();
+    jest.mocked(prisma.interview.findFirst).mockResolvedValue(record);
+
+    await expect(
+      getInterviewById({ id: record.id, userId: 'owner-id' }),
+    ).resolves.toEqual(mapInterviewToDTO(record));
+    expect(prisma.interview.findFirst).toHaveBeenCalledWith({
+      where: { id: record.id, userId: 'owner-id' },
+    });
+  });
+
+  it('returns null when it does not exist', async () => {
+    jest.mocked(prisma.interview.findFirst).mockResolvedValue(null);
+
+    await expect(
+      getInterviewById({ id: 'missing', userId: 'owner-id' }),
+    ).resolves.toBeNull();
   });
 });
 

@@ -1,27 +1,30 @@
-import type { Interview } from '@prisma/client';
-import { CompensationType } from '@prisma/client';
+import type { InterviewDTO } from '@/lib/validators/interview';
 
-export function formatCompensation(interview: Interview) {
-  const currency = interview.currency ?? 'USD';
-  const formatter = new Intl.NumberFormat('es-AR', {
-    style: 'currency',
+type Compensation = Pick<
+  InterviewDTO,
+  'currency' | 'compensationType' | 'compensationLower' | 'compensationUpper'
+>;
+
+/** "USD 5,500 – 7,000" in the order and format of the locale. Null when it isn't set. */
+export function formatCompensation(
+  {
     currency,
+    compensationType,
+    compensationLower,
+    compensationUpper,
+  }: Compensation,
+  locale: string,
+): string | null {
+  const amounts = [compensationLower, compensationUpper].filter(
+    (amount): amount is number => Boolean(amount),
+  );
+  if (amounts.length === 0) return null;
+
+  const formatter = new Intl.NumberFormat(locale, {
     maximumFractionDigits: 0,
   });
+  const range = [...new Set(amounts.map((amount) => formatter.format(amount)))];
+  const suffix = compensationType === 'hourly' ? ' / h' : '';
 
-  if (!interview.compensationLower) {
-    return 'Sin definir';
-  }
-
-  let salary = formatter.format(Number(interview.compensationLower));
-  if (interview.compensationUpper) {
-    const upper = formatter.format(Number(interview.compensationUpper));
-    salary = `${salary} - ${upper}`;
-  }
-
-  if (interview.compensationType === CompensationType.hourly) {
-    salary = `${salary}/h`;
-  }
-
-  return salary;
+  return `${currency} ${range.join(' – ')}${suffix}`;
 }

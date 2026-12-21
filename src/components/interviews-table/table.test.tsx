@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 
 import userEvent from '@testing-library/user-event';
+import { usePathname } from 'next/navigation';
 
 import {
   countInterviewAction,
@@ -9,10 +10,13 @@ import {
 import { mapInterviewToDTO } from '@/lib/validators/interview';
 import { useInterviewStore } from '@/stores/interview';
 import { silenceConsoleError } from '@/test-utils/console';
+import { mockRouter } from '@/test-utils/navigation';
 import { buildInterviewRecord } from '@/test-utils/prisma-fixtures';
 import { renderWithIntl } from '@/test-utils/render';
 
 import { InterviewsTable } from './table';
+
+jest.mock('next/navigation');
 
 jest.mock('@/actions/interviews', () => ({
   countInterviewAction: jest.fn(),
@@ -23,7 +27,11 @@ jest.mock('@/actions/interviews', () => ({
 
 const INTERVIEW = mapInterviewToDTO(buildInterviewRecord());
 
+let router: ReturnType<typeof mockRouter>;
+
 beforeEach(() => {
+  router = mockRouter();
+  jest.mocked(usePathname).mockReturnValue('/en/interviews');
   jest.mocked(countInterviewAction).mockResolvedValue(1);
   jest.mocked(getInterviewsAction).mockResolvedValue({
     interviews: [INTERVIEW],
@@ -58,6 +66,23 @@ describe('InterviewsTable', () => {
     expect(await screen.findByText('Activa')).toBeVisible();
     expect(screen.getByText('2024 mar 01')).toBeVisible();
     expect(screen.getByText(/^hace /)).toBeVisible();
+  });
+});
+
+describe('opening an application', () => {
+  it('links the company to its page', async () => {
+    renderWithIntl(<InterviewsTable />, 'es');
+
+    const link = await screen.findByRole('link', { name: 'Acme' });
+    expect(link).toHaveAttribute('href', `/es/interviews/${INTERVIEW.id}`);
+  });
+
+  it('opens the page from anywhere in the row', async () => {
+    renderWithIntl(<InterviewsTable />, 'es');
+
+    await userEvent.setup().click(await screen.findByText('Engineer'));
+
+    expect(router.push).toHaveBeenCalledWith(`/es/interviews/${INTERVIEW.id}`);
   });
 });
 

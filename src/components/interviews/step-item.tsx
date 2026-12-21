@@ -1,6 +1,3 @@
-'use client';
-
-import { Calendar, Clock, FileText } from 'lucide-react';
 import { useState } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
@@ -10,29 +7,25 @@ import {
   updateInterviewStepAction,
 } from '@/actions/interview-steps';
 import { InterviewStepForm } from '@/components/forms/interview-step';
-import { MEDIUM_DATE_FORMAT, formatDate } from '@/lib/helpers/date';
+import { Badge } from '@/components/ui/badge';
+import { formatDayAndTime, isPast } from '@/lib/helpers/date';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
 import { DeleteButtonWithConfirm } from '../button/delete-btn';
 import { EditButton } from '../button/edit-btn';
 import { StepStatusBadge } from './step-status-badge';
 
-const SCHEDULED_DAY_FORMAT: Intl.DateTimeFormatOptions = {
-  ...MEDIUM_DATE_FORMAT,
-  weekday: 'short',
-};
-
 type StepItemProps = {
   step: InterviewStepDTO;
+  onUpdate: (step: InterviewStepDTO) => void;
   onDelete: (stepId: string) => void;
 };
 
-export function StepItem({ step, onDelete }: StepItemProps) {
-  const t = useTranslations();
+export function StepItem({ step, onUpdate, onDelete }: StepItemProps) {
+  const t = useTranslations('common');
   const locale = useLocale();
   const [editMode, setEditMode] = useState(false);
-  const [currentStep, setCurrentStep] = useState(step);
-  const { title, status, scheduledAt, notes } = currentStep;
+  const { title, status, scheduledAt, notes } = step;
 
   const handleDelete = async () => {
     const result = await deleteInterviewStepAction({
@@ -44,7 +37,7 @@ export function StepItem({ step, onDelete }: StepItemProps) {
   };
 
   const handleSaved = (savedStep: InterviewStepDTO) => {
-    setCurrentStep(savedStep);
+    onUpdate(savedStep);
     setEditMode(false);
   };
 
@@ -56,7 +49,7 @@ export function StepItem({ step, onDelete }: StepItemProps) {
             updateInterviewStepAction(step.interviewId, step.id, data)
           }
           defaultValues={{ title, status, scheduledAt, notes: notes ?? '' }}
-          submitLabel={t('common.save')}
+          submitLabel={t('save')}
           onCancel={() => setEditMode(false)}
           onSuccess={handleSaved}
         />
@@ -64,42 +57,40 @@ export function StepItem({ step, onDelete }: StepItemProps) {
     );
   }
 
+  // The date says more than "Scheduled", and needs attention once it passed.
+  const scheduledFor = status === 'scheduled' ? scheduledAt : null;
+
   return (
-    <article className='panel p-4 space-y-3 group/interview-note relative'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div>
-          <h4 className='text-base font-semibold mb-1'>{title}</h4>
-          <StepStatusBadge status={status} />
-        </div>
-        <div className='flex gap-1 group-hover/interview-note:visible invisible absolute right-1 top-1'>
+    <article className='panel reveal-group flex flex-col gap-1.5 p-4'>
+      <div className='flex items-start gap-2'>
+        <h3 className='min-w-0 flex-1 font-semibold wrap-anywhere'>{title}</h3>
+        <div className='reveal-on-hover -my-1 flex shrink-0'>
           <EditButton onClick={() => setEditMode(true)} />
           <DeleteButtonWithConfirm onConfirm={handleDelete} />
         </div>
-      </div>
-      <div className='flex flex-col gap-2 text-sm text-muted-foreground'>
-        {scheduledAt && (
-          <>
-            <div className='flex gap-2 items-center'>
-              <Calendar className='h-4 w-4 text-muted-foreground' />
-              {formatDate(scheduledAt, SCHEDULED_DAY_FORMAT, locale)}
-            </div>
-
-            <div className='flex gap-2 items-center'>
-              <Clock className='h-4 w-4 text-muted-foreground' />
-              {formatDate(scheduledAt, 'HH:mm', locale)}
-            </div>
-          </>
+        {scheduledFor ? (
+          <Badge
+            variant={isPast(scheduledFor) ? 'warning' : 'info'}
+            className='shrink-0'
+          >
+            <span className='inline-block first-letter:uppercase'>
+              {formatDayAndTime(scheduledFor, locale)}
+            </span>
+          </Badge>
+        ) : (
+          <StepStatusBadge status={status} />
         )}
       </div>
-      <hr />
-      <div className='flex gap-2'>
-        <div className='pt-0.5'>
-          <FileText className='h-4 w-4 text-muted-foreground' />
-        </div>
-        <p className='text-sm text-muted-foreground whitespace-pre-line '>
-          {notes || t('interview-step.no_notes')}
+      {scheduledAt && !scheduledFor && (
+        <p className='text-sm text-muted-foreground first-letter:uppercase'>
+          {formatDayAndTime(scheduledAt, locale)}
         </p>
-      </div>
+      )}
+      {notes && (
+        <p className='text-sm whitespace-pre-line text-muted-foreground wrap-anywhere'>
+          {notes}
+        </p>
+      )}
     </article>
   );
 }

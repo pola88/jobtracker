@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
@@ -30,10 +31,22 @@ const STEP: InterviewStepDTO = {
   notes: undefined,
 };
 
+/** Keeps the saved step, like the panel does. */
+const StatefulStepItem = ({
+  step: initialStep,
+  onDelete = jest.fn(),
+}: {
+  step: InterviewStepDTO;
+  onDelete?: (stepId: string) => void;
+}) => {
+  const [step, setStep] = useState(initialStep);
+  return <StepItem step={step} onUpdate={setStep} onDelete={onDelete} />;
+};
+
 const confirmDelete = async () => {
   const user = userEvent.setup();
   const onDelete = jest.fn();
-  renderWithIntl(<StepItem step={STEP} onDelete={onDelete} />);
+  renderWithIntl(<StatefulStepItem step={STEP} onDelete={onDelete} />);
   const [, deleteButton] = screen.getAllByRole('button');
   await user.click(deleteButton);
   await user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -63,7 +76,7 @@ describe('editing a step', () => {
 
   const openEditor = async (step = STEP) => {
     const user = userEvent.setup();
-    renderWithIntl(<StepItem step={step} onDelete={jest.fn()} />);
+    renderWithIntl(<StatefulStepItem step={step} />);
     const reopen = () => user.click(screen.getAllByRole('button')[0]);
     await reopen();
     return { user, reopen };
@@ -200,13 +213,39 @@ describe('editing a step', () => {
 });
 
 describe('showing a step', () => {
-  it('uses the active locale for its texts and dates', () => {
-    renderWithIntl(<StepItem step={STEP} onDelete={jest.fn()} />, 'es');
+  beforeEach(() =>
+    jest.useFakeTimers({
+      now: new Date(2024, 2, 4, 10),
+      doNotFake: ['queueMicrotask'],
+    }),
+  );
+  afterEach(() => jest.useRealTimers());
 
-    expect(screen.getByText('Programado')).toBeVisible();
-    expect(screen.getByText('mar, 05 mar 2024')).toBeVisible();
-    expect(screen.getByText('Sin notas')).toBeVisible();
+  it('shows when a scheduled step is, in the active locale', () => {
+    const step = { ...STEP, scheduledAt: new Date(2024, 2, 5, 16) };
+    renderWithIntl(<StatefulStepItem step={step} />, 'es');
+
+    expect(screen.getByText('mañana 16:00')).toBeVisible();
+    expect(screen.queryByText('Programado')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Editar' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Eliminar' })).toBeVisible();
+  });
+
+  it('shows the result and the date of a finished step', () => {
+    const step: InterviewStepDTO = {
+      ...STEP,
+      status: 'passed',
+      scheduledAt: new Date(2024, 1, 5, 16),
+    };
+    renderWithIntl(<StatefulStepItem step={step} />, 'es');
+
+    expect(screen.getByText('Aprobado')).toBeVisible();
+    expect(screen.getByText('lun, 5 feb 16:00')).toBeVisible();
+  });
+
+  it('shows the status of a scheduled step without a date', () => {
+    renderWithIntl(<StatefulStepItem step={{ ...STEP, scheduledAt: null }} />);
+
+    expect(screen.getByText('Scheduled')).toBeVisible();
   });
 });

@@ -1,32 +1,32 @@
-'use client';
-
 import { getInterviewNotesAction } from '@/actions/interviews';
 
-import { InterviewNotesStepListSkeleton } from '../skeletons/interview-notes-steps-list';
+import { InterviewItemsSkeleton } from '../skeletons/interview-items';
 import { AddNoteForm } from './add-note-form';
 import { LoadError } from './load-error';
 import { NoteItem } from './note-item';
-import { useInterviewItems } from './use-interview-data';
+import { useInterviewItems } from './use-interview-items';
 
 type NotesPanelProps = {
   interviewId: string;
 };
 
 export function NotesPanel({ interviewId }: NotesPanelProps) {
-  const { items, hasError, addItem, removeItem } = useInterviewItems(
-    getInterviewNotesAction,
-    interviewId,
-  );
-  const isLoading = !items && !hasError;
+  const {
+    items: notes,
+    hasError,
+    addItem,
+    removeItem,
+  } = useInterviewItems(getInterviewNotesAction, interviewId);
+
+  if (hasError) return <LoadError />;
+  if (!notes) return <InterviewItemsSkeleton />;
 
   return (
-    <div className='no-scrollbar h-[50vh] overflow-y-auto flex flex-col gap-4'>
-      {isLoading && <InterviewNotesStepListSkeleton />}
-      {hasError && <LoadError />}
-      {items && <AddNoteForm interviewId={interviewId} onCreate={addItem} />}
-      {items?.map((note) => (
+    <>
+      <AddNoteForm interviewId={interviewId} onCreate={addItem} />
+      {notes.map((note) => (
         <NoteItem key={note.id} note={note} onDelete={removeItem} />
       ))}
-    </div>
+    </>
   );
 }

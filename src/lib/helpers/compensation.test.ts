@@ -1,81 +1,53 @@
 /** @jest-environment node */
-import { CompensationType, type Interview } from '@prisma/client';
-
 import { formatCompensation } from './compensation';
 
-const buildInterview = (overrides: Partial<Interview> = {}) =>
-  ({
-    currency: 'USD',
-    compensationLower: null,
-    compensationUpper: null,
-    compensationType: CompensationType.fixed,
-    ...overrides,
-  }) as unknown as Interview;
-
-const normalize = (value: string) => value.replace(/\s/g, ' ');
+const FIXED = {
+  currency: 'USD',
+  compensationType: 'fixed',
+  compensationLower: undefined,
+  compensationUpper: undefined,
+} as const;
 
 describe('formatCompensation', () => {
-  it('returns "Sin definir" when lower compensation is missing', () => {
-    expect(formatCompensation(buildInterview())).toBe('Sin definir');
+  it.each([
+    ['nothing', {}],
+    ['zeros', { compensationLower: 0, compensationUpper: 0 }],
+  ])('returns null with %s', (_case, amounts) => {
+    expect(formatCompensation({ ...FIXED, ...amounts }, 'en')).toBeNull();
   });
 
-  it('formats a single amount', () => {
-    const result = formatCompensation(
-      buildInterview({ compensationLower: 50000 as never }),
+  it.each([
+    ['en', 'USD 5,500 – 7,000'],
+    ['es', 'USD 5500 – 7000'],
+  ])('formats a range in %s', (locale, expected) => {
+    const range = { compensationLower: 5500, compensationUpper: 7000 };
+    expect(formatCompensation({ ...FIXED, ...range }, locale)).toBe(expected);
+  });
+
+  it.each([
+    ['only the minimum', { compensationLower: 5500 }],
+    ['only the maximum', { compensationUpper: 5500 }],
+    [
+      'the same minimum and maximum',
+      { compensationLower: 5500, compensationUpper: 5500 },
+    ],
+  ])('formats one amount with %s', (_case, amounts) => {
+    expect(formatCompensation({ ...FIXED, ...amounts }, 'en')).toBe(
+      'USD 5,500',
     );
-    expect(normalize(result)).toMatch(/50\.000/);
-    expect(result).not.toContain(' - ');
   });
 
-  it('formats a range when upper compensation is present', () => {
-    const result = formatCompensation(
-      buildInterview({
-        compensationLower: 50000 as never,
-        compensationUpper: 70000 as never,
-      }),
-    );
-    expect(normalize(result)).toMatch(/50\.000 - .*70\.000/);
-  });
-
-  it('appends "/h" for hourly compensation', () => {
-    const result = formatCompensation(
-      buildInterview({
-        compensationLower: 40 as never,
-        compensationType: CompensationType.hourly,
-      }),
-    );
-    expect(result.endsWith('/h')).toBe(true);
-  });
-
-  it('returns "Sin definir" when lower compensation is zero', () => {
+  it('uses the currency and marks hourly rates', () => {
     expect(
       formatCompensation(
-        buildInterview({
-          compensationLower: 0 as never,
-          compensationUpper: 70000 as never,
-        }),
+        {
+          ...FIXED,
+          currency: 'EUR',
+          compensationType: 'hourly',
+          compensationLower: 40,
+        },
+        'en',
       ),
-    ).toBe('Sin definir');
-  });
-
-  it('formats with USD when currency is null', () => {
-    const withNull = formatCompensation(
-      buildInterview({ currency: null, compensationLower: 1000 as never }),
-    );
-    const withUsd = formatCompensation(
-      buildInterview({ currency: 'USD', compensationLower: 1000 as never }),
-    );
-    expect(withNull).toBe(withUsd);
-  });
-
-  it('formats with the interview currency', () => {
-    const eur = formatCompensation(
-      buildInterview({ currency: 'EUR', compensationLower: 1000 as never }),
-    );
-    const usd = formatCompensation(
-      buildInterview({ currency: 'USD', compensationLower: 1000 as never }),
-    );
-    expect(eur).not.toBe(usd);
-    expect(normalize(eur)).toMatch(/1\.000/);
+    ).toBe('EUR 40 / h');
   });
 });

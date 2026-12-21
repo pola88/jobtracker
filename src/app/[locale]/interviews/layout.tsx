@@ -1,4 +1,4 @@
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
 import { AddApplicationBtn } from '@/components/interviews/add-application-button';
@@ -11,19 +11,14 @@ export default async function InterviewsLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const locale = await getLocale();
   const user = await getCurrentUser();
   if (!user) {
-    redirect(`/${locale}/login`);
+    redirect(`/${await getLocale()}/login`);
   }
 
-  const t = await getTranslations({ locale, namespace: 'interviews.page' });
   return (
     <AppShell
-      title={t('title')}
-      description={t('description')}
       userEmail={user.email}
-      actions={<AddApplicationBtn />}
       mobileAction={<AddApplicationBtn compact />}
     >
       {children}

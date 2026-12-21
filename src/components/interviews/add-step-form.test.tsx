@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 
 import userEvent from '@testing-library/user-event';
 
@@ -6,7 +6,7 @@ import { addInterviewStepAction } from '@/actions/interview-steps';
 import type { InterviewStepDTO } from '@/lib/validators/interview-step';
 import { renderWithIntl } from '@/test-utils/render';
 
-import { AddStepForm } from './step-form';
+import { AddStepForm } from './add-step-form';
 
 jest.mock('@/actions/interview-steps', () => ({
   addInterviewStepAction: jest.fn(),
@@ -28,11 +28,15 @@ describe('adding a step', () => {
       .mockResolvedValue({ success: true, step: STEP });
     const user = userEvent.setup();
     const onCreate = jest.fn();
+    const onClose = jest.fn();
     const { container } = renderWithIntl(
-      <AddStepForm interviewId={STEP.interviewId} onCreate={onCreate} />,
+      <AddStepForm
+        interviewId={STEP.interviewId}
+        onCreate={onCreate}
+        onClose={onClose}
+      />,
     );
 
-    await user.click(screen.getByRole('button', { name: /add new step/i }));
     await user.type(
       container.querySelector('input[name="title"]')!,
       STEP.title,
@@ -40,6 +44,6 @@ describe('adding a step', () => {
     await user.click(container.querySelector('button[type="submit"]')!);
 
     await waitFor(() => expect(onCreate).toHaveBeenCalledWith(STEP));
-    expect(container.querySelector('form')).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalled();
   });
 });
