@@ -3,7 +3,11 @@
 import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
-import { interviewStepsTag, invalidateInterviewCaches } from '@/lib/cache-tags';
+import {
+  interviewNotesTag,
+  interviewStepsTag,
+  invalidateInterviewCaches,
+} from '@/lib/cache-tags';
 import {
   createInterviewStep,
   deleteInterviewStep,
@@ -124,6 +128,8 @@ export async function deleteInterviewStepAction({
     });
 
     updateTag(interviewStepsTag(step.interviewId));
+    // Its notes stay, without a step.
+    updateTag(interviewNotesTag(step.interviewId));
     invalidateInterviewCaches();
     return { success: true };
   } catch (error) {

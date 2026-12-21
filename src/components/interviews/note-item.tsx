@@ -12,16 +12,25 @@ import { InterviewNoteDTO } from '@/lib/validators/interview-note';
 
 import { DeleteButtonWithConfirm } from '../button/delete-btn';
 import { EditButton } from '../button/edit-btn';
+import { PreparationLabel } from './preparation-label';
 
 type NoteItemProps = {
   note: InterviewNoteDTO;
+  /** Title of the step it prepares. */
+  stepTitle?: string;
+  startsEditing?: boolean;
   onDelete: (noteId: string) => void;
 };
 
-export function NoteItem({ note, onDelete }: NoteItemProps) {
+export function NoteItem({
+  note,
+  stepTitle,
+  startsEditing = false,
+  onDelete,
+}: NoteItemProps) {
   const t = useTranslations('common');
   const locale = useLocale();
-  const [editMode, setEditMode] = useState(false);
+  const [editMode, setEditMode] = useState(startsEditing);
   const [currentNote, setCurrentNote] = useState(note);
 
   const handleDelete = async () => {
@@ -40,6 +49,7 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
 
   return (
     <article className='panel reveal-group p-4'>
+      {stepTitle && <PreparationLabel stepTitle={stepTitle} />}
       {editMode && (
         <InterviewNoteForm
           action={(data) =>

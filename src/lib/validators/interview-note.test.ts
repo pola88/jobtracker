@@ -13,6 +13,7 @@ const CUID = 'clx1abcde0000qwertyuiop12';
 const buildNote = (overrides: Record<string, unknown> = {}) => ({
   id: UUID,
   interviewId: UUID,
+  stepId: null,
   content: 'Great call',
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
   ...overrides,
@@ -96,7 +97,7 @@ describe('mapInterviewNoteToDTO', () => {
 
     expect(
       Object.keys(mapInterviewNoteToDTO(recordWithRelation)).sort(),
-    ).toEqual(['content', 'createdAt', 'id', 'interviewId']);
+    ).toEqual(['content', 'createdAt', 'id', 'interviewId', 'stepId']);
   });
 
   it('restores the date of a record that went through JSON', () => {

@@ -41,6 +41,7 @@ const STATUS_VARIANTS: Record<InterviewStatusEnum, BadgeProps['variant']> = {
   ghosted: 'secondary',
   active: 'info',
   stand_by: 'warning',
+  offer: 'success',
   not_interested: 'secondary',
   rejected: 'danger',
 };

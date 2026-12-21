@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
 import { getCurrentUser } from '@/lib/auth';
+import { DEFAULT_REDIRECT_PATH } from '@/lib/helpers/redirect';
 
 const UnauthenticatedLayout = async ({
   children,
@@ -9,7 +10,7 @@ const UnauthenticatedLayout = async ({
   children: React.ReactNode;
 }>) => {
   if (await getCurrentUser()) {
-    redirect(`/${await getLocale()}/interviews`);
+    redirect(`/${await getLocale()}${DEFAULT_REDIRECT_PATH}`);
   }
 
   const t = await getTranslations('home.page');

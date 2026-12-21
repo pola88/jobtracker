@@ -7,6 +7,7 @@ import { buildInterviewStepRecord } from '@/test-utils/prisma-fixtures';
 import {
   getLastStepDate,
   getStepProgress,
+  getSuggestedStatus,
   sortStepsNewestFirst,
 } from './steps';
 
@@ -87,4 +88,40 @@ describe('getLastStepDate', () => {
   it('is undefined when nothing happened yet', () => {
     expect(getLastStepDate([TECHNICAL, FINAL])).toBeUndefined();
   });
+});
+
+describe('follow-ups', () => {
+  it('are not counted as steps of the process', () => {
+    const followUp = {
+      ...TECHNICAL,
+      id: 'follow-up',
+      type: 'follow_up' as const,
+    };
+
+    expect(getStepProgress([SCREENING, followUp])).toEqual({
+      segments: [{ id: 'screening', state: 'done' }],
+      current: undefined,
+    });
+  });
+});
+
+describe('getSuggestedStatus', () => {
+  it.each([
+    ['interview', 'scheduled', 'applied', 'active'],
+    ['interview', 'passed', 'stand_by', 'active'],
+    ['interview', 'passed', 'active', null],
+    ['exercise', 'failed', 'active', 'rejected'],
+    ['interview', 'canceled', 'applied', null],
+    ['offer', 'scheduled', 'active', 'offer'],
+    ['offer', 'scheduled', 'offer', null],
+    ['offer', 'passed', 'offer', 'accepted'],
+    ['offer', 'failed', 'offer', 'not_interested'],
+    ['follow_up', 'waiting', 'applied', null],
+    ['interview', 'failed', 'ghosted', null],
+  ] as const)(
+    'for a %s that is %s in an application that is %s: %s',
+    (type, status, current, expected) => {
+      expect(getSuggestedStatus({ type, status }, current)).toBe(expected);
+    },
+  );
 });

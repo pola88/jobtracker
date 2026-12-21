@@ -1,4 +1,4 @@
-import { ListChecks } from 'lucide-react';
+import { CalendarCheck, ListChecks } from 'lucide-react';
 
 import { useTranslations } from 'next-intl';
 
@@ -12,6 +12,7 @@ export const useNavItems = (): NavItem[] => {
   const pathname = usePathname();
 
   return [
+    { href: '/today', label: t('today'), icon: CalendarCheck },
     { href: '/interviews', label: t('interviews'), icon: ListChecks },
   ].map((item) => ({
     ...item,

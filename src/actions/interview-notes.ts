@@ -10,11 +10,14 @@ import {
   findInterviewNoteForUser,
   updateInterviewNote,
 } from '@/lib/repository/interview-notes';
+import { findInterviewStepForUser } from '@/lib/repository/interview-steps';
 import { findInterviewForUser } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
 import {
+  InterviewNoteCreateDTO,
   InterviewNoteDTO,
   InterviewNoteFormDTO,
+  interviewNoteCreateSchema,
   interviewNoteFormSchema,
 } from '@/lib/validators/interview-note';
 
@@ -29,12 +32,12 @@ export type ActionResponse = ActionResponseBase & {
 
 export async function addInterviewNoteAction(
   interviewId: string,
-  formData: InterviewNoteFormDTO,
+  formData: InterviewNoteCreateDTO,
 ): Promise<ActionResponse> {
   try {
     const user = await requireCurrentUser();
 
-    const parsed = interviewNoteFormSchema.safeParse(formData);
+    const parsed = interviewNoteCreateSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'action_errors.note_invalid' };
     }
@@ -46,6 +49,18 @@ export async function addInterviewNoteAction(
 
     if (!interview) {
       return { success: false, message: 'action_errors.interview_not_found' };
+    }
+
+    const { stepId } = parsed.data;
+    if (
+      stepId &&
+      !(await findInterviewStepForUser({
+        stepId,
+        interviewId: interview.id,
+        userId: user.id,
+      }))
+    ) {
+      return { success: false, message: 'action_errors.step_not_found' };
     }
 
     const note = await createInterviewNote({

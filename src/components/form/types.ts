@@ -91,7 +91,14 @@ export type FormProps<T extends FieldValues> = {
   basei18nkey: FormTranslationKey;
 };
 
-export type SelectFieldProps = {
+/** Set by `FormControl`, to connect the field with its label and error. */
+type FormControlProps = {
+  id?: string;
+  'aria-describedby'?: string;
+  'aria-invalid'?: boolean;
+};
+
+export type SelectFieldProps = FormControlProps & {
   name: string;
   basei18nkey: FormFieldsTranslationKey;
   value: string;
@@ -101,13 +108,9 @@ export type SelectFieldProps = {
   placeholder?: string;
 };
 
-/** The ids and aria attributes are set by `FormControl`. */
-export type DateFieldProps = {
-  id?: string;
+export type DateFieldProps = FormControlProps & {
   value?: Date | null;
   onChange: (value?: Date) => void;
   disabled?: boolean;
   className?: string;
-  'aria-describedby'?: string;
-  'aria-invalid'?: boolean;
 };

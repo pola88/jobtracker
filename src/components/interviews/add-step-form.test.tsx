@@ -16,6 +16,7 @@ const STEP: InterviewStepDTO = {
   id: 'clstep0000000000000000001',
   interviewId: 'clint00000000000000000001',
   title: 'Technical interview',
+  type: 'interview',
   status: 'scheduled',
   scheduledAt: new Date('2024-03-05T15:00:00.000Z'),
   notes: undefined,

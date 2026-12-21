@@ -117,6 +117,7 @@ describe('form errors in Spanish', () => {
         action={jest.fn()}
         onCancel={jest.fn()}
         defaultValues={{
+          type: 'interview',
           title: '',
           status: 'other' as never,
           scheduledAt: null,

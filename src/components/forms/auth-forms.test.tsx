@@ -36,11 +36,11 @@ const submitCredentials = async () => {
 
 describe('LoginForm', () => {
   it.each([
-    ['the default page without redirectTo', undefined, '/es/interviews'],
+    ['the default page without redirectTo', undefined, '/es/today'],
     ['the page the proxy asked for', '/es/interviews/1', '/es/interviews/1'],
-    ['the default page', 'https://evil.example', '/es/interviews'],
-    ['the default page', '//evil.example', '/es/interviews'],
-    ['the default page', 'javascript:alert(1)', '/es/interviews'],
+    ['the default page', 'https://evil.example', '/es/today'],
+    ['the default page', '//evil.example', '/es/today'],
+    ['the default page', 'javascript:alert(1)', '/es/today'],
   ])('goes to %s (%s)', async (_label, redirectTo, expected) => {
     const router = mockRouter();
     setRedirectTo(redirectTo);
@@ -76,7 +76,7 @@ describe('RegisterForm', () => {
     await submitCredentials();
 
     await waitFor(() =>
-      expect(router.replace).toHaveBeenCalledWith('/es/interviews'),
+      expect(router.replace).toHaveBeenCalledWith('/es/today'),
     );
   });
 });

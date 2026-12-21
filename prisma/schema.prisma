@@ -11,6 +11,7 @@ enum InterviewStatus {
   applied
   active
   stand_by
+  offer
   not_interested
   rejected
   ghosted
@@ -54,8 +55,18 @@ model InterviewNote {
   id          String     @id @default(cuid())
   interviewId String
   interview   Interview  @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  /// The step it prepares.
+  stepId      String?
+  step        InterviewStep? @relation(fields: [stepId], references: [id], onDelete: SetNull)
   content     String
   createdAt   DateTime   @default(now())
+}
+
+enum InterviewStepType {
+  interview
+  exercise
+  offer
+  follow_up
 }
 
 enum InterviewStepStatus {
@@ -71,10 +82,12 @@ model InterviewStep {
   id            String                @id @default(cuid())
   interviewId   String
   interview     Interview             @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  type          InterviewStepType     @default(interview)
   title         String
   scheduledAt   DateTime?
   status        InterviewStepStatus   @default(scheduled)
   notes         String?
+  preparation   InterviewNote[]
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 }

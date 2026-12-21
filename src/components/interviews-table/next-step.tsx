@@ -15,27 +15,30 @@ export const NextStep = ({ interview }: NextStepProps) => {
   const locale = useLocale();
   const { nextStep } = interview;
 
-  if (nextStep && !isClosed(interview)) {
-    const { title, scheduledAt } = nextStep;
+  const daysWithoutNews = getDaysWithoutNews(interview);
+  if (daysWithoutNews !== null) {
     return (
-      <span
-        className={cn(
-          'font-semibold wrap-anywhere',
-          scheduledAt && isPast(scheduledAt) && 'text-warning-foreground',
-        )}
-      >
-        {scheduledAt
-          ? `${title} · ${formatDayAndTime(scheduledAt, locale)}`
-          : title}
+      <span className='font-semibold text-warning-foreground'>
+        {t('no_news', { days: daysWithoutNews })}
       </span>
     );
   }
 
-  const daysWithoutNews = getDaysWithoutNews(interview);
-  if (daysWithoutNews === null) return null;
+  if (!nextStep || isClosed(interview)) return null;
+
+  const { title, status, scheduledAt } = nextStep;
+  const isOverdue =
+    status === 'scheduled' && scheduledAt && isPast(scheduledAt);
   return (
-    <span className='font-semibold text-warning-foreground'>
-      {t('no_news', { days: daysWithoutNews })}
+    <span
+      className={cn(
+        'font-semibold wrap-anywhere',
+        isOverdue && 'text-warning-foreground',
+      )}
+    >
+      {scheduledAt
+        ? `${title} · ${formatDayAndTime(scheduledAt, locale)}`
+        : title}
     </span>
   );
 };

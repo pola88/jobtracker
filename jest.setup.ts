@@ -11,3 +11,12 @@ if (typeof window !== 'undefined') {
       removeEventListener: () => undefined,
     }) as unknown as MediaQueryList;
 }
+
+// jsdom doesn't have it, and Radix measures the checkboxes inside forms.
+if (typeof window !== 'undefined') {
+  window.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}

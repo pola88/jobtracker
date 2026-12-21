@@ -2,6 +2,7 @@
 import { requireCurrentUser } from '@/lib/auth';
 import { INTERVIEWS_TAG, interviewNotesTag } from '@/lib/cache-tags';
 import * as notesRepository from '@/lib/repository/interview-notes';
+import { findInterviewStepForUser } from '@/lib/repository/interview-steps';
 import { findInterviewForUser } from '@/lib/repository/interviews';
 import { getInvalidatedTags } from '@/test-utils/cache';
 import { silenceConsoleError } from '@/test-utils/console';
@@ -22,6 +23,9 @@ jest.mock('next/cache', () => ({ updateTag: jest.fn() }));
 jest.mock('@/lib/auth', () => ({ requireCurrentUser: jest.fn() }));
 jest.mock('@/lib/repository/interviews', () => ({
   findInterviewForUser: jest.fn(),
+}));
+jest.mock('@/lib/repository/interview-steps', () => ({
+  findInterviewStepForUser: jest.fn(),
 }));
 jest.mock('@/lib/repository/interview-notes', () => ({
   createInterviewNote: jest.fn(),
@@ -91,6 +95,36 @@ describe('addInterviewNoteAction', () => {
       interviewId: INTERVIEW.id,
       data: FORM,
     });
+  });
+
+  it('links the note to a step of the same owned interview', async () => {
+    const stepId = 'clstep0000000000000000001';
+    const step = { id: stepId, interviewId: INTERVIEW.id };
+    jest.mocked(findInterviewStepForUser).mockResolvedValue(step);
+
+    await addInterviewNoteAction(INTERVIEW.id, { ...FORM, stepId });
+
+    expect(findInterviewStepForUser).toHaveBeenCalledWith({
+      stepId,
+      interviewId: INTERVIEW.id,
+      userId: OWNER.id,
+    });
+    expect(repository.createInterviewNote).toHaveBeenCalledWith({
+      interviewId: INTERVIEW.id,
+      data: { ...FORM, stepId },
+    });
+  });
+
+  it('rejects a step that is missing or belongs to someone else', async () => {
+    jest.mocked(findInterviewStepForUser).mockResolvedValue(null);
+
+    await expect(
+      addInterviewNoteAction(INTERVIEW.id, { ...FORM, stepId: MISSING_ID }),
+    ).resolves.toEqual({
+      success: false,
+      message: 'action_errors.step_not_found',
+    });
+    expect(repository.createInterviewNote).not.toHaveBeenCalled();
   });
 
   it('returns the created note', async () => {

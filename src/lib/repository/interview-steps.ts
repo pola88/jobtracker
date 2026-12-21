@@ -12,6 +12,7 @@ import {
 type InterviewStepRef = UserScopedInterview & { stepId: string };
 
 const toInterviewStepData = (data: InterviewStepFormDTO) => ({
+  type: data.type,
   title: data.title,
   scheduledAt: data.scheduledAt,
   status: data.status,

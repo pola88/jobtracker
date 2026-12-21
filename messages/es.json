@@ -125,6 +125,7 @@
     "step_delete_failed": "No se pudo eliminar el paso"
   },
   "sidebar": {
+    "today": "Hoy",
     "interviews": "Postulaciones",
     "logout_failed": "No se pudo cerrar la sesión. Intente nuevamente.",
     "main_nav": "Principal",
@@ -181,7 +182,8 @@
       "not_interested": "No me interesa",
       "rejected": "Rechazada",
       "ghosted": "Ghosted",
-      "accepted": "Aceptada"
+      "accepted": "Aceptada",
+      "offer": "Oferta"
     }
   },
   "interview": {
@@ -257,6 +259,16 @@
       "description": "Crea un nuevo paso de entrevista",
       "submit": "Agregar paso",
       "fields": {
+        "type": {
+          "label": "Tipo",
+          "placeholder": "Tipo",
+          "values": {
+            "interview": "Entrevista",
+            "exercise": "Ejercicio",
+            "offer": "Oferta",
+            "follow_up": "Follow-up"
+          }
+        },
         "title": {
           "label": "Título",
           "placeholder": "Técnico, HR, etc.."
@@ -295,5 +307,78 @@
         }
       }
     }
+  },
+  "today": {
+    "title": "Hoy",
+    "description": "{interviews, plural, =0 {Sin entrevistas} one {# entrevista} other {# entrevistas}} en lo que queda de la semana · {stalled, plural, =0 {ningún proceso} one {# proceso} other {# procesos}} sin novedades",
+    "prepare": "Preparar",
+    "show_more": "Ver {count, number} más",
+    "agenda": {
+      "title": "Próximos pasos",
+      "see_all": "Ver postulaciones",
+      "empty": "No hay pasos con fecha. Cuando agregues uno, aparece acá."
+    },
+    "stalled": {
+      "title": "Necesitan un empujón",
+      "empty": "Ningún proceso está estancado."
+    },
+    "funnel": {
+      "title": "Embudo · últimos {days, number} días",
+      "summary": "{total, plural, one {# postulación} other {# postulaciones}} · {responses} de respuesta · {offers} de oferta",
+      "empty": "No hay postulaciones en este período.",
+      "no_response": "Sin respuesta",
+      "in_process": "En proceso",
+      "offers": "Con oferta",
+      "closed": "Cerradas"
+    }
+  },
+  "dialogs": {
+    "follow_up": {
+      "trigger": "Hacer follow-up",
+      "step_title": "Follow-up",
+      "channel": "¿Por dónde escribiste?",
+      "channels": {
+        "linkedin": "LinkedIn",
+        "email": "Mail",
+        "other": "Otro"
+      },
+      "notes": "Una línea de contexto (opcional)",
+      "explanation": "Solo queda registrado: no se envía ningún mensaje. Sale de “Necesitan un empujón” por {days, number} días. Si no hay respuesta, vuelve con la opción de marcarla ghosted.",
+      "submit": "Registrar follow-up"
+    },
+    "ghosted": {
+      "trigger": "Marcar ghosted",
+      "last_change": "Última novedad",
+      "without_news": "Sin novedades",
+      "days": "{days, plural, one {# día} other {# días}}",
+      "explanation": "Pasa a Cerradas como Ghosted y sale de los pendientes de “Hoy”. Si te escriben, cambias el estado desde su página."
+    },
+    "result": {
+      "submit": "Guardar resultado",
+      "notes": "Impresiones (opcional)",
+      "add_next": "Agregar el siguiente paso ahora",
+      "step": {
+        "trigger": "Marcar resultado",
+        "question": "¿Cómo salió?",
+        "values": {
+          "passed": "Aprobado",
+          "waiting": "Sin saber",
+          "failed": "No avanzó"
+        }
+      },
+      "offer": {
+        "trigger": "Responder",
+        "question": "¿Qué respondiste?",
+        "values": {
+          "passed": "La acepté",
+          "failed": "La rechacé"
+        }
+      }
+    }
+  },
+  "status_suggestion": {
+    "title": "¿Cambiar el estado a “{status}”?",
+    "accept": "Cambiar",
+    "dismiss": "Ahora no"
   }
 }
