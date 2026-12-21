@@ -60,7 +60,7 @@ const DataTable = <TData, TValue>({
   });
 
   return (
-    <div className={styles.container}>
+    <div>
       <div className={styles.header}>
         {pagination && (
           <Select

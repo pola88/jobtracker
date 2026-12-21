@@ -12,7 +12,8 @@ export default async function InterviewsLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
-  if (!(await getCurrentUser())) {
+  const user = await getCurrentUser();
+  if (!user) {
     redirect(`/${locale}/login`);
   }
 
@@ -21,12 +22,12 @@ export default async function InterviewsLayout({
     <AppShell
       title={t('title')}
       description={t('description')}
+      userEmail={user.email}
       actions={<AddApplicationBtn />}
+      mobileAction={<AddApplicationBtn compact />}
     >
-      <>
-        {children}
-        <NewInterviewModal />
-      </>
+      {children}
+      <NewInterviewModal />
     </AppShell>
   );
 }

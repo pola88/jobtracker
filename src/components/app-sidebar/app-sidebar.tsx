@@ -14,39 +14,48 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { useRouter } from '@/i18n/navigation';
+import { useLogout } from '@/hooks/use-logout';
 
-import JobsNav from './jobs-nav';
+import Nav from './nav';
 
-export function AppSidebar() {
+type AppSidebarProps = {
+  userEmail: string;
+};
+
+export function AppSidebar({ userEmail }: AppSidebarProps) {
   const t = useTranslations('sidebar');
-  const router = useRouter();
-
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.replace('/login');
-    router.refresh();
-  };
+  const { logout, isLoggingOut } = useLogout();
 
   return (
     <Sidebar>
-      <SidebarHeader>
-        <div>
-          <p className='text-xs uppercase tracking-wide text-muted-foreground'>
-            JobTrack
-          </p>
-          <p className='text-2xl font-semibold'>{t('title')}</p>
-        </div>
+      <SidebarHeader className='flex-row items-center gap-2.5 px-4 pt-6 pb-4'>
+        <span
+          aria-hidden='true'
+          className='flex size-7 items-center justify-center rounded-sm bg-sidebar-primary text-sm font-extrabold text-sidebar-primary-foreground'
+        >
+          J
+        </span>
+        <span className='font-bold tracking-tight text-sidebar-accent-foreground'>
+          JobTrack
+        </span>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <JobsNav />
+          <nav aria-label={t('main_nav')}>
+            <Nav />
+          </nav>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className='border-t border-sidebar-border'>
+        <p
+          title={userEmail}
+          className='truncate px-2 pt-1 text-sm font-semibold text-sidebar-accent-foreground'
+        >
+          {userEmail}
+        </p>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={handleLogout} tooltip={t('logout')}>
+            <SidebarMenuButton onClick={logout} disabled={isLoggingOut}>
               <LogOut />
               <span>{t('logout')}</span>
             </SidebarMenuButton>

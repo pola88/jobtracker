@@ -125,8 +125,9 @@
     "step_delete_failed": "Could not delete the step"
   },
   "sidebar": {
-    "title": "Panel",
-    "interviews": "Interviews",
+    "interviews": "Applications",
+    "logout_failed": "Could not log out. Please try again.",
+    "main_nav": "Main",
     "logout": "Log out",
     "mobile_title": "Sidebar",
     "mobile_description": "Displays the mobile sidebar."
@@ -191,7 +192,7 @@
           "placeholder": "Position"
         },
         "link": {
-          "label": "URL Application",
+          "label": "Job posting link",
           "placeholder": "https://www.linkedin.com/..."
         },
         "date": {

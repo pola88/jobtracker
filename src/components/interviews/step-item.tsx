@@ -50,7 +50,7 @@ export function StepItem({ step, onDelete }: StepItemProps) {
 
   if (editMode) {
     return (
-      <article className='rounded-2xl border border-border/60 bg-card/80 p-4 shadow-xs'>
+      <article className='panel p-4'>
         <InterviewStepForm
           action={(data) =>
             updateInterviewStepAction(step.interviewId, step.id, data)
@@ -65,12 +65,10 @@ export function StepItem({ step, onDelete }: StepItemProps) {
   }
 
   return (
-    <article className='rounded-2xl border border-border/60 bg-card/80 p-4 shadow-xs space-y-3 group/interview-note relative'>
+    <article className='panel p-4 space-y-3 group/interview-note relative'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div>
-          <h4 className='text-base font-semibold text-gray-900 mb-1'>
-            {title}
-          </h4>
+          <h4 className='text-base font-semibold mb-1'>{title}</h4>
           <StepStatusBadge status={status} />
         </div>
         <div className='flex gap-1 group-hover/interview-note:visible invisible absolute right-1 top-1'>
@@ -82,12 +80,12 @@ export function StepItem({ step, onDelete }: StepItemProps) {
         {scheduledAt && (
           <>
             <div className='flex gap-2 items-center'>
-              <Calendar className='h-4 w-4 text-gray-400' />
+              <Calendar className='h-4 w-4 text-muted-foreground' />
               {formatDate(scheduledAt, SCHEDULED_DAY_FORMAT, locale)}
             </div>
 
             <div className='flex gap-2 items-center'>
-              <Clock className='h-4 w-4 text-gray-400' />
+              <Clock className='h-4 w-4 text-muted-foreground' />
               {formatDate(scheduledAt, 'HH:mm', locale)}
             </div>
           </>
@@ -96,7 +94,7 @@ export function StepItem({ step, onDelete }: StepItemProps) {
       <hr />
       <div className='flex gap-2'>
         <div className='pt-0.5'>
-          <FileText className='h-4 w-4 text-gray-400' />
+          <FileText className='h-4 w-4 text-muted-foreground' />
         </div>
         <p className='text-sm text-muted-foreground whitespace-pre-line '>
           {notes || t('interview-step.no_notes')}

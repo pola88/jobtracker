@@ -15,15 +15,15 @@ export const ShowInterviewModalSkeleton = () => {
     <>
       <DialogHeader>
         <div className='flex gap-5'>
-          <div className='flex-shrink-0 h-14 w-14 bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-lg flex items-center justify-center'>
-            <Building2 className='h-7 w-7 text-white' />
+          <div className='flex-shrink-0 h-14 w-14 bg-accent rounded-lg flex items-center justify-center'>
+            <Building2 className='h-7 w-7 text-primary' />
           </div>
 
           <div>
-            <h2 className='text-2xl font-semibold text-gray-900'>
+            <h2 className='text-2xl font-semibold'>
               <Skeleton className='w-2xs h-8' />
             </h2>
-            <div className='mt-1 flex items-center text-gray-600 gap-2'>
+            <div className='mt-1 flex items-center text-muted-foreground gap-2'>
               <Luggage />
               <Skeleton className='w-3xs h-6' />
             </div>

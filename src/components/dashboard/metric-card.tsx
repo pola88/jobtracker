@@ -15,15 +15,15 @@ type MetricCardProps = {
 
 export function MetricCard({ title, value, icon }: MetricCardProps) {
   return (
-    <Card className='glass-panel flex-1'>
-      <CardHeader>
+    <Card className='flex-1'>
+      <CardHeader className='p-4 sm:p-6'>
         <div className='flex gap-4 items-center'>
-          <div>{icon}</div>
+          <div className='hidden sm:block'>{icon}</div>
           <div>
-            <CardTitle className='text-sm font-medium text-gray-500 truncate'>
+            <CardTitle className='text-sm font-medium text-muted-foreground'>
               {title}
             </CardTitle>
-            <CardDescription className='text-3xl font-semibold text-gray-900'>
+            <CardDescription className='text-3xl font-semibold text-foreground'>
               {value}
             </CardDescription>
           </div>

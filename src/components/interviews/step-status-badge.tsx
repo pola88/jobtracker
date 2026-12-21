@@ -5,10 +5,10 @@ import { InterviewStepStatus } from '@/lib/validators/interview-step';
 
 const STATUS_VARIANTS: Record<InterviewStepStatus, BadgeProps['variant']> = {
   passed: 'success',
-  neutral: 'info',
+  neutral: 'secondary',
   failed: 'danger',
-  canceled: 'default',
-  scheduled: 'secondary',
+  canceled: 'secondary',
+  scheduled: 'info',
   waiting: 'warning',
 };
 
