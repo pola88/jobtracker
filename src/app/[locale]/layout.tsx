@@ -48,7 +48,8 @@ export default async function RootLayout({
       <body className='antialiased'>
         <NextIntlClientProvider>
           {children}
-          <Toaster />
+          {/* Above the bottom bar of small screens. */}
+          <Toaster mobileOffset={{ bottom: 96 }} />
         </NextIntlClientProvider>
         <Analytics />
       </body>

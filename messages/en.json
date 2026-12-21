@@ -125,6 +125,7 @@
     "step_delete_failed": "Could not delete the step"
   },
   "sidebar": {
+    "today": "Today",
     "interviews": "Applications",
     "logout_failed": "Could not log out. Please try again.",
     "main_nav": "Main",
@@ -181,7 +182,8 @@
       "not_interested": "Not interested",
       "rejected": "Rejected",
       "ghosted": "Ghosted",
-      "accepted": "Accepted"
+      "accepted": "Accepted",
+      "offer": "Offer"
     }
   },
   "interview": {
@@ -257,6 +259,16 @@
       "description": "Create a new interview step",
       "submit": "Add step",
       "fields": {
+        "type": {
+          "label": "Type",
+          "placeholder": "Type",
+          "values": {
+            "interview": "Interview",
+            "exercise": "Exercise",
+            "offer": "Offer",
+            "follow_up": "Follow-up"
+          }
+        },
         "title": {
           "label": "Title",
           "placeholder": "Technical, HR, etc.."
@@ -295,5 +307,78 @@
         }
       }
     }
+  },
+  "today": {
+    "title": "Today",
+    "description": "{interviews, plural, =0 {No interviews} one {# interview} other {# interviews}} left this week · {stalled, plural, =0 {no applications} one {# application} other {# applications}} without news",
+    "prepare": "Prepare",
+    "show_more": "Show {count, number} more",
+    "agenda": {
+      "title": "Next steps",
+      "see_all": "See applications",
+      "empty": "No steps with a date. When you add one, it shows up here."
+    },
+    "stalled": {
+      "title": "Need a nudge",
+      "empty": "No application is stalled."
+    },
+    "funnel": {
+      "title": "Funnel · last {days, number} days",
+      "summary": "{total, plural, one {# application} other {# applications}} · {responses} response rate · {offers} offer rate",
+      "empty": "No applications in this period.",
+      "no_response": "No response",
+      "in_process": "In process",
+      "offers": "With an offer",
+      "closed": "Closed"
+    }
+  },
+  "dialogs": {
+    "follow_up": {
+      "trigger": "Follow up",
+      "step_title": "Follow-up",
+      "channel": "How did you write?",
+      "channels": {
+        "linkedin": "LinkedIn",
+        "email": "Email",
+        "other": "Other"
+      },
+      "notes": "A line of context (optional)",
+      "explanation": "This only keeps a record: no message is sent. It leaves “Need a nudge” for {days, number} days. Without an answer, it comes back with the option to mark it as ghosted.",
+      "submit": "Save follow-up"
+    },
+    "ghosted": {
+      "trigger": "Mark as ghosted",
+      "last_change": "Last news",
+      "without_news": "Without news",
+      "days": "{days, plural, one {# day} other {# days}}",
+      "explanation": "It moves to Closed as Ghosted and leaves the pending items of “Today”. If they write back, change the status from its page."
+    },
+    "result": {
+      "submit": "Save result",
+      "notes": "Impressions (optional)",
+      "add_next": "Add the next step now",
+      "step": {
+        "trigger": "Set result",
+        "question": "How did it go?",
+        "values": {
+          "passed": "Passed",
+          "waiting": "Don't know yet",
+          "failed": "Didn't move forward"
+        }
+      },
+      "offer": {
+        "trigger": "Respond",
+        "question": "What did you answer?",
+        "values": {
+          "passed": "I accepted it",
+          "failed": "I declined it"
+        }
+      }
+    }
+  },
+  "status_suggestion": {
+    "title": "Change the status to “{status}”?",
+    "accept": "Change",
+    "dismiss": "Not now"
   }
 }

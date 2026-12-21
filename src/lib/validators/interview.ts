@@ -83,7 +83,7 @@ export type StatusGroup = z.infer<typeof statusGroupSchema>;
 
 /** Filters of the list. Together they cover every status. */
 export const STATUS_GROUPS = {
-  active: ['active'],
+  active: ['active', 'offer'],
   applied: ['applied'],
   stand_by: ['stand_by'],
   closed: ['accepted', 'rejected', 'not_interested', 'ghosted'],
@@ -118,22 +118,25 @@ export function mapInterviewToDTO(interview: Interview): InterviewDTO {
   };
 }
 
+type NextStep = Pick<InterviewStep, 'title' | 'status' | 'scheduledAt'>;
+
 /** An application in the list, with its first step that has no result yet. */
 export type InterviewListItemDTO = InterviewDTO & {
-  nextStep: Pick<InterviewStep, 'title' | 'scheduledAt'> | null;
+  nextStep: NextStep | null;
 };
 
 export function mapInterviewToListItemDTO({
   steps: [nextStep],
   ...interview
 }: Interview & {
-  steps: Pick<InterviewStep, 'title' | 'scheduledAt'>[];
+  steps: NextStep[];
 }): InterviewListItemDTO {
   return {
     ...mapInterviewToDTO(interview),
     nextStep: nextStep
       ? {
           title: nextStep.title,
+          status: nextStep.status,
           scheduledAt: nextStep.scheduledAt && new Date(nextStep.scheduledAt),
         }
       : null,

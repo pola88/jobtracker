@@ -78,6 +78,13 @@ export const formatDayAndTime = (date: Date, locale: string): string => {
   return `${day} ${dateTime.toFormat(TIME_FORMAT)}`;
 };
 
+/** From today until the end of the week. */
+export const isLaterThisWeek = (date: Date): boolean => {
+  const now = DateTime.now();
+  const dateTime = parseDate(date);
+  return dateTime >= now.startOf('day') && dateTime <= now.endOf('week');
+};
+
 export const getDaysSince = (date: Date): number =>
   Math.floor(DateTime.now().diff(parseDate(date), 'days').days);
 

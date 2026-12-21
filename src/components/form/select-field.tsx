@@ -17,12 +17,20 @@ const SelectField = ({
   disabled,
   placeholder,
   basei18nkey,
+  id,
+  'aria-describedby': describedBy,
+  'aria-invalid': isInvalid,
 }: SelectFieldProps) => {
   const t = useTranslations(basei18nkey);
 
   return (
     <Select onValueChange={onChange} defaultValue={value}>
-      <SelectTrigger disabled={disabled}>
+      <SelectTrigger
+        id={id}
+        aria-describedby={describedBy}
+        aria-invalid={isInvalid}
+        disabled={disabled}
+      >
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

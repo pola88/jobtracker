@@ -10,6 +10,7 @@ import {
 } from './interview-step';
 
 const buildStep = (overrides: Record<string, unknown> = {}) => ({
+  type: 'interview',
   title: 'Tech screen',
   status: InterviewStepStatus.scheduled,
   scheduledAt: '2024-05-01T10:00:00.000Z',
@@ -106,6 +107,7 @@ describe('mapInterviewStepToDTO', () => {
     expect(mapInterviewStepToDTO(buildInterviewStepRecord())).toEqual({
       id: 'clstep0000000000000000001',
       interviewId: 'clint00000000000000000001',
+      type: 'interview',
       title: 'Technical interview',
       status: 'scheduled',
       scheduledAt: new Date('2024-03-05T15:00:00.000Z'),

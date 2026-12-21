@@ -9,10 +9,17 @@ import {
   InterviewStepDTO,
   type InterviewStepFormDTO,
   InterviewStepStatus,
+  InterviewStepType,
   interviewStepFormSchema,
 } from '@/lib/validators/interview-step';
 
 const fields: FormField<InterviewStepFormDTO>[] = [
+  {
+    name: 'type',
+    type: 'select',
+    fullWidth: true,
+    options: Object.values(InterviewStepType).map((type) => ({ value: type })),
+  },
   {
     name: 'title',
     type: 'text',

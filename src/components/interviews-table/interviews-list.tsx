@@ -17,6 +17,7 @@ import { LoadError } from '../interviews/load-error';
 import { PageHeader } from '../layout/page-header';
 import { InterviewItemsSkeleton } from '../skeletons/interview-items';
 import { getColumns } from './columns';
+import { countGroup } from './count-group';
 import { InterviewCard } from './interview-card';
 import { SearchInput } from './search-input';
 import { SortSelect } from './sort-select';
@@ -67,7 +68,7 @@ export function InterviewsList({ counts }: InterviewsListProps) {
         title={t('page.title')}
         description={t('page.description', {
           total: counts.total,
-          active: counts.active,
+          active: countGroup(counts, 'active'),
         })}
         search={<SearchInput value={search} onChange={setSearch} />}
         actions={<AddApplicationBtn />}

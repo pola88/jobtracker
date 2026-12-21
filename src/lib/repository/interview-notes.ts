@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { touchInterview } from '@/lib/repository/interviews';
 import { UserScopedInterview } from '@/lib/repository/types';
 import {
+  InterviewNoteCreateDTO,
   InterviewNoteDTO,
   InterviewNoteFormDTO,
   mapInterviewNoteToDTO,
@@ -25,11 +26,15 @@ export const createInterviewNote = async ({
   data,
 }: {
   interviewId: string;
-  data: InterviewNoteFormDTO;
+  data: InterviewNoteCreateDTO;
 }): Promise<InterviewNoteDTO> =>
   prisma.$transaction(async (tx) => {
     const note = await tx.interviewNote.create({
-      data: { interviewId, ...toInterviewNoteData(data) },
+      data: {
+        interviewId,
+        stepId: data.stepId,
+        ...toInterviewNoteData(data),
+      },
     });
     await touchInterview(interviewId, tx);
     return mapInterviewNoteToDTO(note);

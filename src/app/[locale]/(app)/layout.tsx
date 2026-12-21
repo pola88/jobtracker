@@ -7,7 +7,7 @@ import { NewInterviewModal } from '@/components/interviews/new-interview-modal';
 import { AppShell } from '@/components/layout/app-shell';
 import { getCurrentUser } from '@/lib/auth';
 
-export default async function InterviewsLayout({
+export default async function AppLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;

@@ -74,7 +74,8 @@ export const InterviewHeader = ({
           </div>
         </div>
         <div className='flex shrink-0 items-center justify-between gap-3'>
-          <InterviewStatus interviewId={id} status={status} />
+          {/* The key shows a status that was changed from outside the menu. */}
+          <InterviewStatus key={status} interviewId={id} status={status} />
           <Button onClick={onAddStep} disabled={!steps}>
             <Plus />
             {t('add_step')}

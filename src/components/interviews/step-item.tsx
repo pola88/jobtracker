@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import type { InterviewStatus } from '@prisma/client';
 import { useLocale, useTranslations } from 'next-intl';
 
 import {
@@ -9,23 +10,33 @@ import {
 import { InterviewStepForm } from '@/components/forms/interview-step';
 import { Badge } from '@/components/ui/badge';
 import { formatDayAndTime, isPast } from '@/lib/helpers/date';
+import { isPending } from '@/lib/helpers/steps';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
 import { DeleteButtonWithConfirm } from '../button/delete-btn';
 import { EditButton } from '../button/edit-btn';
+import { StepResultDialog } from './dialogs/step-result-dialog';
 import { StepStatusBadge } from './step-status-badge';
 
 type StepItemProps = {
   step: InterviewStepDTO;
+  interviewStatus: InterviewStatus;
+  onAddNext: () => void;
   onUpdate: (step: InterviewStepDTO) => void;
   onDelete: (stepId: string) => void;
 };
 
-export function StepItem({ step, onUpdate, onDelete }: StepItemProps) {
+export function StepItem({
+  step,
+  interviewStatus,
+  onAddNext,
+  onUpdate,
+  onDelete,
+}: StepItemProps) {
   const t = useTranslations('common');
   const locale = useLocale();
   const [editMode, setEditMode] = useState(false);
-  const { title, status, scheduledAt, notes } = step;
+  const { type, title, status, scheduledAt, notes } = step;
 
   const handleDelete = async () => {
     const result = await deleteInterviewStepAction({
@@ -48,7 +59,13 @@ export function StepItem({ step, onUpdate, onDelete }: StepItemProps) {
           action={(data) =>
             updateInterviewStepAction(step.interviewId, step.id, data)
           }
-          defaultValues={{ title, status, scheduledAt, notes: notes ?? '' }}
+          defaultValues={{
+            type,
+            title,
+            status,
+            scheduledAt,
+            notes: notes ?? '',
+          }}
           submitLabel={t('save')}
           onCancel={() => setEditMode(false)}
           onSuccess={handleSaved}
@@ -90,6 +107,17 @@ export function StepItem({ step, onUpdate, onDelete }: StepItemProps) {
         <p className='text-sm whitespace-pre-line text-muted-foreground wrap-anywhere'>
           {notes}
         </p>
+      )}
+      {isPending(step) && type !== 'follow_up' && (
+        <div className='mt-1'>
+          <StepResultDialog
+            step={step}
+            interviewStatus={interviewStatus}
+            description={title}
+            onSaved={onUpdate}
+            onAddNext={onAddNext}
+          />
+        </div>
       )}
     </article>
   );

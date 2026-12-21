@@ -2,19 +2,14 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 import {
-  STATUS_GROUPS,
   type StatusGroup,
   statusGroupSchema,
 } from '@/lib/validators/interview';
 
+import { countGroup } from './count-group';
 import type { StatusCounts } from './types';
 
 const FILTERS = [undefined, ...statusGroupSchema.options];
-
-const countGroup = (counts: StatusCounts, group?: StatusGroup) =>
-  group
-    ? STATUS_GROUPS[group].reduce((sum, status) => sum + counts[status], 0)
-    : counts.total;
 
 type StatusFilterProps = {
   value?: StatusGroup;

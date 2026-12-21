@@ -81,16 +81,19 @@ describe('getInterviews', () => {
 
   it('returns the next step with Date values on a cache hit', async () => {
     const record = buildInterviewRecord();
-    const { title, scheduledAt } = buildInterviewStepRecord();
+    const { title, status, scheduledAt } = buildInterviewStepRecord();
     findMany.mockResolvedValue([
-      { ...record, steps: [{ title, scheduledAt }] },
+      { ...record, steps: [{ title, status, scheduledAt }] },
       { ...record, id: 'without-steps', steps: [] },
     ] as never);
     count.mockResolvedValue(2);
 
     await expect(getInterviews(OWNER_QUERY)).resolves.toEqual({
       interviews: [
-        { ...mapInterviewToDTO(record), nextStep: { title, scheduledAt } },
+        {
+          ...mapInterviewToDTO(record),
+          nextStep: { title, status, scheduledAt },
+        },
         { ...mapInterviewToDTO(record), id: 'without-steps', nextStep: null },
       ],
       nextCursor: undefined,

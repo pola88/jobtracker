@@ -17,6 +17,9 @@ import { StepItem } from './step-item';
 jest.mock('sonner', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
+jest.mock('@/actions/interviews', () => ({
+  updateInterviewStatusAction: jest.fn(),
+}));
 jest.mock('@/actions/interview-steps', () => ({
   deleteInterviewStepAction: jest.fn(),
   updateInterviewStepAction: jest.fn(),
@@ -26,6 +29,7 @@ const STEP: InterviewStepDTO = {
   id: 'clstep0000000000000000001',
   interviewId: 'clint00000000000000000001',
   title: 'Technical interview',
+  type: 'interview',
   status: 'scheduled',
   scheduledAt: new Date('2024-03-05T15:00:00.000Z'),
   notes: undefined,
@@ -40,7 +44,15 @@ const StatefulStepItem = ({
   onDelete?: (stepId: string) => void;
 }) => {
   const [step, setStep] = useState(initialStep);
-  return <StepItem step={step} onUpdate={setStep} onDelete={onDelete} />;
+  return (
+    <StepItem
+      step={step}
+      interviewStatus='active'
+      onAddNext={jest.fn()}
+      onUpdate={setStep}
+      onDelete={onDelete}
+    />
+  );
 };
 
 const confirmDelete = async () => {
@@ -99,7 +111,9 @@ describe('editing a step', () => {
 
     expect(getTitleInput()).toHaveValue(STEP.title);
     expect(screen.getByDisplayValue('Bring laptop')).toBeVisible();
-    expect(screen.getByRole('combobox')).toHaveTextContent('Scheduled');
+    expect(
+      screen.getByRole('combobox', { name: 'How was it?' }),
+    ).toHaveTextContent('Scheduled');
     expect(screen.getByText('March 5th, 2024')).toBeVisible();
   });
 

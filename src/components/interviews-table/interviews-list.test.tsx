@@ -32,6 +32,7 @@ const COUNTS = {
   total: 14,
   active: 5,
   applied: 3,
+  offer: 0,
   stand_by: 2,
   accepted: 1,
   rejected: 1,
@@ -346,12 +347,16 @@ describe('next step', () => {
   today.setHours(23, 59, 0, 0);
 
   it('shows the next step and when it is', async () => {
-    await showInterview({ nextStep: { title: 'Final', scheduledAt: today } });
+    await showInterview({
+      nextStep: { title: 'Final', status: 'scheduled', scheduledAt: today },
+    });
     expect(screen.getByText('Final · today 23:59')).toBeVisible();
   });
 
   it('shows a step without a date', async () => {
-    await showInterview({ nextStep: { title: 'Final', scheduledAt: null } });
+    await showInterview({
+      nextStep: { title: 'Final', status: 'scheduled', scheduledAt: null },
+    });
     expect(screen.getByText('Final')).toBeVisible();
   });
 
@@ -366,7 +371,7 @@ describe('next step', () => {
     await showInterview({
       status: 'rejected',
       updatedAt: new Date(2020, 0, 1),
-      nextStep: { title: 'Final', scheduledAt: today },
+      nextStep: { title: 'Final', status: 'scheduled', scheduledAt: today },
     });
     expect(screen.queryByText(/Final|No news/)).not.toBeInTheDocument();
   });

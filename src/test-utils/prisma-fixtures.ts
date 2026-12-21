@@ -5,6 +5,7 @@ import {
   InterviewStatus,
   type InterviewStep,
   InterviewStepStatus,
+  InterviewStepType,
   Prisma,
   type User,
 } from '@prisma/client';
@@ -47,6 +48,7 @@ export const buildInterviewNoteRecord = (
 ): InterviewNote => ({
   id: 'clnote0000000000000000001',
   interviewId: 'clint00000000000000000001',
+  stepId: null,
   content: 'Great call',
   createdAt: FIXED_CREATED_AT,
   ...overrides,
@@ -57,6 +59,7 @@ export const buildInterviewStepRecord = (
 ): InterviewStep => ({
   id: 'clstep0000000000000000001',
   interviewId: 'clint00000000000000000001',
+  type: InterviewStepType.interview,
   title: 'Technical interview',
   scheduledAt: new Date('2024-03-05T15:00:00.000Z'),
   status: InterviewStepStatus.scheduled,

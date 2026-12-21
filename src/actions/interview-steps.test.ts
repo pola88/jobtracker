@@ -1,6 +1,10 @@
 /** @jest-environment node */
 import { requireCurrentUser } from '@/lib/auth';
-import { INTERVIEWS_TAG, interviewStepsTag } from '@/lib/cache-tags';
+import {
+  INTERVIEWS_TAG,
+  interviewNotesTag,
+  interviewStepsTag,
+} from '@/lib/cache-tags';
 import * as stepsRepository from '@/lib/repository/interview-steps';
 import { findInterviewForUser } from '@/lib/repository/interviews';
 import {
@@ -44,6 +48,7 @@ const MISSING_ID = 'clmissing0000000000000001';
 
 const FORM: InterviewStepFormDTO = {
   title: 'Technical interview',
+  type: 'interview' as const,
   status: 'scheduled',
   scheduledAt: new Date('2024-03-05T15:00:00.000Z'),
   notes: 'Bring laptop',
@@ -291,7 +296,11 @@ describe('deleteInterviewStepAction', () => {
     await deleteInterviewStepAction(REF);
 
     expect(getInvalidatedTags()).toEqual(
-      [INTERVIEWS_TAG, interviewStepsTag(INTERVIEW.id)].sort(),
+      [
+        INTERVIEWS_TAG,
+        interviewNotesTag(INTERVIEW.id),
+        interviewStepsTag(INTERVIEW.id),
+      ].sort(),
     );
   });
 

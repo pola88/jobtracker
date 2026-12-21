@@ -24,6 +24,7 @@ describe('updateInterviewStep', () => {
       interviewId: STEP.interviewId,
       userId: 'owner-id',
       data: {
+        type: STEP.type,
         title: STEP.title,
         status: STEP.status,
         scheduledAt: null,

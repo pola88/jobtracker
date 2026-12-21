@@ -1,6 +1,6 @@
 import { stripLocalePrefix } from '@/i18n/strip-locale-prefix';
 
-export const DEFAULT_REDIRECT_PATH = '/interviews';
+export const DEFAULT_REDIRECT_PATH = '/today';
 
 // Only used to resolve paths, so any origin works.
 const PLACEHOLDER_ORIGIN = 'http://localhost';

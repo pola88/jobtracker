@@ -3,6 +3,7 @@ import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { usePathname } from 'next/navigation';
 
+import { addInterviewNoteAction } from '@/actions/interview-notes';
 import {
   addInterviewStepAction,
   updateInterviewStepAction,
@@ -31,7 +32,9 @@ jest.mock('@/actions/interviews', () => ({
   getInterviewStepsAction: jest.fn(),
   updateInterviewStatusAction: jest.fn(),
 }));
-jest.mock('@/actions/interview-notes', () => ({}));
+jest.mock('@/actions/interview-notes', () => ({
+  addInterviewNoteAction: jest.fn(),
+}));
 jest.mock('@/actions/interview-steps', () => ({
   addInterviewStepAction: jest.fn(),
   updateInterviewStepAction: jest.fn(),
@@ -172,4 +175,48 @@ describe('InterviewDetail', () => {
       expect(panel(workingPanel).queryByRole('alert')).not.toBeInTheDocument();
     },
   );
+});
+
+describe('preparing a step', () => {
+  const STEP_ID = PENDING.id;
+  const LABEL = 'Prepare · Technical interview';
+
+  const renderPreparing = () =>
+    act(async () => {
+      renderWithIntl(
+        <InterviewDetail interview={INTERVIEW} preparedStepId={STEP_ID} />,
+      );
+    });
+
+  it('opens a note for the step, and shows it once saved', async () => {
+    const content = 'Review partitions';
+    jest.mocked(addInterviewNoteAction).mockResolvedValue({
+      success: true,
+      note: { ...NOTE, id: 'new', stepId: STEP_ID, content },
+    });
+    const user = userEvent.setup();
+    await renderPreparing();
+    const notes = panel('Notes');
+    expect(notes.getByText(LABEL)).toBeVisible();
+
+    await user.type(notes.getByRole('textbox'), content);
+    await user.click(notes.getByRole('button', { name: 'Add note' }));
+
+    expect(addInterviewNoteAction).toHaveBeenCalledWith(INTERVIEW.id, {
+      content,
+      stepId: STEP_ID,
+    });
+    expect(await notes.findByText(content)).toBeVisible();
+    expect(notes.getByText(LABEL)).toBeVisible();
+    expect(notes.queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('edits the note that the step already has', async () => {
+    jest
+      .mocked(getInterviewNotesAction)
+      .mockResolvedValue([{ ...NOTE, stepId: STEP_ID }]);
+    await renderPreparing();
+
+    expect(panel('Notes').getByRole('textbox')).toHaveValue(NOTE.content);
+  });
 });

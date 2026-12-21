@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { getInterviewStepsAction } from '@/actions/interviews';
 import { cn } from '@/lib/utils';
 import { InterviewDTO } from '@/lib/validators/interview';
+import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
 import { DetailPanel } from './detail-panel';
 import { InterviewFacts } from './interview-facts';
@@ -14,18 +15,29 @@ import { InterviewHeader } from './interview-header';
 import { NotesPanel } from './notes-panel';
 import { StepsPanel } from './steps-panel';
 import { useInterviewItems } from './use-interview-items';
+import { useStatusSuggestion } from './use-status-suggestion';
 
 const PANELS = ['timeline', 'notes', 'facts'] as const;
 
 type InterviewDetailProps = {
   interview: InterviewDTO;
+  /** Opens the form of a new step. */
+  startsAddingStep?: boolean;
+  /** Step to write a preparation note for. */
+  preparedStepId?: string;
 };
 
-export function InterviewDetail({ interview }: InterviewDetailProps) {
+export function InterviewDetail({
+  interview,
+  startsAddingStep = false,
+  preparedStepId,
+}: InterviewDetailProps) {
   const t = useTranslations('interview.detail');
-  const [selectedPanel, setSelectedPanel] =
-    useState<(typeof PANELS)[number]>('timeline');
-  const [isAddingStep, setIsAddingStep] = useState(false);
+  const suggestStatus = useStatusSuggestion();
+  const [selectedPanel, setSelectedPanel] = useState<(typeof PANELS)[number]>(
+    preparedStepId ? 'notes' : 'timeline',
+  );
+  const [isAddingStep, setIsAddingStep] = useState(startsAddingStep);
   const {
     items: steps,
     hasError,
@@ -37,6 +49,11 @@ export function InterviewDetail({ interview }: InterviewDetailProps) {
   const handleAddStep = () => {
     setSelectedPanel('timeline');
     setIsAddingStep(true);
+  };
+
+  const handleStepCreated = (step: InterviewStepDTO) => {
+    addItem(step);
+    suggestStatus(step, interview.status);
   };
 
   return (
@@ -70,17 +87,23 @@ export function InterviewDetail({ interview }: InterviewDetailProps) {
         >
           <StepsPanel
             interviewId={interview.id}
+            interviewStatus={interview.status}
             steps={steps}
             hasError={hasError}
             isAdding={isAddingStep}
+            onOpenForm={handleAddStep}
             onCloseForm={() => setIsAddingStep(false)}
-            onCreate={addItem}
+            onCreate={handleStepCreated}
             onUpdate={updateItem}
             onDelete={removeItem}
           />
         </DetailPanel>
         <DetailPanel title={t('notes')} isSelected={selectedPanel === 'notes'}>
-          <NotesPanel interviewId={interview.id} />
+          <NotesPanel
+            interviewId={interview.id}
+            steps={steps}
+            preparedStepId={preparedStepId}
+          />
         </DetailPanel>
         <DetailPanel
           title={t('facts')}

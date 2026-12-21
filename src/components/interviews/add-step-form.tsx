@@ -18,6 +18,7 @@ export const AddStepForm = ({
     <InterviewStepForm
       action={(data) => addInterviewStepAction(interviewId, data)}
       defaultValues={{
+        type: 'interview',
         title: '',
         status: 'scheduled',
         notes: '',

@@ -1,3 +1,4 @@
+import type { InterviewStatus } from '@prisma/client';
 import { useTranslations } from 'next-intl';
 
 import { sortStepsNewestFirst } from '@/lib/helpers/steps';
@@ -10,10 +11,12 @@ import { StepItem } from './step-item';
 
 type StepsPanelProps = {
   interviewId: string;
+  interviewStatus: InterviewStatus;
   /** Null until they load. */
   steps: InterviewStepDTO[] | null;
   hasError: boolean;
   isAdding: boolean;
+  onOpenForm: () => void;
   onCloseForm: () => void;
   onCreate: (step: InterviewStepDTO) => void;
   onUpdate: (step: InterviewStepDTO) => void;
@@ -22,9 +25,11 @@ type StepsPanelProps = {
 
 export function StepsPanel({
   interviewId,
+  interviewStatus,
   steps,
   hasError,
   isAdding,
+  onOpenForm,
   onCloseForm,
   onCreate,
   onUpdate,
@@ -57,7 +62,13 @@ export function StepsPanel({
               aria-hidden='true'
               className='absolute top-1.5 left-0 size-3 rounded-full bg-primary'
             />
-            <StepItem step={step} onUpdate={onUpdate} onDelete={onDelete} />
+            <StepItem
+              step={step}
+              interviewStatus={interviewStatus}
+              onAddNext={onOpenForm}
+              onUpdate={onUpdate}
+              onDelete={onDelete}
+            />
           </li>
         ))}
       </ol>

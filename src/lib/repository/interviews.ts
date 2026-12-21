@@ -37,6 +37,12 @@ import {
   mapInterviewStepToDTO,
 } from '@/lib/validators/interview-step';
 
+/**
+ * Cached entries outlive a deploy. Change it when the cached rows get new
+ * fields, or the old entries would be read without them.
+ */
+const CACHE_VERSION = 'v2';
+
 const toOptionalDecimal = (value?: number) =>
   value !== undefined ? new Prisma.Decimal(value) : undefined;
 
@@ -130,9 +136,17 @@ const findInterviewsPage = async (query: UserScoped<InterviewListQuery>) => {
         where,
         include: {
           steps: {
-            select: { title: true, scheduledAt: true },
-            where: { status: { in: PENDING_STEP_STATUSES } },
-            orderBy: { scheduledAt: { sort: 'asc', nulls: 'last' } },
+            select: { title: true, status: true, scheduledAt: true },
+            where: {
+              status: { in: PENDING_STEP_STATUSES },
+              // A follow-up waits for an answer: it isn't what comes next.
+              NOT: { type: 'follow_up', status: 'waiting' },
+            },
+            orderBy: [
+              // In the order of the enum: "scheduled" goes before "waiting".
+              { status: 'asc' },
+              { scheduledAt: { sort: 'asc', nulls: 'last' } },
+            ],
             take: 1,
           },
         },
@@ -157,7 +171,7 @@ export const getInterviews = async (
     : await unstable_cache(
         readPage,
         cursorPageCacheKey(
-          `interviews-list-${query.group ?? 'all'}`,
+          `interviews-list-${CACHE_VERSION}-${query.group ?? 'all'}`,
           query.userId,
           query,
         ),
@@ -197,7 +211,7 @@ export const getInterviewSteps = async ({
         where: { interviewId, interview: { userId } },
         orderBy: { createdAt: 'desc' },
       }),
-    ['interview-steps', interviewId, userId],
+    ['interview-steps', CACHE_VERSION, interviewId, userId],
     {
       revalidate: false,
       tags: [interviewStepsTag(interviewId)],
@@ -218,7 +232,7 @@ export const getInterviewNotes = async ({
         where: { interviewId, interview: { userId } },
         orderBy: { createdAt: 'desc' },
       }),
-    ['interview-notes', interviewId, userId],
+    ['interview-notes', CACHE_VERSION, interviewId, userId],
     {
       revalidate: false,
       tags: [interviewNotesTag(interviewId)],
