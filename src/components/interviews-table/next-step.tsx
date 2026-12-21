@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import { formatDayAndTime, isPast } from '@/lib/helpers/date';
-import { getDaysWithoutNews, isClosed } from '@/lib/helpers/interviews';
+import { isClosed } from '@/lib/helpers/interviews';
 import { cn } from '@/lib/utils';
 import { InterviewListItemDTO } from '@/lib/validators/interview';
 
@@ -13,9 +13,8 @@ type NextStepProps = {
 export const NextStep = ({ interview }: NextStepProps) => {
   const t = useTranslations('interviews.next_step');
   const locale = useLocale();
-  const { nextStep } = interview;
+  const { nextStep, daysWithoutNews } = interview;
 
-  const daysWithoutNews = getDaysWithoutNews(interview);
   if (daysWithoutNews !== null) {
     return (
       <span className='font-semibold text-warning-foreground'>

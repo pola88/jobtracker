@@ -6,7 +6,6 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useRouter } from '@/i18n/navigation';
-import { getDaysWithoutNews } from '@/lib/helpers/interviews';
 import { cn } from '@/lib/utils';
 import { InterviewListItemDTO } from '@/lib/validators/interview';
 
@@ -27,7 +26,7 @@ import { useInterviewFilters } from './use-interview-filters';
 import { useInterviewsPage } from './use-interviews-page';
 
 const getRowClassName = (interview: InterviewListItemDTO) =>
-  getDaysWithoutNews(interview) === null ? undefined : 'bg-warning/25';
+  interview.daysWithoutNews === null ? undefined : 'bg-warning/25';
 
 type InterviewsListProps = {
   /** Applications of every status, whatever the filters are. */

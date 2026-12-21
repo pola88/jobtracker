@@ -7,7 +7,9 @@ import {
   interviewNotesTag,
   interviewStepsTag,
   interviewTag,
+  userTag,
 } from '@/lib/cache-tags';
+import { getDaysWithoutNews } from '@/lib/helpers/interviews';
 import { prisma } from '@/lib/prisma';
 import {
   cursorPageCacheKey,
@@ -166,9 +168,12 @@ const findInterviewsPage = async (query: UserScoped<InterviewListQuery>) => {
   return { ...page, total };
 };
 
-export const getInterviews = async (
-  query: UserScoped<InterviewListQuery>,
-): Promise<GetInterviewsResult> => {
+export const getInterviews = async ({
+  staleAfterDays,
+  ...query
+}: UserScoped<InterviewListQuery> & {
+  staleAfterDays: number;
+}): Promise<GetInterviewsResult> => {
   const readPage = () => findInterviewsPage(query);
   // Every text typed in the search would add an entry that is hardly reused.
   const { rows, nextCursor, total } = query.search
@@ -182,12 +187,18 @@ export const getInterviews = async (
         ),
         {
           revalidate: false,
-          tags: [INTERVIEWS_TAG],
+          tags: [INTERVIEWS_TAG, userTag(query.userId)],
         },
       )();
 
   // Cached entries are JSON: mapping them outside the cache restores the dates.
-  return { interviews: rows.map(mapInterviewToListItemDTO), nextCursor, total };
+  // So does counting the days, that change without touching the entry.
+  const interviews = rows.map((row) => {
+    const interview = mapInterviewToListItemDTO(row);
+    const daysWithoutNews = getDaysWithoutNews(interview, staleAfterDays);
+    return { ...interview, daysWithoutNews };
+  });
+  return { interviews, nextCursor, total };
 };
 
 export const getInterviewById = async ({
@@ -198,7 +209,7 @@ export const getInterviewById = async ({
     async () => prisma.interview.findFirst({ where: { id, userId } }),
     ['getInterview', CACHE_VERSION, id, userId],
     {
-      tags: [interviewTag(id)],
+      tags: [interviewTag(id), userTag(userId)],
     },
   )();
 
@@ -219,7 +230,7 @@ export const getInterviewSteps = async ({
     ['interview-steps', CACHE_VERSION, interviewId, userId],
     {
       revalidate: false,
-      tags: [interviewStepsTag(interviewId)],
+      tags: [interviewStepsTag(interviewId), userTag(userId)],
     },
   )();
 
@@ -240,7 +251,7 @@ export const getInterviewNotes = async ({
     ['interview-notes', CACHE_VERSION, interviewId, userId],
     {
       revalidate: false,
-      tags: [interviewNotesTag(interviewId)],
+      tags: [interviewNotesTag(interviewId), userTag(userId)],
     },
   )();
 
@@ -282,6 +293,6 @@ export const getMetric = async (userId: string) =>
     },
     ['metric', CACHE_VERSION, userId],
     {
-      tags: [INTERVIEWS_TAG],
+      tags: [INTERVIEWS_TAG, userTag(userId)],
     },
   )();

@@ -2,9 +2,10 @@ import { DateTime } from 'luxon';
 import 'server-only';
 
 import { type FunnelInterview } from '@/lib/helpers/funnel';
-import { STALE_AFTER_DAYS } from '@/lib/helpers/interviews';
 import { prisma } from '@/lib/prisma';
+import type { UserScoped } from '@/lib/repository/types';
 import { STATUS_GROUPS } from '@/lib/validators/interview';
+import type { TrackingDTO } from '@/lib/validators/settings';
 import {
   type AgendaItemDTO,
   type StalledInterviewDTO,
@@ -44,16 +45,18 @@ export const findAgenda = async (userId: string): Promise<AgendaItemDTO[]> => {
 };
 
 /** Same rule as `getDaysWithoutNews`, longest silence first. */
-export const findStalledInterviews = async (
-  userId: string,
-): Promise<StalledInterviewDTO[]> => {
+export const findStalledInterviews = async ({
+  userId,
+  staleAfterDays,
+  ghostedAfterDays,
+}: UserScoped<TrackingDTO>): Promise<StalledInterviewDTO[]> => {
   const interviews = await prisma.interview.findMany({
     where: {
       userId,
       // A saved one has nobody to answer yet.
       status: { notIn: [...STATUS_GROUPS.closed, 'saved'] },
       updatedAt: {
-        lte: DateTime.now().minus({ days: STALE_AFTER_DAYS }).toJSDate(),
+        lte: DateTime.now().minus({ days: staleAfterDays }).toJSDate(),
       },
       steps: { none: HAS_DATE },
     },
@@ -69,7 +72,9 @@ export const findStalledInterviews = async (
     orderBy: [{ updatedAt: 'asc' }, { id: 'asc' }],
   });
 
-  return interviews.map(mapInterviewToStalledDTO);
+  return interviews.map((interview) =>
+    mapInterviewToStalledDTO(interview, ghostedAfterDays),
+  );
 };
 
 export const findFunnelInterviews = async ({

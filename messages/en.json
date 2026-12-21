@@ -106,7 +106,11 @@
     "note_too_long": "Note is too long",
     "id_invalid": "ID is invalid",
     "interview_id_invalid": "Interview ID is invalid",
-    "created_at_invalid": "Created at is invalid"
+    "created_at_invalid": "Created at is invalid",
+    "days_invalid": "Must be a whole number from 1 to 365",
+    "name_too_long": "The name is too long",
+    "ghosted_before_stale": "Can't be less than the days until “no news”",
+    "passwords_different": "The passwords don't match"
   },
   "action_errors": {
     "interview_not_found": "Interview not found",
@@ -122,7 +126,9 @@
     "step_not_found": "Step not found",
     "step_save_failed": "Could not save the step",
     "step_update_failed": "Could not update the step",
-    "step_delete_failed": "Could not delete the step"
+    "step_delete_failed": "Could not delete the step",
+    "password_incorrect": "The password is wrong",
+    "account_delete_failed": "Could not delete the account"
   },
   "sidebar": {
     "today": "Today",
@@ -131,7 +137,8 @@
     "main_nav": "Main",
     "logout": "Log out",
     "mobile_title": "Sidebar",
-    "mobile_description": "Displays the mobile sidebar."
+    "mobile_description": "Displays the mobile sidebar.",
+    "settings": "Settings"
   },
   "table": {
     "headers": {
@@ -411,5 +418,75 @@
     "title": "Change the status to “{status}”?",
     "accept": "Change",
     "dismiss": "Not now"
+  },
+  "settings": {
+    "title": "Settings",
+    "description": "Your account and how JobTrack follows your applications",
+    "profile": {
+      "title": "Profile",
+      "email": "Email",
+      "language": "Language",
+      "form": {
+        "submit": "Save profile",
+        "fields": {
+          "name": {
+            "label": "Name",
+            "placeholder": "Your name"
+          }
+        }
+      }
+    },
+    "tracking": {
+      "title": "Follow-up",
+      "description": "When an open application needs your attention.",
+      "form": {
+        "submit": "Save follow-up",
+        "fields": {
+          "staleAfterDays": {
+            "label": "Days until “no news”",
+            "placeholder": "14"
+          },
+          "ghostedAfterDays": {
+            "label": "Days until suggesting “ghosted”",
+            "placeholder": "28"
+          }
+        }
+      }
+    },
+    "password": {
+      "title": "Password",
+      "description": "Changing it logs you out on your other devices.",
+      "form": {
+        "submit": "Change password",
+        "fields": {
+          "currentPassword": {
+            "label": "Current password",
+            "placeholder": "Current password"
+          },
+          "newPassword": {
+            "label": "New password",
+            "placeholder": "New password"
+          },
+          "repeatedPassword": {
+            "label": "Repeat the new password",
+            "placeholder": "Repeat the new password"
+          }
+        }
+      }
+    },
+    "data": {
+      "title": "Data",
+      "export": "Export applications (CSV)",
+      "export_description": "Download your applications with their steps and notes.",
+      "delete_description": "Deletes the account and every application.",
+      "delete": {
+        "trigger": "Delete account",
+        "title": "Delete your account?",
+        "description": "All your applications, steps and notes are deleted. This can't be undone.",
+        "password": "Type your password to confirm",
+        "submit": "Delete forever",
+        "success": "Your account was deleted"
+      }
+    }
   }
 }

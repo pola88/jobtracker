@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN     "ghostedAfterDays" INTEGER NOT NULL DEFAULT 28,
+ADD COLUMN     "name" TEXT,
+ADD COLUMN     "staleAfterDays" INTEGER NOT NULL DEFAULT 14;
+

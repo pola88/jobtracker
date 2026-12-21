@@ -8,7 +8,7 @@ import {
 } from '@/lib/helpers/funnel';
 import { cn } from '@/lib/utils';
 
-import { TodayPanel } from './today-panel';
+import { Panel } from '../layout/panel';
 
 const STAGE_CLASS: Record<FunnelStage, string> = {
   no_response: 'bg-sidebar',
@@ -29,7 +29,7 @@ export const Funnel = ({ funnel }: FunnelProps) => {
     format.number(rate, { style: 'percent', maximumFractionDigits: 0 });
 
   return (
-    <TodayPanel
+    <Panel
       title={t('title', { days: FUNNEL_DAYS })}
       aside={
         total > 0 && (
@@ -71,6 +71,6 @@ export const Funnel = ({ funnel }: FunnelProps) => {
           </dl>
         </div>
       )}
-    </TodayPanel>
+    </Panel>
   );
 };

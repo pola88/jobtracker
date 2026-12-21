@@ -36,7 +36,11 @@ jest.mock('next/cache', () => ({
 describe('getInterviews', () => {
   const findMany = jest.mocked(prisma.interview.findMany);
   const count = jest.mocked(prisma.interview.count);
-  const OWNER_QUERY = { userId: 'owner-id', pageSize: 10 };
+  const OWNER_QUERY = {
+    userId: 'owner-id',
+    pageSize: 10,
+    staleAfterDays: 14,
+  };
 
   beforeEach(() => {
     findMany.mockResolvedValue([]);
@@ -93,8 +97,14 @@ describe('getInterviews', () => {
         {
           ...mapInterviewToDTO(record),
           nextStep: { title, status, scheduledAt },
+          daysWithoutNews: null,
         },
-        { ...mapInterviewToDTO(record), id: 'without-steps', nextStep: null },
+        {
+          ...mapInterviewToDTO(record),
+          id: 'without-steps',
+          nextStep: null,
+          daysWithoutNews: expect.any(Number),
+        },
       ],
       nextCursor: undefined,
       total: 2,

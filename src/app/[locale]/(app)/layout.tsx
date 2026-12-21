@@ -21,7 +21,7 @@ export default async function AppLayout({
   const counts = await getMetricAction();
   return (
     <AppShell
-      userEmail={user.email}
+      userName={user.name ?? user.email}
       applicationCount={countApplications(counts)}
       mobileAction={<AddApplicationBtn compact />}
     >

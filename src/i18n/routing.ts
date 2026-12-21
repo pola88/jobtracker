@@ -6,4 +6,7 @@ export const routing = defineRouting({
 
   // Used when no locale matches
   defaultLocale: 'en',
+
+  // Remembers the chosen language after the browser closes.
+  localeCookie: { maxAge: 60 * 60 * 24 * 365 },
 });

@@ -10,11 +10,20 @@ import {
 import type { TodayDTO } from '@/lib/validators/today';
 
 export const getTodayAction = async (): Promise<TodayDTO> => {
-  const { id: userId } = await requireCurrentUser();
+  const {
+    id: userId,
+    staleAfterDays,
+    ghostedAfterDays,
+  } = await requireCurrentUser();
   const [agenda, stalled, funnelInterviews] = await Promise.all([
     findAgenda(userId),
-    findStalledInterviews(userId),
+    findStalledInterviews({ userId, staleAfterDays, ghostedAfterDays }),
     findFunnelInterviews({ userId, days: FUNNEL_DAYS }),
   ]);
-  return { agenda, stalled, funnel: getFunnel(funnelInterviews) };
+  return {
+    agenda,
+    stalled,
+    staleAfterDays,
+    funnel: getFunnel(funnelInterviews),
+  };
 };

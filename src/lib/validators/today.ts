@@ -1,5 +1,6 @@
 import type { Interview, InterviewStep } from '@prisma/client';
 
+import { getDaysSince } from '@/lib/helpers/date';
 import type { FunnelDTO } from '@/lib/helpers/funnel';
 import { getStepProgress } from '@/lib/helpers/steps';
 import {
@@ -23,11 +24,12 @@ export type AgendaItemDTO = {
 
 export type StalledInterviewDTO = InterviewSummary & {
   updatedAt: Date;
-  /** The last thing that happened was a follow-up. */
-  hasUnansweredFollowUp: boolean;
+  /** Suggest marking it as ghosted instead of a follow-up. */
+  suggestsGhosted: boolean;
 };
 
 export type TodayDTO = {
+  staleAfterDays: number;
   agenda: AgendaItemDTO[];
   stalled: StalledInterviewDTO[];
   funnel: FunnelDTO;
@@ -54,15 +56,21 @@ export function mapInterviewToAgendaItems({
   });
 }
 
-export function mapInterviewToStalledDTO({
-  steps: [lastStep],
-  ...interview
-}: InterviewSummary &
-  Pick<Interview, 'updatedAt'> & {
-    steps: Pick<InterviewStep, 'type'>[];
-  }): StalledInterviewDTO {
+export function mapInterviewToStalledDTO(
+  {
+    steps: [lastStep],
+    ...interview
+  }: InterviewSummary &
+    Pick<Interview, 'updatedAt'> & {
+      steps: Pick<InterviewStep, 'type'>[];
+    },
+  ghostedAfterDays: number,
+): StalledInterviewDTO {
   return {
     ...interview,
-    hasUnansweredFollowUp: lastStep?.type === 'follow_up',
+    // A second message is unlikely to help after a follow-up or a long silence.
+    suggestsGhosted:
+      lastStep?.type === 'follow_up' ||
+      getDaysSince(interview.updatedAt) >= ghostedAfterDays,
   };
 }

@@ -1,10 +1,9 @@
 import { useTranslations } from 'next-intl';
 
 import { addInterviewStepAction } from '@/actions/interview-steps';
-import { STALE_AFTER_DAYS } from '@/lib/helpers/interviews';
 
+import { ActionDialog } from '../../action-dialog';
 import { ChoiceGroup } from '../../choice-group';
-import { ActionDialog } from './action-dialog';
 import { NotesField } from './notes-field';
 
 const CHANNELS = ['linkedin', 'email', 'other'] as const;
@@ -12,12 +11,14 @@ const CHANNELS = ['linkedin', 'email', 'other'] as const;
 type FollowUpDialogProps = {
   interviewId: string;
   description: string;
+  staleAfterDays: number;
 };
 
 /** Records that the user wrote to the company again. It doesn't send anything. */
 export const FollowUpDialog = ({
   interviewId,
   description,
+  staleAfterDays,
 }: FollowUpDialogProps) => {
   const t = useTranslations('dialogs.follow_up');
 
@@ -48,7 +49,7 @@ export const FollowUpDialog = ({
       />
       <NotesField label={t('notes')} />
       <p className='text-sm text-muted-foreground'>
-        {t('explanation', { days: STALE_AFTER_DAYS })}
+        {t('explanation', { days: staleAfterDays })}
       </p>
     </ActionDialog>
   );

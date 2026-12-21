@@ -10,12 +10,12 @@ import type { TodayDTO } from '@/lib/validators/today';
 
 import { AddApplicationBtn } from '../interviews/add-application-button';
 import { PageHeader } from '../layout/page-header';
+import { Panel } from '../layout/panel';
 import { InterviewItemsSkeleton } from '../skeletons/interview-items';
 import { AgendaItem } from './agenda-item';
 import { ExpandableList } from './expandable-list';
 import { Funnel } from './funnel';
 import { StalledItem } from './stalled-item';
-import { TodayPanel } from './today-panel';
 import { TodaySearch } from './today-search';
 
 type TodayViewProps = {
@@ -26,7 +26,7 @@ export function TodayView({ today }: TodayViewProps) {
   const t = useTranslations('today');
   const locale = useLocale();
   const isHydrated = useHydrated();
-  const { agenda, stalled, funnel } = today;
+  const { agenda, stalled, staleAfterDays, funnel } = today;
 
   const interviewsThisWeek = agenda.filter(
     ({ step }) =>
@@ -54,7 +54,7 @@ export function TodayView({ today }: TodayViewProps) {
         actions={<AddApplicationBtn />}
       />
       <div className='grid gap-5 px-5 py-5 md:px-8 lg:grid-cols-[1.35fr_1fr]'>
-        <TodayPanel
+        <Panel
           title={t('agenda.title')}
           aside={
             <Link
@@ -75,8 +75,8 @@ export function TodayView({ today }: TodayViewProps) {
           ) : (
             <InterviewItemsSkeleton />
           )}
-        </TodayPanel>
-        <TodayPanel
+        </Panel>
+        <Panel
           title={t('stalled.title')}
           aside={
             stalled.length > 0 && (
@@ -88,13 +88,18 @@ export function TodayView({ today }: TodayViewProps) {
             <ExpandableList
               items={stalled}
               getKey={({ id }) => id}
-              renderItem={(interview) => <StalledItem interview={interview} />}
+              renderItem={(interview) => (
+                <StalledItem
+                  interview={interview}
+                  staleAfterDays={staleAfterDays}
+                />
+              )}
               emptyText={t('stalled.empty')}
             />
           ) : (
             <InterviewItemsSkeleton />
           )}
-        </TodayPanel>
+        </Panel>
         <div className='lg:col-span-2'>
           <Funnel funnel={funnel} />
         </div>
