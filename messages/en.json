@@ -57,11 +57,21 @@
       }
     }
   },
+  "common": {
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "save": "Save"
+  },
+  "delete_dialog": {
+    "title": "Are you absolutely sure?",
+    "description": "This action cannot be undone. This will permanently delete it from our servers."
+  },
   "generic_errors": {
     "invalid_data": "Invalid data",
     "unknown_error": "Unknown error. Try again.",
     "delete_failed": "Could not delete it. Please try again.",
     "update_failed": "Could not save the change. Please try again.",
+    "load_failed": "Could not load it. Please try again.",
     "too_many_requests": "Too many attempts. Please try again later."
   },
   "table": {
@@ -70,6 +80,10 @@
     }
   },
   "interviews": {
+    "add_application": "Add Application",
+    "metrics": {
+      "total": "Total Applications"
+    },
     "page": {
       "description": "Manage your applications and interviews",
       "table": {
@@ -97,6 +111,11 @@
     }
   },
   "interview": {
+    "detail": {
+      "applied_on": "Applied {date}",
+      "timeline": "Interview timeline",
+      "notes": "Notes"
+    },
     "form": {
       "submit": "Add application",
       "fields": {
@@ -123,11 +142,25 @@
             "fixed": "Fixed",
             "hourly": "Hourly"
           }
+        },
+        "compensationLower": {
+          "label": "Min",
+          "placeholder": "Min"
+        },
+        "compensationUpper": {
+          "label": "Max",
+          "placeholder": "Max"
+        },
+        "currency": {
+          "label": "Currency",
+          "placeholder": "Currency"
         }
       }
     }
   },
   "interview-step": {
+    "add": "Add new step or interview to this application...",
+    "no_notes": "No notes",
     "form": {
       "title": "Interview step",
       "description": "Create a new interview step",
@@ -161,6 +194,7 @@
     }
   },
   "interview-notes": {
+    "add": "Add a general note about this application...",
     "form": {
       "submit": "Add note",
       "fields": {

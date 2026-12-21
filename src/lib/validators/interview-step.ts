@@ -10,7 +10,8 @@ export const interviewStepBaseSchema = z.object({
   interviewId: entityIdSchema('Interview ID is invalid'),
   title: z.string().min(2, 'Title is required'),
   status: z.enum(InterviewStepStatus, { error: 'Status is invalid' }),
-  scheduledAt: z.coerce.date(),
+  // Without nullable(), coerce would turn a missing date into 1970.
+  scheduledAt: z.coerce.date().nullable(),
   notes: z
     .union([z.string(), z.literal('')])
     .optional()
@@ -26,11 +27,7 @@ export const interviewStepFormSchema = interviewStepBaseSchema.omit({
   interviewId: true,
 });
 
-// The form requires a date, but the column is nullable.
-export type InterviewStepDTO = Omit<
-  z.infer<typeof interviewStepBaseSchema>,
-  'scheduledAt'
-> & { scheduledAt: Date | null };
+export type InterviewStepDTO = z.infer<typeof interviewStepBaseSchema>;
 export type InterviewStepFormDTO = z.infer<typeof interviewStepFormSchema>;
 
 export function mapInterviewStepToDTO(step: InterviewStep): InterviewStepDTO {

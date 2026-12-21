@@ -26,12 +26,22 @@ const fields: Field<InterviewNoteFormDTO>[] = [
 type InterviewNoteFormProps = {
   action: (formData: InterviewNoteFormDTO) => Promise<ActionResponse>;
   defaultValues?: InterviewNoteFormDTO;
+  submitLabel?: string;
   onCancel: () => void;
   onSuccess?: (note: InterviewNoteDTO) => void;
 };
 
 export const InterviewNoteForm = forwardRef<FormRef, InterviewNoteFormProps>(
-  ({ action, defaultValues = DEFAULT_VALUES, onCancel, onSuccess }, ref) => {
+  (
+    {
+      action,
+      defaultValues = DEFAULT_VALUES,
+      submitLabel,
+      onCancel,
+      onSuccess,
+    },
+    ref,
+  ) => {
     const onSubmit = async (data: InterviewNoteFormDTO) => {
       const result = await action(data);
       if (result.success && result.note) {
@@ -48,6 +58,7 @@ export const InterviewNoteForm = forwardRef<FormRef, InterviewNoteFormProps>(
         onSubmit={onSubmit}
         schema={interviewNoteFormSchema}
         fields={fields}
+        submitLabel={submitLabel}
         onCancel={onCancel}
         btnSize='sm'
       />

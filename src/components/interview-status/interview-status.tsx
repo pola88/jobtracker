@@ -10,7 +10,7 @@ import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { updateInterviewStatusAction } from '@/actions/interviews';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +23,7 @@ import { cn } from '@/lib/utils';
 import { useInterviewStore } from '@/stores/interview';
 
 type InterviewStatusProps = {
-  status: string;
+  status: InterviewStatusEnum;
   isLoading?: boolean;
   rightIcon?: ReactNode;
   className?: string;
@@ -35,19 +35,14 @@ type StatusProp = {
   className?: string;
 };
 
-type StatusMap = {
-  variant: 'success' | 'info' | 'warning' | 'default' | 'danger';
-  text: string;
-};
-
-const statusPropsMap: Record<string, StatusMap> = {
-  applied: { variant: 'info', text: 'Applied' },
-  accepted: { variant: 'success', text: 'Accepted' },
-  ghosted: { variant: 'default', text: 'Ghosted' },
-  active: { variant: 'info', text: 'Active' },
-  stand_by: { variant: 'warning', text: 'Stand By' },
-  not_interested: { variant: 'default', text: 'Not interested' },
-  rejected: { variant: 'danger', text: 'Rejected' },
+const STATUS_VARIANTS: Record<InterviewStatusEnum, BadgeProps['variant']> = {
+  applied: 'info',
+  accepted: 'success',
+  ghosted: 'default',
+  active: 'info',
+  stand_by: 'warning',
+  not_interested: 'default',
+  rejected: 'danger',
 };
 
 export const InterviewStatusBadge = ({
@@ -55,31 +50,35 @@ export const InterviewStatusBadge = ({
   isLoading,
   rightIcon,
   className,
-}: InterviewStatusProps) => (
-  <Badge
-    variant={statusPropsMap[status].variant ?? 'outline-solid'}
-    className={cn(
-      'capitalize w-32 flex justify-end gap-0',
-      isLoading && 'text-gray-300',
-      className,
-    )}
-  >
-    <div className='flex-1 flex gap-2 justify-center'>
-      {isLoading && (
-        <Loader2 className='w-4 h-4 animate-spin absolute m-auto' />
+}: InterviewStatusProps) => {
+  const t = useTranslations('interviews.status');
+
+  return (
+    <Badge
+      variant={STATUS_VARIANTS[status] ?? 'default'}
+      className={cn(
+        'capitalize w-32 flex justify-end gap-0',
+        isLoading && 'text-gray-300',
+        className,
       )}
-      {statusPropsMap[status].text}
-    </div>
-    {rightIcon}
-  </Badge>
-);
+    >
+      <div className='flex-1 flex gap-2 justify-center'>
+        {isLoading && (
+          <Loader2 className='w-4 h-4 animate-spin absolute m-auto' />
+        )}
+        {t.has(status) ? t(status) : status}
+      </div>
+      {rightIcon}
+    </Badge>
+  );
+};
 
 export const InterviewStatus = ({
   interviewId,
   status,
   className,
 }: StatusProp) => {
-  const t = useTranslations('generic_errors');
+  const t = useTranslations();
   const touch = useInterviewStore((state) => state.touch);
   const [isLoading, startUpdateTransition] = useTransition();
   const [currentStatus, setCurrentStatus] = useState(status);
@@ -92,7 +91,9 @@ export const InterviewStatus = ({
           newStatus as InterviewStatusEnum,
         );
         if (!result.success) {
-          toast.error(t('update_failed'), { position: 'top-right' });
+          toast.error(t('generic_errors.update_failed'), {
+            position: 'top-right',
+          });
           return;
         }
         setCurrentStatus(newStatus as InterviewStatusEnum);
@@ -124,7 +125,7 @@ export const InterviewStatus = ({
                 value={status}
                 onClick={(evt) => evt.stopPropagation()}
               >
-                {statusPropsMap[status].text}
+                {t(`interviews.status.${status}`)}
               </DropdownMenuRadioItem>
             ))}
           </DropdownMenuRadioGroup>

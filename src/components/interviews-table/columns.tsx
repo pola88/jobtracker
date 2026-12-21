@@ -14,7 +14,8 @@ import { InterviewActions } from './actions';
 
 export const getColumns = (
   t: TFunction,
-  tTable?: TFunction,
+  tTable: TFunction,
+  locale: string,
 ): ColumnDef<InterviewDTO>[] => [
   {
     accessorKey: 'company',
@@ -34,7 +35,9 @@ export const getColumns = (
     accessorKey: 'date',
     header: ({ column }) => <SortHeader column={column} text={t('date')} />,
     cell: ({ row }) => {
-      return <span>{formatDate(row.original.date)}</span>;
+      return (
+        <span>{formatDate(row.original.date, 'yyyy LLL dd', locale)}</span>
+      );
     },
   },
   {
@@ -44,7 +47,8 @@ export const getColumns = (
     cell: ({ row }) => {
       return (
         <InterviewStatus
-          key={row.original.id}
+          // Remounts when the status was changed elsewhere, like in the modal.
+          key={`${row.original.id}-${row.original.status}`}
           interviewId={row.original.id}
           status={row.original.status}
         />
@@ -63,7 +67,7 @@ export const getColumns = (
           onClick={(evt) => evt.stopPropagation()}
           className='flex gap-2 items-center'
         >
-          Link <ExternalLink className='h-4 w-4' />
+          {t('link')} <ExternalLink className='h-4 w-4' />
         </a>
       ) : (
         '-'
@@ -76,12 +80,12 @@ export const getColumns = (
       <SortHeader column={column} text={t('updatedAt')} />
     ),
     cell: ({ row }) => {
-      return <span>{daysFromNow(row.original.updatedAt)}</span>;
+      return <span>{daysFromNow(row.original.updatedAt, locale)}</span>;
     },
   },
   {
     accessorKey: '',
-    header: tTable?.('actions'),
+    header: tTable('actions'),
     cell: ({ row }) => {
       return (
         <InterviewActions className={styles.actions} interview={row.original} />

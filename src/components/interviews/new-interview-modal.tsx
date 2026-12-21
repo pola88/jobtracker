@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 
+import { useTranslations } from 'next-intl';
+
 import { createInterviewAction } from '@/actions/interviews';
 import { Button } from '@/components/button';
 import type { FormRef } from '@/components/form';
@@ -17,14 +19,15 @@ import {
 import { useModal } from '@/hooks/use-modal';
 import { useInterviewStore } from '@/stores/interview';
 
-const MODAL_NAME = 'NewInterviewModal';
+import { NEW_INTERVIEW_MODAL } from './modal-names';
 
 export const NewInterviewModal = () => {
+  const t = useTranslations();
   const formRef = useRef<FormRef>(null);
   const touch = useInterviewStore((state) => state.touch);
   const [isLoading, setIsLoading] = useState(false);
   const { modalStatus, toggleModal } = useModal({
-    modalName: MODAL_NAME,
+    modalName: NEW_INTERVIEW_MODAL,
   });
 
   const submitCallback = (success: boolean) => {
@@ -46,7 +49,7 @@ export const NewInterviewModal = () => {
     <Dialog open={modalStatus.isOpen} onOpenChange={() => toggleModal()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Application</DialogTitle>
+          <DialogTitle>{t('interviews.add_application')}</DialogTitle>
           <DialogDescription></DialogDescription>
         </DialogHeader>
         <div className='no-scrollbar -mx-4 max-h-[60vh] overflow-y-auto px-4 pt-4'>
@@ -58,7 +61,7 @@ export const NewInterviewModal = () => {
         </div>
         <DialogFooter className='mt-6'>
           <Button isLoading={isLoading} onClick={onSubmit}>
-            Save
+            {t('common.save')}
           </Button>
         </DialogFooter>
       </DialogContent>

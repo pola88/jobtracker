@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react';
 
+import { InterviewStatus as InterviewStatusEnum } from '@prisma/client';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 
@@ -7,7 +8,7 @@ import { updateInterviewStatusAction } from '@/actions/interviews';
 import { useInterviewStore } from '@/stores/interview';
 import { renderWithIntl } from '@/test-utils/render';
 
-import { InterviewStatus } from './interview-status';
+import { InterviewStatus, InterviewStatusBadge } from './interview-status';
 
 jest.mock('sonner', () => ({ toast: { error: jest.fn() } }));
 jest.mock('@/actions/interviews', () => ({
@@ -38,7 +39,8 @@ describe('InterviewStatus', () => {
       'rejected',
     );
     expect(await screen.findByRole('button')).toHaveTextContent('Rejected');
-    // The table and metrics refetch when the store changes.
+    // The table refetches when the store changes. Metrics are refreshed by the
+    // action's updateTag.
     expect(useInterviewStore.getState().updatedAt).toBeGreaterThan(0);
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -56,5 +58,21 @@ describe('InterviewStatus', () => {
       'Could not save the change. Please try again.',
       expect.anything(),
     );
+  });
+});
+
+describe('InterviewStatusBadge', () => {
+  it('shows the status in Spanish', () => {
+    renderWithIntl(<InterviewStatusBadge status='rejected' />, 'es');
+
+    expect(screen.getByText('Rechazado')).toBeVisible();
+  });
+
+  it('shows an unknown status as it is instead of crashing', () => {
+    const unknownStatus = 'archived' as InterviewStatusEnum;
+
+    renderWithIntl(<InterviewStatusBadge status={unknownStatus} />);
+
+    expect(screen.getByText('archived')).toBeVisible();
   });
 });

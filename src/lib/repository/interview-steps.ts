@@ -15,7 +15,8 @@ const toInterviewStepData = (data: InterviewStepFormDTO) => ({
   title: data.title,
   scheduledAt: data.scheduledAt,
   status: data.status,
-  notes: data.notes,
+  // Prisma skips undefined, which would keep the old notes when they're cleared.
+  notes: data.notes ?? null,
 });
 
 const stepWhere = ({ stepId, interviewId, userId }: InterviewStepRef) => ({
@@ -47,10 +48,16 @@ export const findInterviewStepForUser = async (ref: InterviewStepRef) =>
 export const updateInterviewStep = async ({
   data,
   ...ref
-}: InterviewStepRef & { data: InterviewStepFormDTO }) =>
-  prisma.interviewStep.update({
-    where: stepWhere(ref),
-    data: toInterviewStepData(data),
+}: InterviewStepRef & {
+  data: InterviewStepFormDTO;
+}): Promise<InterviewStepDTO> =>
+  prisma.$transaction(async (tx) => {
+    const step = await tx.interviewStep.update({
+      where: stepWhere(ref),
+      data: toInterviewStepData(data),
+    });
+    await touchInterview(ref.interviewId, tx);
+    return mapInterviewStepToDTO(step);
   });
 
 export const deleteInterviewStep = async (ref: InterviewStepRef) =>

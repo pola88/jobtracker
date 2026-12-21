@@ -25,9 +25,7 @@ const NOTE = mapInterviewNoteToDTO(buildInterviewNoteRecord());
 
 const renderNote = () => {
   const onDelete = jest.fn();
-  renderWithIntl(
-    <NoteItem note={NOTE} onEdit={jest.fn()} onDelete={onDelete} />,
-  );
+  renderWithIntl(<NoteItem note={NOTE} onDelete={onDelete} />);
   const [editButton, deleteButton] = screen.getAllByRole('button');
   return { onDelete, editButton, deleteButton, user: userEvent.setup() };
 };
@@ -39,7 +37,7 @@ describe('editing a note', () => {
     const textbox = screen.getByRole('textbox');
     await user.clear(textbox);
     await user.type(textbox, 'Updated note');
-    await user.click(screen.getByRole('button', { name: 'Add note' }));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
   };
 
   it('closes the editor and shows the saved note', async () => {

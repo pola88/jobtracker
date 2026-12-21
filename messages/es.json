@@ -57,11 +57,21 @@
       }
     }
   },
+  "common": {
+    "cancel": "Cancelar",
+    "continue": "Continuar",
+    "save": "Guardar"
+  },
+  "delete_dialog": {
+    "title": "¿Seguro que quieres eliminarlo?",
+    "description": "Esta acción no se puede deshacer. Se eliminará de forma permanente de nuestros servidores."
+  },
   "generic_errors": {
     "invalid_data": "Datos invalidos",
     "unknown_error": "Error inesperado. Intente devuelta.",
     "delete_failed": "No se pudo eliminar. Intente nuevamente.",
     "update_failed": "No se pudo guardar el cambio. Intente nuevamente.",
+    "load_failed": "No se pudo cargar la información. Intente nuevamente.",
     "too_many_requests": "Demasiados intentos. Intente nuevamente más tarde."
   },
   "table": {
@@ -70,6 +80,10 @@
     }
   },
   "interviews": {
+    "add_application": "Agregar postulación",
+    "metrics": {
+      "total": "Total de postulaciones"
+    },
     "page": {
       "description": "Gestiona entrevistas, ofertas e ingresos desde un solo lugar.",
       "table": {
@@ -97,6 +111,11 @@
     }
   },
   "interview": {
+    "detail": {
+      "applied_on": "Postulado el {date}",
+      "timeline": "Etapas de la entrevista",
+      "notes": "Notas"
+    },
     "form": {
       "submit": "Agregar entrevista",
       "fields": {
@@ -123,11 +142,25 @@
             "fixed": "Fijo",
             "hourly": "Por hora"
           }
+        },
+        "compensationLower": {
+          "label": "Mín.",
+          "placeholder": "Mín."
+        },
+        "compensationUpper": {
+          "label": "Máx.",
+          "placeholder": "Máx."
+        },
+        "currency": {
+          "label": "Moneda",
+          "placeholder": "Moneda"
         }
       }
     }
   },
   "interview-step": {
+    "add": "Agregar un nuevo paso o entrevista a esta postulación...",
+    "no_notes": "Sin notas",
     "form": {
       "title": "Paso de entrevista",
       "description": "Crea un nuevo paso de entrevista",
@@ -147,7 +180,7 @@
           "values": {
             "passed": "Aprobado",
             "neutral": "Neutral",
-            "failed": "Falle",
+            "failed": "Desaprobado",
             "canceled": "Cancelado",
             "scheduled": "Programado",
             "waiting": "Esperando"
@@ -161,6 +194,7 @@
     }
   },
   "interview-notes": {
+    "add": "Agregar una nota general sobre esta postulación...",
     "form": {
       "submit": "Agregar nota",
       "fields": {

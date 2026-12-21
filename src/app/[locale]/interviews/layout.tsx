@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
-import { AddApplicationBtn } from '@/components/interviews/add-aplication-button';
+import { AddApplicationBtn } from '@/components/interviews/add-application-button';
 import { NewInterviewModal } from '@/components/interviews/new-interview-modal';
 import { AppShell } from '@/components/layout/app-shell';
 import { getCurrentUser } from '@/lib/auth';

@@ -176,16 +176,32 @@ describe('updateInterviewStepAction', () => {
     });
   });
 
-  it('reports success', async () => {
+  it('returns the saved step', async () => {
+    const step = mapInterviewStepToDTO(buildInterviewStepRecord());
+    repository.updateInterviewStep.mockResolvedValue(step);
+
     await expect(
       updateInterviewStepAction(INTERVIEW.id, STEP.id, FORM),
-    ).resolves.toEqual({ success: true, message: 'Paso actualizado' });
+    ).resolves.toEqual({ success: true, message: 'Paso actualizado', step });
   });
 
-  it('invalidates the interview steps', async () => {
+  it('keeps a missing date as null', async () => {
+    await updateInterviewStepAction(INTERVIEW.id, STEP.id, {
+      ...FORM,
+      scheduledAt: null,
+    });
+
+    expect(repository.updateInterviewStep).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { ...FORM, scheduledAt: null } }),
+    );
+  });
+
+  it('invalidates the interviews list and the interview steps', async () => {
     await updateInterviewStepAction(INTERVIEW.id, STEP.id, FORM);
 
-    expect(getInvalidatedTags()).toEqual([interviewStepsTag(INTERVIEW.id)]);
+    expect(getInvalidatedTags()).toEqual(
+      [INTERVIEWS_TAG, interviewStepsTag(INTERVIEW.id)].sort(),
+    );
   });
 
   it('rejects invalid data without touching the repository', async () => {
