@@ -36,6 +36,7 @@ type StatusProp = {
 };
 
 const STATUS_VARIANTS: Record<InterviewStatusEnum, BadgeProps['variant']> = {
+  saved: 'outline',
   applied: 'info',
   accepted: 'success',
   ghosted: 'secondary',

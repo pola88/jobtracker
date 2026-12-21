@@ -21,6 +21,8 @@ export const buildInterviewRecord = (
   company: 'Acme',
   position: 'Engineer',
   recruiter: 'Jane',
+  recruiterRole: null,
+  source: null,
   date: new Date('2024-03-01T15:00:00.000Z'),
   link: 'https://acme.example.com/jobs/1',
   compensationType: CompensationType.fixed,

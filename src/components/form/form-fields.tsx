@@ -2,6 +2,7 @@ import { FieldValues, UseFormReturn } from 'react-hook-form';
 
 import { useTranslations } from 'next-intl';
 
+import { CollapsibleGroup } from './collapsible-group';
 import Field from './field';
 import styles, { groupColumnsClass } from './styles';
 import {
@@ -41,21 +42,40 @@ const Group = <T extends FieldValues>({
     ? styles.fieldFullWidth
     : styles.groupWrapper;
 
+  const content = (
+    <div
+      className={`${styles.groupGrid} ${groupColumnsClass[group.columns ?? 2]}`}
+    >
+      <FormFields
+        form={form}
+        fields={group.fields}
+        basei18nkey={basei18nkey}
+        isNested
+      />
+    </div>
+  );
+
+  if (group.isCollapsible) {
+    return (
+      <div className={wrapperClass}>
+        <CollapsibleGroup
+          label={t(labelKey)}
+          hasErrors={group.fields.some(
+            ({ name }) => name in form.formState.errors,
+          )}
+        >
+          {content}
+        </CollapsibleGroup>
+      </div>
+    );
+  }
+
   return (
     <div className={isNested ? undefined : wrapperClass}>
       {t.has(labelKey) && (
         <div className={styles.groupLabel}>{t(labelKey)}</div>
       )}
-      <div
-        className={`${styles.groupGrid} ${groupColumnsClass[group.columns ?? 2]}`}
-      >
-        <FormFields
-          form={form}
-          fields={group.fields}
-          basei18nkey={basei18nkey}
-          isNested
-        />
-      </div>
+      {content}
     </div>
   );
 };
@@ -88,7 +108,7 @@ export const FormFields = <T extends FieldValues>({
     }
 
     return (
-      <div key={field.name} className={containerClass}>
+      <div key={field.name} className={`${containerClass} empty:hidden`}>
         <Field
           form={form}
           basei18nkey={basei18nkey}

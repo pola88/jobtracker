@@ -8,6 +8,7 @@ datasource db {
 }
 
 enum InterviewStatus {
+  saved
   applied
   active
   stand_by
@@ -35,6 +36,9 @@ model Interview {
   company           String
   position          String?
   recruiter         String?
+  recruiterRole     String?
+  /// Where the user found it.
+  source            String?
   date              DateTime
   link              String?
 

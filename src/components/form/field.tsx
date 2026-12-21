@@ -15,6 +15,7 @@ import {
 import { Input } from '../ui/input';
 import { Textarea } from '../ui/textarea';
 import { CheckboxField } from './checkbox-field';
+import { ChoiceField } from './choice-field';
 import { DateField } from './date-field';
 import { DateTimeField } from './date-time-field';
 import SelectField from './select-field';
@@ -22,6 +23,7 @@ import { FieldProps } from './types';
 
 const fieldComponentMap = {
   select: SelectField,
+  choice: ChoiceField,
   textarea: Textarea,
   date: DateField,
   datetime: DateTimeField,
@@ -30,6 +32,9 @@ const fieldComponentMap = {
 } as const;
 
 type FieldType = keyof typeof fieldComponentMap;
+
+/** They show their own label. */
+const SELF_LABELED_TYPES = ['checkbox', 'choice'];
 
 const Field = <T extends FieldValues>({
   form,
@@ -76,7 +81,9 @@ const Field = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          {type != 'checkbox' && <FormLabel>{labelText}</FormLabel>}
+          {!SELF_LABELED_TYPES.includes(type) && (
+            <FormLabel>{labelText}</FormLabel>
+          )}
           <FormControl>
             <Component
               {...field}

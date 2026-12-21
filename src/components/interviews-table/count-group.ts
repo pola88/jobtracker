@@ -7,3 +7,7 @@ export const countGroup = (counts: StatusCounts, group?: StatusGroup) =>
   group
     ? STATUS_GROUPS[group].reduce((sum, status) => sum + counts[status], 0)
     : counts.total;
+
+/** The saved ones aren't applications yet. */
+export const countApplications = (counts: StatusCounts) =>
+  counts.total - counts.saved;

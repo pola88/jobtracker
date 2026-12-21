@@ -11,6 +11,8 @@ import { getLastStepDate } from '@/lib/helpers/steps';
 import { InterviewDTO } from '@/lib/validators/interview';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
+import { EditInterviewButton } from './edit-interview-button';
+
 type FactProps = {
   label: string;
   children: ReactNode;
@@ -63,12 +65,28 @@ export const InterviewFacts = ({ interview, steps }: InterviewFactsProps) => {
       </Fact>
       {interview.recruiter && (
         <Fact label={t('detail.contact')}>
-          <p className='text-sm font-semibold'>{interview.recruiter}</p>
+          <p className='text-sm font-semibold wrap-anywhere'>
+            {interview.recruiter}
+          </p>
+          {interview.recruiterRole && (
+            <p className='text-sm text-muted-foreground wrap-anywhere'>
+              {interview.recruiterRole}
+            </p>
+          )}
+        </Fact>
+      )}
+      {interview.source && (
+        <Fact label={t('detail.source')}>
+          <p className='text-sm wrap-anywhere'>{interview.source}</p>
         </Fact>
       )}
       <Fact label={t('detail.times')}>
         <dl className='flex flex-col gap-2'>
-          <TimeFact label={t('detail.applied')}>
+          <TimeFact
+            label={t(
+              interview.status === 'saved' ? 'detail.saved' : 'detail.applied',
+            )}
+          >
             {isHydrated && daysFromNow(interview.date, locale)}
           </TimeFact>
           {lastStepDate && (
@@ -78,7 +96,8 @@ export const InterviewFacts = ({ interview, steps }: InterviewFactsProps) => {
           )}
         </dl>
       </Fact>
-      <div>
+      <div className='flex flex-wrap gap-2'>
+        <EditInterviewButton interview={interview} />
         <DeleteBtn
           interviewId={interview.id}
           label={t('detail.delete')}

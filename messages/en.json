@@ -146,7 +146,7 @@
     "add_application": "New application",
     "page": {
       "title": "Applications",
-      "description": "{total, number} in total · {active, number} active"
+      "description": "{total, plural, one {# application} other {# applications}} · {active, number} active"
     },
     "filters": {
       "label": "Filter by status",
@@ -154,7 +154,8 @@
       "active": "Active",
       "applied": "Applied",
       "stand_by": "Stand by",
-      "closed": "Closed"
+      "closed": "Closed",
+      "saved": "Saved"
     },
     "search": "Search company or position",
     "sort": {
@@ -176,6 +177,7 @@
       "next_step": "Next step"
     },
     "status": {
+      "saved": "Saved",
       "applied": "Applied",
       "active": "Active",
       "stand_by": "Stand by",
@@ -184,7 +186,8 @@
       "ghosted": "Ghosted",
       "accepted": "Accepted",
       "offer": "Offer"
-    }
+    },
+    "add_description": "The company is enough. You can complete the rest later."
   },
   "interview": {
     "detail": {
@@ -209,25 +212,30 @@
         "description": "It may have been deleted, or the link may be wrong."
       },
       "delete": "Delete application",
-      "retry": "Try again"
+      "retry": "Try again",
+      "saved_on": "Saved on {date}",
+      "saved": "Saved",
+      "source": "Source",
+      "edit": "Edit details",
+      "edit_description": "The status is changed from the header."
     },
     "form": {
       "submit": "Add application",
       "fields": {
         "company": {
-          "label": "Company name*",
-          "placeholder": "Company name"
+          "label": "Company*",
+          "placeholder": "Mercado Libre"
         },
         "position": {
           "label": "Position",
-          "placeholder": "Position"
+          "placeholder": "Senior Backend"
         },
         "link": {
           "label": "Job posting link",
           "placeholder": "https://www.linkedin.com/..."
         },
         "date": {
-          "label": "Date*",
+          "label": "Application date*",
           "placeholder": "Date"
         },
         "compensationType": {
@@ -249,6 +257,29 @@
         "currency": {
           "label": "Currency",
           "placeholder": "Currency"
+        },
+        "extra": {
+          "label": "More details (optional)"
+        },
+        "status": {
+          "label": "Status",
+          "placeholder": "Status",
+          "values": {
+            "applied": "I already applied",
+            "saved": "Save it for later"
+          }
+        },
+        "recruiter": {
+          "label": "Contact",
+          "placeholder": "Laura Giménez"
+        },
+        "recruiterRole": {
+          "label": "Contact's role",
+          "placeholder": "Engineering Manager"
+        },
+        "source": {
+          "label": "Source",
+          "placeholder": "LinkedIn, referral..."
         }
       }
     }

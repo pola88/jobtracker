@@ -33,6 +33,7 @@ const COUNTS = {
   active: 5,
   applied: 3,
   offer: 0,
+  saved: 0,
   stand_by: 2,
   accepted: 1,
   rejected: 1,
@@ -270,7 +271,14 @@ describe('filters', () => {
       within(group)
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['All 14', 'Active 5', 'Applied 3', 'Stand by 2', 'Closed 4']);
+    ).toEqual([
+      'All 14',
+      'Active 5',
+      'Applied 3',
+      'Stand by 2',
+      'Saved 0',
+      'Closed 4',
+    ]);
     expect(filter(/^All/)).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -441,7 +449,7 @@ describe('texts in Spanish', () => {
     renderList('es');
 
     expect(await screen.findByText('Mostrando 1–1 de 12.345')).toBeVisible();
-    expect(screen.getByText('14 en total · 5 activas')).toBeVisible();
+    expect(screen.getByText('14 postulaciones · 5 activas')).toBeVisible();
     expect(
       screen.getByRole('button', { name: 'Página anterior' }),
     ).toBeVisible();

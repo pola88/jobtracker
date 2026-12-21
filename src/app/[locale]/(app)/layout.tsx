@@ -2,6 +2,7 @@ import { getLocale } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 
 import { getMetricAction } from '@/actions/interviews';
+import { countApplications } from '@/components/interviews-table/count-group';
 import { AddApplicationBtn } from '@/components/interviews/add-application-button';
 import { NewInterviewModal } from '@/components/interviews/new-interview-modal';
 import { AppShell } from '@/components/layout/app-shell';
@@ -17,11 +18,11 @@ export default async function AppLayout({
     redirect(`/${await getLocale()}/login`);
   }
 
-  const { total } = await getMetricAction();
+  const counts = await getMetricAction();
   return (
     <AppShell
       userEmail={user.email}
-      applicationCount={total}
+      applicationCount={countApplications(counts)}
       mobileAction={<AddApplicationBtn compact />}
     >
       {children}

@@ -21,9 +21,9 @@ export const isClosed = ({ status }: Pick<InterviewListItemDTO, 'status'>) =>
 export const getDaysWithoutNews = (
   interview: InterviewListItemDTO,
 ): number | null => {
-  const { nextStep, updatedAt } = interview;
+  const { nextStep, status, updatedAt } = interview;
   const hasDate = nextStep?.status === 'scheduled' && nextStep.scheduledAt;
-  if (isClosed(interview) || hasDate) return null;
+  if (isClosed(interview) || status === 'saved' || hasDate) return null;
 
   const days = getDaysSince(updatedAt);
   return days >= STALE_AFTER_DAYS ? days : null;

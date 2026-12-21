@@ -23,6 +23,7 @@ import {
   InterviewFormDTO,
   InterviewListItemDTO,
   InterviewListQuery,
+  InterviewUpdateDTO,
   STATUS_GROUPS,
   mapInterviewToDTO,
   mapInterviewToListItemDTO,
@@ -41,18 +42,17 @@ import {
  * Cached entries outlive a deploy. Change it when the cached rows get new
  * fields, or the old entries would be read without them.
  */
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 
-const toOptionalDecimal = (value?: number) =>
-  value !== undefined ? new Prisma.Decimal(value) : undefined;
+// Null instead of undefined, which Prisma skips: clearing it has to be saved.
+const toNullableDecimal = (value?: number) =>
+  value === undefined ? null : new Prisma.Decimal(value);
 
-const toInterviewData = (data: InterviewFormDTO) => ({
+const toInterviewData = <T extends InterviewUpdateDTO>(data: T) => ({
   ...data,
-  compensationLower: toOptionalDecimal(data.compensationLower),
-  compensationUpper: toOptionalDecimal(data.compensationUpper),
+  compensationLower: toNullableDecimal(data.compensationLower),
+  compensationUpper: toNullableDecimal(data.compensationUpper),
 });
-
-type InterviewInput = { data: InterviewFormDTO };
 
 export const touchInterview = async (
   interviewId: string,
@@ -71,7 +71,7 @@ export const findInterviewForUser = async ({ id, userId }: UserScopedId) =>
 export const createInterview = async ({
   userId,
   data,
-}: UserScoped<InterviewInput>) =>
+}: UserScoped<{ data: InterviewFormDTO }>) =>
   prisma.interview.create({
     data: {
       ...toInterviewData(data),
@@ -83,7 +83,7 @@ export const updateInterview = async ({
   id,
   userId,
   data,
-}: UserScopedId & InterviewInput) =>
+}: UserScopedId & { data: InterviewUpdateDTO }) =>
   prisma.interview.update({
     where: { id, userId },
     data: toInterviewData(data),
@@ -96,10 +96,15 @@ export const updateInterviewStatus = async ({
   id,
   userId,
   status,
-}: UserScopedId & { status: InterviewStatus }) =>
+  date,
+}: UserScopedId & {
+  status: InterviewStatus;
+  /** New application date. Without it, the current one stays. */
+  date?: Date;
+}) =>
   prisma.interview.update({
     where: { id, userId },
-    data: { status },
+    data: { status, date },
   });
 
 type GetMetricResult = Record<InterviewStatus, number> & {
