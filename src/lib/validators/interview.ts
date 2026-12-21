@@ -2,6 +2,8 @@ import { CompensationType, InterviewStatus } from '@prisma/client';
 import { Interview } from '@prisma/client';
 import { z } from 'zod';
 
+import { createListQuerySchema } from '@/lib/validators/list-query';
+
 export const CURRENCIES = ['USD', 'ARS', 'EUR', 'GBP'] as const;
 
 export const interviewBaseSchema = z.object({
@@ -35,7 +37,10 @@ export const interviewBaseSchema = z.object({
   status: z.enum(InterviewStatus, {
     error: 'El estado es obligatorio',
   }),
-  link: z.url().optional().nullable(),
+  link: z
+    .url({ protocol: /^https?$/ })
+    .optional()
+    .nullable(),
   createdAt: z.coerce.date(),
   updatedAt: z.coerce.date(),
 });
@@ -52,9 +57,26 @@ export type InterviewDTO = z.infer<typeof interviewBaseSchema>;
 const getCurrency = (currentCurrency: string | null) =>
   CURRENCIES.find((currency: string) => currency === currentCurrency) ?? 'USD';
 
+export const INTERVIEW_SORTABLE_FIELDS = [
+  'company',
+  'position',
+  'date',
+  'status',
+  'updatedAt',
+  'createdAt',
+] as const;
+
+export const interviewListQuerySchema = createListQuerySchema(
+  INTERVIEW_SORTABLE_FIELDS,
+);
+
+export type InterviewListQueryInput = z.input<typeof interviewListQuerySchema>;
+export type InterviewListQuery = z.infer<typeof interviewListQuerySchema>;
+
 export function mapInterviewToDTO(interview: Interview): InterviewDTO {
+  const { userId: _userId, ...rest } = interview;
   return {
-    ...interview,
+    ...rest,
     currency: getCurrency(interview.currency),
     compensationUpper: Number(interview.compensationUpper),
     compensationLower: Number(interview.compensationLower),

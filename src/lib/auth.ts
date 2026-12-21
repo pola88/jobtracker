@@ -1,3 +1,4 @@
+import type { User } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import type { ResponseCookies } from 'next/dist/server/web/spec-extension/cookies';
 import { cookies } from 'next/headers';
@@ -25,14 +26,36 @@ export async function verifyPassword(password: string, hash: string) {
   return bcrypt.compare(password, hash);
 }
 
+// Precomputed hash used to keep login timing constant when the user doesn't exist.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync('dummy-password', 10);
+
+export async function verifyCredentials(email: string, password: string) {
+  const user = await findUserByEmail(email);
+  const isValid = await verifyPassword(
+    password,
+    user?.passwordHash ?? DUMMY_PASSWORD_HASH,
+  );
+  return user && isValid ? user : null;
+}
+
 export async function findUserByEmail(email: string) {
   return prisma.user.findUnique({
     where: { email: email.toLowerCase() },
   });
 }
 
-export function createAuthToken(payload: AuthTokenPayload) {
-  return signJwt(payload);
+export function createAuthToken(
+  user: Pick<User, 'id' | 'email' | 'tokenVersion'>,
+) {
+  return signJwt({ sub: user.id, email: user.email, ver: user.tokenVersion });
+}
+
+/** Invalidates every token issued for the user (e.g. on logout). */
+export async function revokeUserTokens(userId: string) {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { tokenVersion: { increment: 1 } },
+  });
 }
 
 export async function persistAuthToken(token: string, jar?: CookieJar) {
@@ -55,9 +78,12 @@ export async function getCurrentUser() {
   const decoded = decodeAuthToken(token);
   if (!decoded?.sub) return null;
 
-  return prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: { id: decoded.sub },
   });
+  if (!user || user.tokenVersion !== decoded.ver) return null;
+
+  return user;
 }
 
 export async function getTokenFromCookie() {

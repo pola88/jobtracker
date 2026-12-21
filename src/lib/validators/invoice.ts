@@ -17,12 +17,14 @@ export const invoiceSchema = z.object({
   toName: z.string().min(1),
   toEmail: z.email(),
   toAddress: z.string().min(1),
-  lineItems: z.array(
-    invoiceLineItemSchema.omit({
-      createdAt: true,
-      updatedAt: true,
-    }),
-  ),
+  lineItems: z
+    .array(
+      invoiceLineItemSchema.omit({
+        createdAt: true,
+        updatedAt: true,
+      }),
+    )
+    .max(200),
 });
 
 export type InvoiceDTO = z.infer<typeof invoiceSchema>;

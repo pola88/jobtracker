@@ -3,12 +3,15 @@
 import { useCallback, useEffect, useState, useTransition } from 'react';
 
 import { deleteBusinessProfile } from '@/actions/business-profiles';
+import {
+  countClientsAction,
+  getClientsAction,
+} from '@/actions/business-profiles';
 import { AddBusinessProfileCard } from '@/components/business-profile/add-card';
 import { MODAL_NAME } from '@/components/business-profile/business-modal';
 import { BusinessProfileCard } from '@/components/business-profile/business-profile-card';
 import { BusinessProfileCard as BusinessProfileCardSkeleton } from '@/components/skeletons/business-profile-card';
 import { useModal } from '@/hooks/use-modal';
-import { countClients, getClients } from '@/lib/repository/business-profiles';
 import { BusinessProfileDTO } from '@/lib/validators/business-profile';
 import { useBusinessProfileStore } from '@/stores/business-profile';
 
@@ -26,10 +29,10 @@ export function ClientList() {
     startTransition(() => {
       const fetchClients = async () => {
         const [result, totalClients] = await Promise.all([
-          getClients({
+          getClientsAction({
             cursor: null,
           }),
-          countClients(),
+          countClientsAction(),
         ]);
         setFetchResult({
           clients: result.clients,

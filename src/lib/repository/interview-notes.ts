@@ -1,4 +1,4 @@
-'use server';
+import 'server-only';
 
 import { prisma } from '@/lib/prisma';
 import { touchInterview } from '@/lib/repository/interviews';
@@ -26,16 +26,18 @@ export const createInterviewNote = async ({
 export const updateInterviewNote = async ({
   noteId,
   interviewId,
+  userId,
   data,
 }: {
   noteId: string;
   interviewId: string;
+  userId: string;
   data: InterviewNoteFormDTO;
 }) =>
   prisma.interviewNote.update({
     where: {
       id: noteId,
-      interview: { id: interviewId },
+      interview: { id: interviewId, userId },
     },
     data: toInterviewNoteData(data),
   });
@@ -59,11 +61,15 @@ export const findInterviewNoteForUser = async ({
 export const deleteInterviewNote = async ({
   noteId,
   interviewId,
+  userId,
 }: {
   noteId: string;
   interviewId: string;
+  userId: string;
 }) =>
   prisma.$transaction(async (tx) => {
-    await tx.interviewNote.delete({ where: { id: noteId } });
+    await tx.interviewNote.delete({
+      where: { id: noteId, interview: { id: interviewId, userId } },
+    });
     await touchInterview(interviewId, tx);
   });

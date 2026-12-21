@@ -44,8 +44,10 @@ export default async function proxy(request: NextRequest) {
   const normalizedPathname = stripLocalePrefix(pathname, locale);
   const token = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const decoded = await verifyTokenOnEdge(token);
-  const isPublicRoute = PUBLIC_ROUTES.some((route) =>
-    normalizedPathname.startsWith(route),
+  const isPublicRoute = PUBLIC_ROUTES.some(
+    (route) =>
+      normalizedPathname === route ||
+      normalizedPathname.startsWith(`${route}/`),
   );
   const isAuthRoute = AUTH_ROUTES.includes(normalizedPathname);
 
@@ -59,9 +61,6 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL(`/${locale}/interviews`, request.url));
   }
 
-  if (decoded?.sub) {
-    response.headers.set('x-user-id', decoded.sub);
-  }
   return response;
 }
 

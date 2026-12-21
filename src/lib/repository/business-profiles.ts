@@ -1,12 +1,11 @@
-'use server';
-
 import { unstable_cache } from 'next/cache';
+import 'server-only';
 
-import { requireCurrentUser } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import {
   BusinessProfileDTO,
   BusinessProfileFormDTO,
+  ClientListQuery,
   mapBusinessProfileToDTO,
 } from '@/lib/validators/business-profile';
 
@@ -67,60 +66,53 @@ export const deleteBusinessProfile = async ({
     where: { id, userId },
   });
 
-interface GetClientsProps {
-  cursor?: string | null;
-  pageSize?: number;
-  sortBy?: { [id: string]: string };
-}
+type GetClientsProps = ClientListQuery & { userId: string };
 
 interface GetClientsResult {
   clients: BusinessProfileDTO[];
   nextCursor?: string;
 }
 
-export const countClients = async (): Promise<number> => {
-  const user = await requireCurrentUser();
-  return unstable_cache(
+export const countClients = async (userId: string): Promise<number> =>
+  unstable_cache(
     async () => {
       return prisma.businessProfile.count({
-        where: { userId: user.id, isClient: true },
+        where: { userId, isClient: true },
       });
     },
-    ['client-size', user.id],
+    ['client-size', userId],
     {
       tags: ['client-size'],
     },
   )();
-};
 
 export const getClients = async ({
+  userId,
   cursor,
-  pageSize = 100,
+  pageSize,
   sortBy,
-}: GetClientsProps): Promise<GetClientsResult> => {
-  const user = await requireCurrentUser();
-  return unstable_cache(
+}: GetClientsProps): Promise<GetClientsResult> =>
+  unstable_cache(
     async () => {
-      const take = Math.min(pageSize ?? 10, 100);
       const clients = await prisma.businessProfile.findMany({
-        where: { userId: user.id, isClient: true },
-        orderBy: sortBy ? sortBy : { updatedAt: 'desc' },
-        take: take + 1,
+        where: { userId, isClient: true },
+        orderBy: sortBy ?? { updatedAt: 'desc' },
+        take: pageSize + 1,
         cursor: cursor ? { id: cursor } : undefined,
         skip: cursor ? 1 : 0,
       });
-      const hasMore = clients.length > take;
-      const sliced = hasMore ? clients.slice(0, take) : clients;
+      const hasMore = clients.length > pageSize;
+      const sliced = hasMore ? clients.slice(0, pageSize) : clients;
       const nextCursor = hasMore ? sliced[sliced.length - 1]?.id : undefined;
 
       return {
-        clients: clients.map(mapBusinessProfileToDTO),
+        clients: sliced.map(mapBusinessProfileToDTO),
         nextCursor,
       };
     },
     [
       'clients',
-      user.id,
+      userId,
       cursor?.toString() || 'empty',
       pageSize.toString(),
       JSON.stringify(sortBy),
@@ -129,42 +121,41 @@ export const getClients = async ({
       tags: ['business-profiles-clients'],
     },
   )();
-};
 
-export const getOwnBusinessProfile = async (): Promise<
-  BusinessProfileDTO[]
-> => {
-  const user = await requireCurrentUser();
-  return unstable_cache(
+export const getOwnBusinessProfile = async (
+  userId: string,
+): Promise<BusinessProfileDTO[]> =>
+  unstable_cache(
     async () => {
       const businessProfiles = await prisma.businessProfile.findMany({
-        where: { userId: user.id, isClient: false },
+        where: { userId, isClient: false },
       });
 
       return businessProfiles.map(mapBusinessProfileToDTO);
     },
-    [`business-profiles`, user.id],
+    [`business-profiles`, userId],
     {
       tags: [`business-profiles-own`],
     },
   )();
-};
 
-export const getBusinessProfile = async (
-  id: string,
-): Promise<BusinessProfileDTO | null> => {
-  const user = await requireCurrentUser();
-  return unstable_cache(
+export const getBusinessProfile = async ({
+  id,
+  userId,
+}: {
+  id: string;
+  userId: string;
+}): Promise<BusinessProfileDTO | null> =>
+  unstable_cache(
     async () => {
       const businessProfile = await prisma.businessProfile.findFirst({
-        where: { userId: user.id, id },
+        where: { userId, id },
       });
 
       return businessProfile ? mapBusinessProfileToDTO(businessProfile) : null;
     },
-    [`business-profile-${id}`, user.id],
+    [`business-profile-${id}`, userId],
     {
       tags: [`business-profile-${id}`],
     },
   )();
-};

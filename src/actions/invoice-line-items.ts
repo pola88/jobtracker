@@ -4,7 +4,6 @@ import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import {
-  GetInvoiceLineItemsProps,
   countInvoiceLineItems,
   createInvoiceLineItem as createInvoiceLineItemInDb,
   deleteInvoiceLineItem,
@@ -15,7 +14,9 @@ import { ActionResponseBase } from '@/lib/types';
 import {
   InvoiceLineItemDTO,
   InvoiceLineItemFormDTO,
+  InvoiceLineItemListQueryInput,
   invoiceLineItemFormSchema,
+  invoiceLineItemListQuerySchema,
   mapInvoiceLineItemToDTO,
 } from '@/lib/validators/invoice-line-item';
 
@@ -23,17 +24,13 @@ export type ActionResponse = ActionResponseBase & {
   invoiceLineItem?: InvoiceLineItemDTO;
 };
 
-type GetInvoiceLineItemsActionProps = Omit<GetInvoiceLineItemsProps, 'userId'>;
-
 export const getInvoiceLineItemsAction = async (
-  args: GetInvoiceLineItemsActionProps,
+  query: InvoiceLineItemListQueryInput,
 ) => {
   const user = await requireCurrentUser();
+  const parsed = invoiceLineItemListQuerySchema.parse(query);
 
-  return getInvoiceLineItems({
-    userId: user.id,
-    ...args,
-  });
+  return getInvoiceLineItems({ ...parsed, userId: user.id });
 };
 
 export const countInvoiceLineItemsAction = async () => {
@@ -69,23 +66,28 @@ export const deleteInvoiceLineItemAction = async (id: string) => {
 export const createInvoiceLineItem = async (
   formData: InvoiceLineItemFormDTO,
 ): Promise<ActionResponse> => {
-  const parsed = invoiceLineItemFormSchema.safeParse(formData);
-  if (!parsed.success) {
-    return { success: false, message: 'Invalid data' };
+  try {
+    const parsed = invoiceLineItemFormSchema.safeParse(formData);
+    if (!parsed.success) {
+      return { success: false, message: 'Invalid data' };
+    }
+
+    const user = await requireCurrentUser();
+    const invoiceLineItem = await createInvoiceLineItemInDb({
+      userId: user.id,
+      data: parsed.data,
+    });
+
+    updateTag('invoice-line-items');
+    updateTag('invoice-line-items-size');
+
+    return {
+      success: true,
+      message: 'Created',
+      invoiceLineItem: mapInvoiceLineItemToDTO(invoiceLineItem),
+    };
+  } catch (error) {
+    console.error(error);
+    return { success: false, message: 'Could not create the line item' };
   }
-
-  const user = await requireCurrentUser();
-  const invoiceLineItem = await createInvoiceLineItemInDb({
-    userId: user.id,
-    data: parsed.data,
-  });
-
-  updateTag('invoice-line-items');
-  updateTag('invoice-line-items-size');
-
-  return {
-    success: true,
-    message: 'Created',
-    invoiceLineItem: mapInvoiceLineItemToDTO(invoiceLineItem),
-  };
 };

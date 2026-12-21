@@ -59,7 +59,8 @@
   },
   "generic_errors": {
     "invalid_data": "Invalid data",
-    "unknown_error": "Unknown error. Try again."
+    "unknown_error": "Unknown error. Try again.",
+    "too_many_requests": "Too many attempts. Please try again later."
   },
   "table": {
     "headers": {

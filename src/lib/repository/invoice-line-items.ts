@@ -1,12 +1,12 @@
-'use server';
-
 import { Prisma } from '@prisma/client';
 import { unstable_cache } from 'next/cache';
+import 'server-only';
 
 import { prisma } from '@/lib/prisma';
 import {
   InvoiceLineItemDTO,
   InvoiceLineItemFormDTO,
+  InvoiceLineItemListQuery,
   mapInvoiceLineItemToDTO,
 } from '@/lib/validators/invoice-line-item';
 
@@ -16,12 +16,9 @@ const toInvoiceLineItemData = (data: InvoiceLineItemFormDTO) => ({
   rate: new Prisma.Decimal(data.rate),
 });
 
-export interface GetInvoiceLineItemsProps {
+export type GetInvoiceLineItemsProps = InvoiceLineItemListQuery & {
   userId: string;
-  cursor?: string | null;
-  pageSize?: number;
-  sortBy?: { [id: string]: string };
-}
+};
 
 interface GetInvoiceLineItemsResult {
   invoiceLineItems: InvoiceLineItemDTO[];
@@ -46,24 +43,23 @@ export const deleteInvoiceLineItem = async ({ id, userId }: IdAndUserIdProps) =>
 export const getInvoiceLineItems = async ({
   userId,
   cursor,
-  pageSize = 10,
+  pageSize,
   sortBy,
 }: GetInvoiceLineItemsProps) =>
   unstable_cache(
     async (): Promise<GetInvoiceLineItemsResult> => {
-      const take = Math.min(pageSize ?? 10, 100);
       const rows = await prisma.invoiceLineItem.findMany({
         where: {
           userId,
         },
-        orderBy: sortBy ? sortBy : { updatedAt: 'desc' },
-        take: take + 1,
+        orderBy: sortBy ?? { updatedAt: 'desc' },
+        take: pageSize + 1,
         cursor: cursor ? { id: cursor } : undefined,
         skip: cursor ? 1 : 0,
       });
 
-      const hasMore = rows.length > take;
-      const sliced = hasMore ? rows.slice(0, take) : rows;
+      const hasMore = rows.length > pageSize;
+      const sliced = hasMore ? rows.slice(0, pageSize) : rows;
       const nextCursor = hasMore ? sliced[sliced.length - 1]?.id : undefined;
 
       return {

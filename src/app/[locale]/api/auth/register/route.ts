@@ -9,14 +9,30 @@ import {
   persistAuthToken,
 } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { registerSchema } from '@/lib/validators/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+const REGISTER_ATTEMPTS_LIMIT = 5;
+const REGISTER_WINDOW_MS = 60 * 60 * 1000;
+
 export async function POST(request: Request) {
   const locale = await getLocale();
   const t = await getTranslations({ locale });
+
+  const { allowed, retryAfterSeconds } = rateLimit({
+    key: `register:${getClientIp(request.headers)}`,
+    limit: REGISTER_ATTEMPTS_LIMIT,
+    windowMs: REGISTER_WINDOW_MS,
+  });
+  if (!allowed) {
+    return NextResponse.json(
+      { message: t('generic_errors.too_many_requests') },
+      { status: 429, headers: { 'Retry-After': retryAfterSeconds.toString() } },
+    );
+  }
 
   try {
     const body = await request.json();
@@ -38,13 +54,14 @@ export async function POST(request: Request) {
       select: {
         id: true,
         email: true,
+        tokenVersion: true,
       },
     });
 
-    const token = createAuthToken({ sub: user.id, email: user.email });
+    const token = createAuthToken(user);
     const response = NextResponse.json(
       {
-        user,
+        user: { id: user.id, email: user.email },
       },
       { status: 201 },
     );

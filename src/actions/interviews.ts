@@ -5,11 +5,15 @@ import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import {
-  GetInterviewsProps,
+  INTERVIEWS_SIZE_TAG,
+  invalidateInterviewCaches,
+} from '@/lib/cache-tags';
+import {
   countInterview,
   createInterview,
   deleteInterview,
-  findInterviewById,
+  findInterviewForUser,
+  getInterviewById,
   getInterviewNotes,
   getInterviewSteps,
   getInterviews,
@@ -20,18 +24,13 @@ import {
 import { ActionResponseBase } from '@/lib/types';
 import {
   InterviewFormDTO,
+  InterviewListQueryInput,
   interviewFormSchema,
+  interviewListQuerySchema,
 } from '@/lib/validators/interview';
 
 export type ActionResponse = ActionResponseBase & {
   interviewId?: string;
-};
-
-export const invalidateInterviewCaches = async (id?: string) => {
-  updateTag('interviews');
-  if (id) {
-    updateTag(`interview:${id}`);
-  }
 };
 
 export async function createInterviewAction(
@@ -50,7 +49,7 @@ export async function createInterviewAction(
     });
 
     invalidateInterviewCaches();
-    updateTag('interviews-size');
+    updateTag(INTERVIEWS_SIZE_TAG);
 
     return {
       success: true,
@@ -75,12 +74,19 @@ export async function updateInterviewAction(
 
     const user = await requireCurrentUser();
 
-    const interview = await findInterviewById(interviewId);
-    if (!interview || interview.userId !== user.id) {
+    const interview = await findInterviewForUser({
+      id: interviewId,
+      userId: user.id,
+    });
+    if (!interview) {
       return { success: false, message: 'Entrevista no encontrada' };
     }
 
-    await updateInterview({ id: interviewId, data: parsed.data });
+    await updateInterview({
+      id: interviewId,
+      userId: user.id,
+      data: parsed.data,
+    });
 
     invalidateInterviewCaches(interviewId);
     return {
@@ -104,16 +110,19 @@ export async function deleteInterviewAction(
 
     const user = await requireCurrentUser();
 
-    const existingInterview = await findInterviewById(interviewId);
+    const existingInterview = await findInterviewForUser({
+      id: interviewId,
+      userId: user.id,
+    });
 
-    if (!existingInterview || existingInterview.userId !== user.id) {
+    if (!existingInterview) {
       return;
     }
 
-    await deleteInterview(interviewId);
+    await deleteInterview({ id: interviewId, userId: user.id });
 
     invalidateInterviewCaches();
-    updateTag('interviews-size');
+    updateTag(INTERVIEWS_SIZE_TAG);
   } catch (error) {
     console.error(error);
     throw error;
@@ -131,9 +140,12 @@ export async function updateInterviewStatus(
 
     const user = await requireCurrentUser();
 
-    const existingInterview = await findInterviewById(interviewId);
+    const existingInterview = await findInterviewForUser({
+      id: interviewId,
+      userId: user.id,
+    });
 
-    if (!existingInterview || existingInterview.userId !== user.id) {
+    if (!existingInterview) {
       return;
     }
 
@@ -150,14 +162,10 @@ export async function updateInterviewStatus(
   }
 }
 
-export const getInterviewsAction = async (
-  opts: Omit<GetInterviewsProps, 'userId'>,
-) => {
+export const getInterviewsAction = async (query: InterviewListQueryInput) => {
   const user = await requireCurrentUser();
-  return getInterviews({
-    userId: user.id,
-    ...opts,
-  });
+  const parsed = interviewListQuerySchema.parse(query);
+  return getInterviews({ ...parsed, userId: user.id });
 };
 
 export const countInterviewAction = async () => {
@@ -170,10 +178,17 @@ export const getMetricAction = async () => {
   return getMetric(user.id);
 };
 
+export const getInterviewByIdAction = async (interviewId: string) => {
+  const user = await requireCurrentUser();
+  return getInterviewById({ id: interviewId, userId: user.id });
+};
+
 export const getInterviewNotesAction = async (interviewId: string) => {
-  return getInterviewNotes(interviewId);
+  const user = await requireCurrentUser();
+  return getInterviewNotes({ interviewId, userId: user.id });
 };
 
 export const getInterviewStepsAction = async (interviewId: string) => {
-  return getInterviewSteps(interviewId);
+  const user = await requireCurrentUser();
+  return getInterviewSteps({ interviewId, userId: user.id });
 };
