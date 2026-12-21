@@ -16,12 +16,3 @@ export const invalidateInterviewCaches = (interviewId?: string) => {
     updateTag(interviewTag(interviewId));
   }
 };
-
-export const CLIENTS_SIZE_TAG = 'client-size';
-
-export const businessProfileTag = (id: string) => `business-profile-${id}`;
-export const businessProfilesTag = (isClient: boolean) =>
-  `business-profiles-${isClient ? 'clients' : 'own'}`;
-
-export const INVOICE_LINE_ITEMS_TAG = 'invoice-line-items';
-export const INVOICE_LINE_ITEMS_SIZE_TAG = 'invoice-line-items-size';

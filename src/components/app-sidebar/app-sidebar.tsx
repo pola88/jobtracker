@@ -15,7 +15,6 @@ import {
   SidebarMenuItem,
 } from '@/components/ui/sidebar';
 
-import InvoicesNav from './invoices-nav';
 import JobsNav from './jobs-nav';
 
 export function AppSidebar() {
@@ -40,7 +39,6 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <JobsNav />
-          <InvoicesNav />
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>

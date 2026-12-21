@@ -75,8 +75,6 @@ The application separates **server state** from **UI state**:
 
 - Interviews
 - Interview steps
-- Invoices
-- Business Profiles
 
 Handled through:
 
@@ -156,8 +154,6 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 - [x] Retrieve userId directly from requireCurrentUser() in Server Actions
 - [x] Not call prisma in actions. Instead call repository.
 - [ ] Refactor tables to support pagination and reusable sorting logic
-- [ ] Add pagination to business profiles for clients
-- [ ] Improve loading skeletons when opening business profile modals
 - [ ] Implement rate limit on server-actions and endpoints
 - [x] Refactor register page
 - [ ] Refactor hook to detect changes. Instead of create one for each record, we should have one hook where we can pass the record name to detect the change
@@ -168,20 +164,5 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ## 🔮 Future Improvements
 
 - [-] Add **i18n** to standardize UI text and support multiple languages
-- [ ] Implement **invoice generation**
-- [ ] Track invoice status (sent, paid, pending)
 - [ ] Add a **financial dashboard**
-- [ ] Add query to know in which tab you are on invoice settings
 - [ ] Add dropdown to change language (Should we save it?)
-
-## 🚧 Work in Progress
-
-The project is currently being extended with **invoice generation and tracking** features.
-
-The goal is to allow users to:
-
-- Generate invoices for completed work
-- Track invoice status (sent, paid, pending)
-- View financial information in a simple dashboard
-
-These features are currently under development and will evolve as the project progresses.
