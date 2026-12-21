@@ -191,7 +191,7 @@ export const getInterviewById = async ({
 }: UserScopedId): Promise<InterviewDTO | null> => {
   const interview = await unstable_cache(
     async () => prisma.interview.findFirst({ where: { id, userId } }),
-    ['getInterview', id, userId],
+    ['getInterview', CACHE_VERSION, id, userId],
     {
       tags: [interviewTag(id)],
     },
@@ -275,7 +275,7 @@ export const getMetric = async (userId: string) =>
         total,
       };
     },
-    ['metric', userId],
+    ['metric', CACHE_VERSION, userId],
     {
       tags: [INTERVIEWS_TAG],
     },
