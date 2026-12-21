@@ -2,14 +2,10 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 
-import {
-  createAuthToken,
-  findUserByEmail,
-  hashPassword,
-  persistAuthToken,
-} from '@/lib/auth';
+import { createAuthToken, hashPassword, persistAuthToken } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { findUserByEmail } from '@/lib/repository/users';
 import { registerSchema } from '@/lib/validators/auth';
 
 export const runtime = 'nodejs';

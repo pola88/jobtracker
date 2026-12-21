@@ -7,10 +7,8 @@ export const getBusinessProfileName = (
     return '';
   }
 
-  return (
-    businessProfile.companyName ||
-    `${businessProfile.firstName} ${businessProfile.lastName}`.trim()
-  );
+  const { companyName, firstName, lastName } = businessProfile;
+  return companyName || [firstName, lastName].filter(Boolean).join(' ').trim();
 };
 
 export const getBusinessProfileAddress = (
@@ -36,5 +34,10 @@ export const getBusinessProfileCity = (
 export const getBusinessProfileFullAddress = (
   businessProfile: BusinessProfileDTO | null,
 ): string => {
-  return `${getBusinessProfileAddress(businessProfile)}, ${getBusinessProfileCity(businessProfile)}`.trim();
+  return [
+    getBusinessProfileAddress(businessProfile),
+    getBusinessProfileCity(businessProfile),
+  ]
+    .filter(Boolean)
+    .join(', ');
 };

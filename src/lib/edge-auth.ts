@@ -1,11 +1,11 @@
 import { jwtVerify } from 'jose';
 
-const encoder = new TextEncoder();
+import type { AuthTokenPayload } from '@/lib/jwt';
 
-type AuthTokenPayload = {
-  sub?: string;
-  email?: string;
-};
+/** Lives here (not in auth.ts) so the edge proxy can import it without Node-only deps. */
+export const AUTH_COOKIE_NAME = 'jobtrack_token';
+
+const encoder = new TextEncoder();
 
 export async function verifyTokenOnEdge(token?: string) {
   if (!token) return null;
@@ -15,7 +15,7 @@ export async function verifyTokenOnEdge(token?: string) {
   }
 
   try {
-    const { payload } = await jwtVerify<AuthTokenPayload>(
+    const { payload } = await jwtVerify<Partial<AuthTokenPayload>>(
       token,
       encoder.encode(secret),
       { algorithms: ['HS256'] },

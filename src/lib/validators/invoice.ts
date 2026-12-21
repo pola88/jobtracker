@@ -1,13 +1,13 @@
 import { z } from 'zod';
 
-import { invoiceLineItemSchema } from './invoice-line-item';
+import { invoiceLineItemSchema } from '@/lib/validators/invoice-line-item';
 
 export const invoiceSchema = z.object({
   invoiceNumber: z.string().min(1),
   invoiceDate: z
     .string()
     .min(1)
-    .default(new Date().toISOString().split('T')[0]),
+    .default(() => new Date().toISOString().split('T')[0]),
   dueDate: z.string().min(1),
   fromName: z.string().min(1),
   fromEmail: z.email(),

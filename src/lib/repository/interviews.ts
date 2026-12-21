@@ -11,6 +11,15 @@ import {
 } from '@/lib/cache-tags';
 import { prisma } from '@/lib/prisma';
 import {
+  cursorPageCacheKey,
+  findCursorPage,
+} from '@/lib/repository/pagination';
+import {
+  UserScoped,
+  UserScopedId,
+  UserScopedInterview,
+} from '@/lib/repository/types';
+import {
   InterviewDTO,
   InterviewFormDTO,
   InterviewListQuery,
@@ -19,17 +28,16 @@ import {
 import { InterviewNoteDTO } from '@/lib/validators/interview-note';
 import { InterviewStepDTO } from '@/lib/validators/interview-step';
 
+const toOptionalDecimal = (value?: number) =>
+  value !== undefined ? new Prisma.Decimal(value) : undefined;
+
 const toInterviewData = (data: InterviewFormDTO) => ({
   ...data,
-  compensationLower:
-    data.compensationLower !== undefined
-      ? new Prisma.Decimal(data.compensationLower)
-      : undefined,
-  compensationUpper:
-    data.compensationUpper !== undefined
-      ? new Prisma.Decimal(data.compensationUpper)
-      : undefined,
+  compensationLower: toOptionalDecimal(data.compensationLower),
+  compensationUpper: toOptionalDecimal(data.compensationUpper),
 });
+
+type InterviewInput = { data: InterviewFormDTO };
 
 export const touchInterview = async (
   interviewId: string,
@@ -40,13 +48,7 @@ export const touchInterview = async (
     data: { updatedAt: new Date() },
   });
 
-export const findInterviewForUser = async ({
-  id,
-  userId,
-}: {
-  id: string;
-  userId: string;
-}) =>
+export const findInterviewForUser = async ({ id, userId }: UserScopedId) =>
   prisma.interview.findFirst({
     where: { id, userId },
   });
@@ -54,10 +56,7 @@ export const findInterviewForUser = async ({
 export const createInterview = async ({
   userId,
   data,
-}: {
-  userId: string;
-  data: InterviewFormDTO;
-}) =>
+}: UserScoped<InterviewInput>) =>
   prisma.interview.create({
     data: {
       ...toInterviewData(data),
@@ -69,39 +68,24 @@ export const updateInterview = async ({
   id,
   userId,
   data,
-}: {
-  id: string;
-  userId: string;
-  data: InterviewFormDTO;
-}) =>
+}: UserScopedId & InterviewInput) =>
   prisma.interview.update({
     where: { id, userId },
     data: toInterviewData(data),
   });
 
-export const deleteInterview = async ({
-  id,
-  userId,
-}: {
-  id: string;
-  userId: string;
-}) => prisma.interview.delete({ where: { id, userId } });
+export const deleteInterview = async ({ id, userId }: UserScopedId) =>
+  prisma.interview.delete({ where: { id, userId } });
 
 export const updateInterviewStatus = async ({
   id,
   userId,
   status,
-}: {
-  id: string;
-  userId: string;
-  status: InterviewStatus;
-}) =>
+}: UserScopedId & { status: InterviewStatus }) =>
   prisma.interview.update({
     where: { id, userId },
     data: { status },
   });
-
-export type GetInterviewsProps = InterviewListQuery & { userId: string };
 
 type GetMetricResult = Record<InterviewStatus, number> & {
   total: number;
@@ -114,38 +98,24 @@ interface GetInterviewResult {
 
 export const getInterviews = async ({
   userId,
-  cursor,
-  pageSize,
-  sortBy,
-}: GetInterviewsProps) =>
+  ...query
+}: UserScoped<InterviewListQuery>) =>
   unstable_cache(
     async (): Promise<GetInterviewResult> => {
-      const rows = await prisma.interview.findMany({
-        where: {
-          userId,
-        },
-        orderBy: sortBy ?? { updatedAt: 'desc' },
-        take: pageSize + 1,
-        cursor: cursor ? { id: cursor } : undefined,
-        skip: cursor ? 1 : 0,
-      });
-
-      const hasMore = rows.length > pageSize;
-      const sliced = hasMore ? rows.slice(0, pageSize) : rows;
-      const nextCursor = hasMore ? sliced[sliced.length - 1]?.id : undefined;
+      const { rows, nextCursor } = await findCursorPage(query, (pageArgs) =>
+        prisma.interview.findMany({
+          where: { userId },
+          orderBy: query.sortBy ?? { updatedAt: 'desc' },
+          ...pageArgs,
+        }),
+      );
 
       return {
-        interviews: sliced.map(mapInterviewToDTO),
+        interviews: rows.map(mapInterviewToDTO),
         nextCursor,
       };
     },
-    [
-      'interviews-list',
-      userId,
-      cursor?.toString() || 'empty',
-      pageSize.toString(),
-      JSON.stringify(sortBy),
-    ],
+    cursorPageCacheKey('interviews-list', userId, query),
     {
       revalidate: false,
       tags: [INTERVIEWS_TAG],
@@ -166,13 +136,7 @@ export const countInterview = async (userId: string) =>
     },
   )();
 
-export const getInterviewById = async ({
-  id,
-  userId,
-}: {
-  id: string;
-  userId: string;
-}) =>
+export const getInterviewById = async ({ id, userId }: UserScopedId) =>
   unstable_cache(
     async (): Promise<InterviewDTO | null> => {
       const result = await prisma.interview.findFirst({
@@ -187,15 +151,10 @@ export const getInterviewById = async ({
     },
   )();
 
-interface InterviewChildrenProps {
-  interviewId: string;
-  userId: string;
-}
-
 export const getInterviewSteps = async ({
   interviewId,
   userId,
-}: InterviewChildrenProps) =>
+}: UserScopedInterview) =>
   unstable_cache(
     async (): Promise<InterviewStepDTO[]> => {
       return (await prisma.interviewStep.findMany({
@@ -213,7 +172,7 @@ export const getInterviewSteps = async ({
 export const getInterviewNotes = async ({
   interviewId,
   userId,
-}: InterviewChildrenProps) =>
+}: UserScopedInterview) =>
   unstable_cache(
     async (): Promise<InterviewNoteDTO[]> => {
       return (await prisma.interviewNote.findMany({

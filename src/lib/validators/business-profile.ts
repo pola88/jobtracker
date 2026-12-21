@@ -48,58 +48,28 @@ const extendedSchema = baseSchema.extend({
     .transform((val) => (val === null ? undefined : val)),
 });
 
+const MIN_NAME_LENGTH = 2;
+
+const hasName = (value?: string | null) =>
+  (value?.trim().length ?? 0) >= MIN_NAME_LENGTH;
+
+// Organizations need a company name; people need a first and last name.
 const conditionalRefinements = <TSchema extends typeof baseSchema>(
   schema: TSchema,
 ) =>
   schema
-    .refine(
-      (data) => {
-        if (data.isOrganization) {
-          return (
-            data.companyName !== undefined &&
-            data.companyName !== null &&
-            data.companyName.trim().length >= 2
-          );
-        }
-        return true;
-      },
-      {
-        message: 'El nombre de la empresa es obligatorio',
-        path: ['companyName'],
-      },
-    )
-    .refine(
-      (data) => {
-        if (!data.isOrganization) {
-          return (
-            data.firstName !== undefined &&
-            data.firstName !== null &&
-            data.firstName.trim().length >= 2
-          );
-        }
-        return true;
-      },
-      {
-        message: 'El nombre es obligatorio',
-        path: ['firstName'],
-      },
-    )
-    .refine(
-      (data) => {
-        if (!data.isOrganization) {
-          return (
-            data.lastName !== undefined &&
-            data.lastName !== null &&
-            data.lastName.trim().length >= 2
-          );
-        }
-        return true;
-      },
-      {
-        message: 'El apellido es obligatorio',
-        path: ['lastName'],
-      },
-    );
+    .refine((data) => !data.isOrganization || hasName(data.companyName), {
+      message: 'El nombre de la empresa es obligatorio',
+      path: ['companyName'],
+    })
+    .refine((data) => data.isOrganization || hasName(data.firstName), {
+      message: 'El nombre es obligatorio',
+      path: ['firstName'],
+    })
+    .refine((data) => data.isOrganization || hasName(data.lastName), {
+      message: 'El apellido es obligatorio',
+      path: ['lastName'],
+    });
 
 export const businessProfileSchema = conditionalRefinements(extendedSchema);
 

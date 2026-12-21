@@ -4,11 +4,15 @@ import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import {
+  INVOICE_LINE_ITEMS_SIZE_TAG,
+  INVOICE_LINE_ITEMS_TAG,
+} from '@/lib/cache-tags';
+import {
   countInvoiceLineItems,
   createInvoiceLineItem as createInvoiceLineItemInDb,
   deleteInvoiceLineItem,
+  findInvoiceLineItemForUser,
   getInvoiceLineItems,
-  getOne,
 } from '@/lib/repository/invoice-line-items';
 import { ActionResponseBase } from '@/lib/types';
 import {
@@ -47,7 +51,10 @@ export const deleteInvoiceLineItemAction = async (id: string) => {
 
     const user = await requireCurrentUser();
 
-    const invoiceLineItem = await getOne({ id, userId: user.id });
+    const invoiceLineItem = await findInvoiceLineItemForUser({
+      id,
+      userId: user.id,
+    });
 
     if (!invoiceLineItem) {
       return;
@@ -55,8 +62,8 @@ export const deleteInvoiceLineItemAction = async (id: string) => {
 
     await deleteInvoiceLineItem({ id, userId: user.id });
 
-    updateTag('invoice-line-items');
-    updateTag('invoice-line-items-size');
+    updateTag(INVOICE_LINE_ITEMS_TAG);
+    updateTag(INVOICE_LINE_ITEMS_SIZE_TAG);
   } catch (error) {
     console.error(error);
     throw error;
@@ -78,8 +85,8 @@ export const createInvoiceLineItem = async (
       data: parsed.data,
     });
 
-    updateTag('invoice-line-items');
-    updateTag('invoice-line-items-size');
+    updateTag(INVOICE_LINE_ITEMS_TAG);
+    updateTag(INVOICE_LINE_ITEMS_SIZE_TAG);
 
     return {
       success: true,

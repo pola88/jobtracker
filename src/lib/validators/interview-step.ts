@@ -1,11 +1,13 @@
 import { InterviewStepStatus } from '@prisma/client';
 import { z } from 'zod';
 
+import { entityIdSchema } from '@/lib/validators/id';
+
 export { InterviewStepStatus };
 
 export const interviewStepBaseSchema = z.object({
-  id: z.uuid(),
-  interviewId: z.uuid('Interview ID is invalid'),
+  id: entityIdSchema(),
+  interviewId: entityIdSchema('Interview ID is invalid'),
   title: z.string().min(2, 'Title is required'),
   status: z.enum(InterviewStepStatus, { error: 'Status is invalid' }),
   scheduledAt: z.coerce.date(),
