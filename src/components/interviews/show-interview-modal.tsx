@@ -3,6 +3,7 @@
 import { Building2, Calendar, Luggage } from 'lucide-react';
 import { useEffect, useState, useTransition } from 'react';
 
+import { getInterviewByIdAction } from '@/actions/interviews';
 import { ShowInterviewModalSkeleton } from '@/components/skeletons/show-interview';
 import {
   Dialog,
@@ -14,7 +15,6 @@ import {
 } from '@/components/ui/dialog';
 import { useModal } from '@/hooks/use-modal';
 import { formatDate } from '@/lib/helpers/date';
-import { getInterviewById } from '@/lib/repository/interviews';
 import { InterviewDTO } from '@/lib/validators/interview';
 
 import { InterviewStatus } from '../interview-status';
@@ -37,7 +37,7 @@ export const ShowInterviewModal = () => {
     startTransition(async () => {
       const fetchInterview = async () => {
         if (!modalStatus.id) return;
-        const currentInterview = await getInterviewById(modalStatus.id);
+        const currentInterview = await getInterviewByIdAction(modalStatus.id);
 
         setInterview(currentInterview);
       };

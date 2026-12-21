@@ -6,6 +6,7 @@ import {
   createBusinessProfile,
   editBusinessProfile,
 } from '@/actions/business-profiles';
+import { getBusinessProfileAction } from '@/actions/business-profiles';
 import { Button } from '@/components/button';
 import type { FormRef } from '@/components/form';
 import { BusinessProfileForm } from '@/components/forms/business-profile-form';
@@ -18,7 +19,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useModal } from '@/hooks/use-modal';
-import { getBusinessProfile } from '@/lib/repository/business-profiles';
 import {
   BusinessProfileDTO,
   BusinessProfileFormDTO,
@@ -65,7 +65,9 @@ export const BusinessModal = () => {
     startTransition(() => {
       const fetchBusinessProfile = async () => {
         if (modalStatus.id) {
-          const businessProfile = await getBusinessProfile(modalStatus.id);
+          const businessProfile = await getBusinessProfileAction(
+            modalStatus.id,
+          );
           console.log(businessProfile);
           setBusinessProfile(businessProfile);
         }

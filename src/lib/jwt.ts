@@ -16,22 +16,28 @@ function getSecret(): Secret {
 export type AuthTokenPayload = {
   sub: string;
   email: string;
+  /** Must match `User.tokenVersion`; bumping it revokes every issued token. */
+  ver: number;
 };
+
+const JWT_ALGORITHM = 'HS256';
 
 export function signJwt(
   payload: AuthTokenPayload,
-  options: SignOptions = {},
+  options: Omit<SignOptions, 'algorithm'> = {},
 ): string {
   return jwt.sign(payload, getSecret(), {
-    algorithm: 'HS256',
     expiresIn: EXPIRES_IN,
     ...options,
+    algorithm: JWT_ALGORITHM,
   });
 }
 
 export function verifyJwt<T>(token: string): T | null {
   try {
-    return jwt.verify(token, getSecret()) as T;
+    return jwt.verify(token, getSecret(), {
+      algorithms: [JWT_ALGORITHM],
+    }) as T;
   } catch {
     return null;
   }

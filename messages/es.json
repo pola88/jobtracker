@@ -59,7 +59,8 @@
   },
   "generic_errors": {
     "invalid_data": "Datos invalidos",
-    "unknown_error": "Error inesperado. Intente devuelta."
+    "unknown_error": "Error inesperado. Intente devuelta.",
+    "too_many_requests": "Demasiados intentos. Intente nuevamente más tarde."
   },
   "table": {
     "headers": {

@@ -2,8 +2,8 @@
 
 import { updateTag } from 'next/cache';
 
-import { invalidateInterviewCaches } from '@/actions/interviews';
 import { requireCurrentUser } from '@/lib/auth';
+import { interviewStepsTag, invalidateInterviewCaches } from '@/lib/cache-tags';
 import {
   createInterviewStep,
   deleteInterviewStep,
@@ -54,7 +54,7 @@ export async function addInterviewStepAction(
     });
 
     invalidateInterviewCaches();
-    updateTag(`interviews-steps-${interviewId}`);
+    updateTag(interviewStepsTag(interviewId));
     return { success: true, message: 'Paso agregado' };
   } catch (error) {
     console.error(error);
@@ -84,9 +84,14 @@ export async function updateInterviewStepAction(
       return { success: false, message: 'Paso no encontrado' };
     }
 
-    await updateInterviewStepInDb({ stepId: step.id, data: parsed.data });
+    await updateInterviewStepInDb({
+      stepId: step.id,
+      interviewId: step.interviewId,
+      userId: user.id,
+      data: parsed.data,
+    });
 
-    updateTag(`interviews-steps-${step.id}`);
+    updateTag(interviewStepsTag(step.interviewId));
     return { success: true, message: 'Paso actualizado' };
   } catch (error) {
     console.error(error);
@@ -110,9 +115,13 @@ export async function deleteInterviewStepAction({
       return;
     }
 
-    await deleteInterviewStep({ stepId, interviewId: step.interviewId });
+    await deleteInterviewStep({
+      stepId,
+      interviewId: step.interviewId,
+      userId: user.id,
+    });
 
-    updateTag(`interviews-steps-${step.interviewId}`);
+    updateTag(interviewStepsTag(step.interviewId));
     invalidateInterviewCaches();
   } catch (error) {
     console.error(error);

@@ -4,14 +4,17 @@ import { ZodError } from 'zod';
 
 import {
   createAuthToken,
-  findUserByEmail,
   persistAuthToken,
-  verifyPassword,
+  verifyCredentials,
 } from '@/lib/auth';
+import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { loginSchema } from '@/lib/validators/auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+
+const LOGIN_ATTEMPTS_LIMIT = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 export async function POST(request: NextRequest) {
   const locale = await getLocale();
@@ -21,7 +24,22 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const { email, password } = loginSchema.parse(body);
 
-    const user = await findUserByEmail(email);
+    const { allowed, retryAfterSeconds } = rateLimit({
+      key: `login:${getClientIp(request.headers)}:${email.toLowerCase()}`,
+      limit: LOGIN_ATTEMPTS_LIMIT,
+      windowMs: LOGIN_WINDOW_MS,
+    });
+    if (!allowed) {
+      return NextResponse.json(
+        { message: t('generic_errors.too_many_requests') },
+        {
+          status: 429,
+          headers: { 'Retry-After': retryAfterSeconds.toString() },
+        },
+      );
+    }
+
+    const user = await verifyCredentials(email, password);
     if (!user) {
       return NextResponse.json(
         { message: t('api.login.error.invalid_credentials') },
@@ -29,15 +47,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const isValid = await verifyPassword(password, user.passwordHash);
-    if (!isValid) {
-      return NextResponse.json(
-        { message: t('api.login.error.invalid_credentials') },
-        { status: 401 },
-      );
-    }
-
-    const token = createAuthToken({ sub: user.id, email: user.email });
+    const token = createAuthToken(user);
     const response = NextResponse.json({
       user: { id: user.id, email: user.email },
     });

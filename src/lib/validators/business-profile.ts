@@ -1,10 +1,17 @@
 import { BusinessProfile } from '@prisma/client';
 import { z } from 'zod';
 
+import {
+  MAX_PAGE_SIZE,
+  createListQuerySchema,
+} from '@/lib/validators/list-query';
+
+const MAX_CUSTOM_FIELDS = 50;
+
 const customFieldsSchema = z.object({
   order: z.number(),
-  name: z.string(),
-  value: z.string(),
+  name: z.string().max(200),
+  value: z.string().max(2000),
 });
 
 const baseSchema = z.object({
@@ -35,6 +42,7 @@ const extendedSchema = baseSchema.extend({
   updatedAt: z.coerce.date(),
   customFields: customFieldsSchema
     .array()
+    .max(MAX_CUSTOM_FIELDS)
     .optional()
     .nullable()
     .transform((val) => (val === null ? undefined : val)),
@@ -115,8 +123,9 @@ export function mapBusinessProfileToDTO(
     .nullable()
     .safeParse(businessProfile.customFields);
 
+  const { userId: _userId, ...rest } = businessProfile;
   return {
-    ...businessProfile,
+    ...rest,
     createdAt: new Date(businessProfile.createdAt),
     updatedAt: new Date(businessProfile.updatedAt),
     customFields: parsedCustomFields.success
@@ -124,3 +133,20 @@ export function mapBusinessProfileToDTO(
       : undefined,
   };
 }
+
+export const CLIENT_SORTABLE_FIELDS = [
+  'firstName',
+  'lastName',
+  'companyName',
+  'email',
+  'createdAt',
+  'updatedAt',
+] as const;
+
+export const clientListQuerySchema = createListQuerySchema(
+  CLIENT_SORTABLE_FIELDS,
+  MAX_PAGE_SIZE,
+);
+
+export type ClientListQueryInput = z.input<typeof clientListQuerySchema>;
+export type ClientListQuery = z.infer<typeof clientListQuerySchema>;

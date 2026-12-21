@@ -18,6 +18,7 @@ export async function verifyTokenOnEdge(token?: string) {
     const { payload } = await jwtVerify<AuthTokenPayload>(
       token,
       encoder.encode(secret),
+      { algorithms: ['HS256'] },
     );
     return payload;
   } catch {

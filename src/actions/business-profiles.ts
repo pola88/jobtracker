@@ -4,15 +4,21 @@ import { updateTag } from 'next/cache';
 
 import { requireCurrentUser } from '@/lib/auth';
 import {
+  countClients,
   createBusinessProfile as createBusinessProfileInDb,
   deleteBusinessProfile as deleteBusinessProfileInDb,
+  getBusinessProfile,
+  getClients,
+  getOwnBusinessProfile,
   updateBusinessProfile as updateBusinessProfileInDb,
 } from '@/lib/repository/business-profiles';
 import { ActionResponseBase } from '@/lib/types';
 import {
   BusinessProfileDTO,
   BusinessProfileFormDTO,
+  ClientListQueryInput,
   businessProfileFormSchema,
+  clientListQuerySchema,
   mapBusinessProfileToDTO,
 } from '@/lib/validators/business-profile';
 
@@ -90,25 +96,47 @@ export const editBusinessProfile = async (
 export const deleteBusinessProfile = async (
   id: string,
 ): Promise<ActionResponse> => {
-  const user = await requireCurrentUser();
-  const businessProfile = await deleteBusinessProfileInDb({
-    id,
-    userId: user.id,
-  });
+  try {
+    const user = await requireCurrentUser();
+    const businessProfile = await deleteBusinessProfileInDb({
+      id,
+      userId: user.id,
+    });
 
-  if (!businessProfile) {
+    updateTag(
+      `business-profiles-${businessProfile.isClient ? 'clients' : 'own'}`,
+    );
+
+    if (businessProfile.isClient) {
+      updateTag('client-size');
+    }
+
+    return {
+      success: true,
+    };
+  } catch (error) {
+    console.error(error);
     return { success: false, message: 'Invalid business profile' };
   }
+};
 
-  updateTag(
-    `business-profiles-${businessProfile.isClient ? 'clients' : 'own'}`,
-  );
+export const getClientsAction = async (query: ClientListQueryInput) => {
+  const user = await requireCurrentUser();
+  const parsed = clientListQuerySchema.parse(query);
+  return getClients({ ...parsed, userId: user.id });
+};
 
-  if (businessProfile.isClient) {
-    updateTag('client-size');
-  }
+export const countClientsAction = async () => {
+  const user = await requireCurrentUser();
+  return countClients(user.id);
+};
 
-  return {
-    success: true,
-  };
+export const getOwnBusinessProfileAction = async () => {
+  const user = await requireCurrentUser();
+  return getOwnBusinessProfile(user.id);
+};
+
+export const getBusinessProfileAction = async (id: string) => {
+  const user = await requireCurrentUser();
+  return getBusinessProfile({ id, userId: user.id });
 };
