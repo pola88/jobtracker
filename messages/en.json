@@ -176,9 +176,27 @@
   },
   "interview": {
     "detail": {
-      "applied_on": "Applied {date}",
-      "timeline": "Interview timeline",
-      "notes": "Notes"
+      "applied_on": "Applied on {date}",
+      "timeline": "Process",
+      "notes": "Notes",
+      "facts": "Details",
+      "back": "Applications",
+      "add_step": "Add step",
+      "view_posting": "View posting",
+      "no_steps": "No steps yet. Add the first one when you have news.",
+      "step_of": "Step {position} of {total}",
+      "steps_done": "{count, plural, one {# step completed} other {# steps completed}}",
+      "compensation": "Compensation",
+      "not_set": "Not set",
+      "contact": "Contact",
+      "times": "Times",
+      "applied": "Applied",
+      "last_step": "Last step",
+      "not_found": {
+        "title": "We couldn't find this application",
+        "description": "It may have been deleted, or the link may be wrong."
+      },
+      "retry": "Try again"
     },
     "form": {
       "submit": "Add application",
@@ -223,8 +241,6 @@
     }
   },
   "interview-step": {
-    "add": "Add new step or interview to this application...",
-    "no_notes": "No notes",
     "form": {
       "title": "Interview step",
       "description": "Create a new interview step",
@@ -258,7 +274,7 @@
     }
   },
   "interview-notes": {
-    "add": "Add a general note about this application...",
+    "add": "Write a note or an impression...",
     "form": {
       "submit": "Add note",
       "fields": {

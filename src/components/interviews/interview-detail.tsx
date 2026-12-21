@@ -1,80 +1,95 @@
 'use client';
 
-import { Building2, Calendar, Luggage } from 'lucide-react';
+import { useState } from 'react';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
-import { getInterviewByIdAction } from '@/actions/interviews';
-import { ShowInterviewModalSkeleton } from '@/components/skeletons/show-interview';
-import { DialogFooter, DialogHeader } from '@/components/ui/dialog';
-import { MEDIUM_DATE_FORMAT, formatDate } from '@/lib/helpers/date';
+import { getInterviewStepsAction } from '@/actions/interviews';
+import { cn } from '@/lib/utils';
+import { InterviewDTO } from '@/lib/validators/interview';
 
-import { InterviewStatus } from '../interview-status';
-import { LoadError } from './load-error';
+import { DetailPanel } from './detail-panel';
+import { InterviewFacts } from './interview-facts';
+import { InterviewHeader } from './interview-header';
 import { NotesPanel } from './notes-panel';
-import { ShowPanel } from './show-panel';
 import { StepsPanel } from './steps-panel';
-import { useInterviewData } from './use-interview-data';
+import { useInterviewItems } from './use-interview-items';
+
+const PANELS = ['timeline', 'notes', 'facts'] as const;
 
 type InterviewDetailProps = {
-  interviewId: string;
+  interview: InterviewDTO;
 };
 
-const loadInterview = async (interviewId: string) => {
-  const interview = await getInterviewByIdAction(interviewId);
-  if (!interview) throw new Error('Interview not found');
-  return interview;
-};
-
-export function InterviewDetail({ interviewId }: InterviewDetailProps) {
+export function InterviewDetail({ interview }: InterviewDetailProps) {
   const t = useTranslations('interview.detail');
-  const locale = useLocale();
-  const { data: interview, hasError } = useInterviewData(
-    loadInterview,
-    interviewId,
-  );
+  const [selectedPanel, setSelectedPanel] =
+    useState<(typeof PANELS)[number]>('timeline');
+  const [isAddingStep, setIsAddingStep] = useState(false);
+  const {
+    items: steps,
+    hasError,
+    addItem,
+    updateItem,
+    removeItem,
+  } = useInterviewItems(getInterviewStepsAction, interview.id);
 
-  if (hasError) return <LoadError />;
-  if (!interview) return <ShowInterviewModalSkeleton />;
+  const handleAddStep = () => {
+    setSelectedPanel('timeline');
+    setIsAddingStep(true);
+  };
 
   return (
     <>
-      <DialogHeader>
-        <div className='flex gap-5'>
-          <div className='flex-shrink-0 h-14 w-14 bg-accent rounded-lg flex items-center justify-center'>
-            <Building2 className='h-7 w-7 text-primary' />
-          </div>
-
-          <div>
-            <h2 className='text-2xl font-semibold'>{interview.company}</h2>
-            <div className='mt-1 flex items-center text-muted-foreground gap-2'>
-              <Luggage />
-              {interview.position}
-            </div>
-            <div className='mt-2 flex'>
-              <Calendar className='mr-1.5' />
-              {t('applied_on', {
-                date: formatDate(interview.date, MEDIUM_DATE_FORMAT, locale),
-              })}
-              <InterviewStatus
-                interviewId={interview.id}
-                status={interview.status}
-                className='ml-2'
-              />
-            </div>
-          </div>
-        </div>
-      </DialogHeader>
-      <hr className='-mx-6' />
-      <div className='no-scrollbar -mx-4 max-h-9/10 px-4 py-4 flex'>
-        <ShowPanel title={t('timeline')}>
-          <StepsPanel interviewId={interviewId} />
-        </ShowPanel>
-        <ShowPanel title={t('notes')}>
-          <NotesPanel interviewId={interviewId} />
-        </ShowPanel>
+      <InterviewHeader
+        interview={interview}
+        steps={steps}
+        onAddStep={handleAddStep}
+      />
+      <div className='flex gap-6 border-b bg-card px-5 lg:hidden'>
+        {PANELS.map((panel) => (
+          <button
+            key={panel}
+            type='button'
+            aria-pressed={selectedPanel === panel}
+            onClick={() => setSelectedPanel(panel)}
+            className={cn(
+              'border-b-2 border-transparent py-3 text-sm text-muted-foreground',
+              selectedPanel === panel &&
+                'border-primary font-bold text-foreground',
+            )}
+          >
+            {t(panel)}
+          </button>
+        ))}
       </div>
-      <DialogFooter className='mt-6'></DialogFooter>
+      <div className='grid flex-1 lg:grid-cols-[1.6fr_1fr_18rem] lg:divide-x'>
+        <DetailPanel
+          title={t('timeline')}
+          isSelected={selectedPanel === 'timeline'}
+        >
+          <StepsPanel
+            interviewId={interview.id}
+            steps={steps}
+            hasError={hasError}
+            isAdding={isAddingStep}
+            onCloseForm={() => setIsAddingStep(false)}
+            onCreate={addItem}
+            onUpdate={updateItem}
+            onDelete={removeItem}
+          />
+        </DetailPanel>
+        <DetailPanel title={t('notes')} isSelected={selectedPanel === 'notes'}>
+          <NotesPanel interviewId={interview.id} />
+        </DetailPanel>
+        <DetailPanel
+          title={t('facts')}
+          isSelected={selectedPanel === 'facts'}
+          className='bg-card'
+        >
+          <InterviewFacts interview={interview} steps={steps} />
+        </DetailPanel>
+      </div>
     </>
   );
 }

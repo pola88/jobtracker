@@ -1,4 +1,3 @@
-import { Clock } from 'lucide-react';
 import { useState } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
@@ -40,7 +39,7 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
   };
 
   return (
-    <div className='panel p-4 relative group/interview-note'>
+    <article className='panel reveal-group p-4'>
       {editMode && (
         <InterviewNoteForm
           action={(data) =>
@@ -56,22 +55,20 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
       )}
       {!editMode && (
         <>
-          <div className='group-hover/interview-note:visible invisible absolute right-1 top-1'>
-            <EditButton onClick={() => setEditMode(true)} />
-            <DeleteButtonWithConfirm onConfirm={handleDelete} />
-          </div>
-
-          <div className='flex gap-2 items-center'>
-            <Clock className='h-3.5 w-3.5 text-muted-foreground' />
+          <p className='text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere'>
+            {currentNote.content}
+          </p>
+          <div className='mt-1 flex items-center justify-between'>
             <span className='text-xs text-muted-foreground'>
               {daysFromNow(currentNote.createdAt, locale)}
             </span>
+            <div className='reveal-on-hover -mr-2 -mb-2 flex'>
+              <EditButton onClick={() => setEditMode(true)} />
+              <DeleteButtonWithConfirm onConfirm={handleDelete} />
+            </div>
           </div>
-          <p className='text-sm leading-relaxed whitespace-pre-wrap mt-2'>
-            {currentNote.content}
-          </p>
         </>
       )}
-    </div>
+    </article>
   );
 }

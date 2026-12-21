@@ -177,8 +177,26 @@
   "interview": {
     "detail": {
       "applied_on": "Postulado el {date}",
-      "timeline": "Etapas de la entrevista",
-      "notes": "Notas"
+      "timeline": "Proceso",
+      "notes": "Notas",
+      "facts": "Datos",
+      "back": "Postulaciones",
+      "add_step": "Agregar paso",
+      "view_posting": "Ver aviso",
+      "no_steps": "Todavía no hay pasos. Agrega el primero cuando tengas novedades.",
+      "step_of": "Paso {position} de {total}",
+      "steps_done": "{count, plural, one {# paso completado} other {# pasos completados}}",
+      "compensation": "Compensación",
+      "not_set": "Sin definir",
+      "contact": "Contacto",
+      "times": "Tiempos",
+      "applied": "Postulado",
+      "last_step": "Último paso",
+      "not_found": {
+        "title": "No encontramos esta postulación",
+        "description": "Puede que se haya eliminado o que el link sea incorrecto."
+      },
+      "retry": "Reintentar"
     },
     "form": {
       "submit": "Agregar entrevista",
@@ -223,8 +241,6 @@
     }
   },
   "interview-step": {
-    "add": "Agregar un nuevo paso o entrevista a esta postulación...",
-    "no_notes": "Sin notas",
     "form": {
       "title": "Paso de entrevista",
       "description": "Crea un nuevo paso de entrevista",
@@ -258,7 +274,7 @@
     }
   },
   "interview-notes": {
-    "add": "Agregar una nota general sobre esta postulación...",
+    "add": "Escribe una nota o una impresión...",
     "form": {
       "submit": "Agregar nota",
       "fields": {

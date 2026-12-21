@@ -1,28 +1,34 @@
-import { getLocale, getTranslations } from 'next-intl/server';
+import { getTranslations } from 'next-intl/server';
 
 import { Card } from '@/components/card';
 import { InterviewsTable } from '@/components/interviews-table';
+import { AddApplicationBtn } from '@/components/interviews/add-application-button';
 import { Metrics } from '@/components/interviews/metrics';
-import { ShowInterviewModal } from '@/components/interviews/show-interview-modal';
+import { PageHeader } from '@/components/layout/page-header';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function InterviewsPage() {
-  const locale = await getLocale();
-  const t = await getTranslations({ locale, namespace: 'interviews.page' });
+  const t = await getTranslations('interviews.page');
 
   return (
     <>
-      <Metrics />
-      <Card
-        title={t('table.title')}
-        description={t('table.description')}
-        noBorder
-      >
-        <InterviewsTable />
-      </Card>
-      <ShowInterviewModal />
+      <PageHeader
+        title={t('title')}
+        description={t('description')}
+        actions={<AddApplicationBtn />}
+      />
+      <div className='px-5 py-7 md:px-8'>
+        <Metrics />
+        <Card
+          title={t('table.title')}
+          description={t('table.description')}
+          noBorder
+        >
+          <InterviewsTable />
+        </Card>
+      </div>
     </>
   );
 }

@@ -1,12 +1,13 @@
-'use client';
+import { Plus } from 'lucide-react';
+import { useState } from 'react';
 
 import { useTranslations } from 'next-intl';
 
 import { addInterviewNoteAction } from '@/actions/interview-notes';
+import { Button } from '@/components/button';
 import { InterviewNoteDTO } from '@/lib/validators/interview-note';
 
 import { InterviewNoteForm } from '../forms/interview-note';
-import { ExpandableForm } from './expandable-form';
 
 type AddNoteFormProps = {
   interviewId: string;
@@ -15,19 +16,31 @@ type AddNoteFormProps = {
 
 export function AddNoteForm({ interviewId, onCreate }: AddNoteFormProps) {
   const t = useTranslations('interview-notes');
+  const [isOpen, setIsOpen] = useState(false);
+
+  if (!isOpen) {
+    return (
+      <Button
+        variant='dashed'
+        size='xlg'
+        onClick={() => setIsOpen(true)}
+        className='h-auto min-h-12 justify-start text-left whitespace-normal'
+      >
+        <Plus /> {t('add')}
+      </Button>
+    );
+  }
 
   return (
-    <ExpandableForm label={t('add')}>
-      {(close) => (
-        <InterviewNoteForm
-          action={(data) => addInterviewNoteAction(interviewId, data)}
-          onCancel={close}
-          onSuccess={(note) => {
-            onCreate(note);
-            close();
-          }}
-        />
-      )}
-    </ExpandableForm>
+    <div className='panel p-4'>
+      <InterviewNoteForm
+        action={(data) => addInterviewNoteAction(interviewId, data)}
+        onCancel={() => setIsOpen(false)}
+        onSuccess={(note) => {
+          onCreate(note);
+          setIsOpen(false);
+        }}
+      />
+    </div>
   );
 }

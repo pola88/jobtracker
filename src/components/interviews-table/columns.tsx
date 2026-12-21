@@ -1,10 +1,12 @@
 'use client';
 
 import { ColumnDef } from '@tanstack/react-table';
-import { Building2, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
+import { CompanyAvatar } from '@/components/company-avatar';
 import { styles } from '@/components/data-table/styles';
 import { InterviewStatus } from '@/components/interview-status';
+import { Link } from '@/i18n/navigation';
 import { daysFromNow, formatDate } from '@/lib/helpers/date';
 import { type TFunction } from '@/lib/types';
 import { InterviewDTO } from '@/lib/validators/interview';
@@ -21,9 +23,17 @@ export const getColumns = (
     accessorKey: 'company',
     header: ({ column }) => <SortHeader column={column} text={t('company')} />,
     cell: ({ row }) => (
-      <span className='flex gap-2 items-center'>
-        <Building2 className='h-6 w-6' /> {row.original.company}
-      </span>
+      <Link
+        href={`/interviews/${row.original.id}`}
+        // The list would load every application on it in advance.
+        prefetch={false}
+        // The row navigates too.
+        onClick={(evt) => evt.stopPropagation()}
+        className='flex items-center gap-2.5 font-semibold hover:underline'
+      >
+        <CompanyAvatar company={row.original.company} />
+        {row.original.company}
+      </Link>
     ),
   },
   {

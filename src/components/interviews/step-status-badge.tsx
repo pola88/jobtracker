@@ -20,10 +20,7 @@ export const StepStatusBadge = ({ status }: StepStatusBadgeProps) => {
   const t = useTranslations('interview-step.form.fields.status.values');
 
   return (
-    <Badge
-      variant={STATUS_VARIANTS[status] ?? 'default'}
-      className='capitalize w-min flex'
-    >
+    <Badge variant={STATUS_VARIANTS[status] ?? 'default'} className='shrink-0'>
       {t.has(status) ? t(status) : status}
     </Badge>
   );

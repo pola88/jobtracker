@@ -2,13 +2,18 @@
 import { DateTime, Settings } from 'luxon';
 
 import {
-  MEDIUM_DATE_FORMAT,
   daysFromNow,
   formatDate,
+  formatDayAndTime,
   parseDate,
   setTimeOfDay,
 } from './date';
 
+const MEDIUM_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  year: 'numeric',
+  month: 'short',
+  day: '2-digit',
+};
 const NOW = new Date(2024, 5, 15, 12, 0, 0);
 let originalLocale: string;
 
@@ -126,4 +131,23 @@ describe('setTimeOfDay', () => {
       expect(setTimeOfDay(new Date(2024, 2, 5), time)).toBeNull();
     },
   );
+});
+
+describe('formatDayAndTime', () => {
+  beforeEach(() => jest.useFakeTimers({ now: new Date(2024, 2, 5, 23, 30) }));
+  afterEach(() => jest.useRealTimers());
+
+  it.each([
+    ['today', new Date(2024, 2, 5, 8), 'hoy 08:00'],
+    [
+      'tomorrow, in less than an hour',
+      new Date(2024, 2, 6, 0, 15),
+      'mañana 00:15',
+    ],
+    ['yesterday', new Date(2024, 2, 4, 16), 'ayer 16:00'],
+    ['another day', new Date(2024, 2, 7, 11, 30), 'jue, 7 mar 11:30'],
+    ['another year', new Date(2023, 2, 7, 11, 30), 'mar, 7 mar 2023 11:30'],
+  ])('formats %s', (_case, date, expected) => {
+    expect(formatDayAndTime(date, 'es')).toBe(expected);
+  });
 });

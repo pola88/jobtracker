@@ -35,6 +35,13 @@
   --color-destructive: #b42318;
   --color-destructive-foreground: #ffffff;
 
+  --color-tint-orange: #fff0dc;
+  --color-tint-orange-foreground: #92400e;
+  --color-tint-violet: #e9e4fb;
+  --color-tint-violet-foreground: #4c3a9e;
+  --color-tint-blue: #e0eaff;
+  --color-tint-blue-foreground: #1d4ed8;
+
   --color-sidebar: #10201c;
   --color-sidebar-foreground: #b9c6c2;
   --color-sidebar-primary: #0f766e;
@@ -52,6 +59,15 @@
 
 @utility panel {
   @apply bg-card rounded-xl border;
+}
+
+/* Actions that stay out of the way with a mouse. Touch screens always show them. */
+@utility reveal-on-hover {
+  @media (hover: hover) {
+    &:not(:is(.reveal-group:hover, .reveal-group:focus-within) *) {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {

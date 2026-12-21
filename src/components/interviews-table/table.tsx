@@ -4,11 +4,10 @@ import { useMemo } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
 
-import { useModal } from '@/hooks/use-modal';
+import { useRouter } from '@/i18n/navigation';
 
 import DataTable from '../data-table';
 import { LoadError } from '../interviews/load-error';
-import { SHOW_INTERVIEW_MODAL } from '../interviews/modal-names';
 import { getColumns } from './columns';
 import { useInterviewsPage } from './use-interviews-page';
 
@@ -16,7 +15,7 @@ export function InterviewsTable() {
   const locale = useLocale();
   const t = useTranslations('interviews.columns');
   const tTable = useTranslations('table.headers');
-  const { toggleModal } = useModal({ modalName: SHOW_INTERVIEW_MODAL });
+  const router = useRouter();
   const {
     page,
     hasError,
@@ -46,7 +45,7 @@ export function InterviewsTable() {
         <DataTable
           columns={columns}
           data={page?.interviews ?? null}
-          onRowClick={({ id }) => toggleModal({ id })}
+          onRowClick={({ id }) => router.push(`/interviews/${id}`)}
           sorting={sorting}
           onSortingChange={setSorting}
           pagination={{

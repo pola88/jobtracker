@@ -144,20 +144,21 @@ export const countInterview = async (userId: string) =>
     },
   )();
 
-export const getInterviewById = async ({ id, userId }: UserScopedId) =>
-  unstable_cache(
-    async (): Promise<InterviewDTO | null> => {
-      const result = await prisma.interview.findFirst({
-        where: { id, userId },
-      });
-
-      return result ? mapInterviewToDTO(result) : null;
-    },
+export const getInterviewById = async ({
+  id,
+  userId,
+}: UserScopedId): Promise<InterviewDTO | null> => {
+  const interview = await unstable_cache(
+    async () => prisma.interview.findFirst({ where: { id, userId } }),
     ['getInterview', id, userId],
     {
       tags: [interviewTag(id)],
     },
   )();
+
+  // Cached entries are JSON: mapping them outside the cache restores the dates.
+  return interview && mapInterviewToDTO(interview);
+};
 
 export const getInterviewSteps = async ({
   interviewId,

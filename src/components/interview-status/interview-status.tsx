@@ -57,7 +57,7 @@ export const InterviewStatusBadge = ({
     <Badge
       variant={STATUS_VARIANTS[status] ?? 'default'}
       className={cn(
-        'capitalize w-32 flex justify-end gap-0',
+        'w-32 flex justify-end gap-0',
         isLoading && 'opacity-50',
         className,
       )}
