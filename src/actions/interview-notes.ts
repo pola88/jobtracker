@@ -8,14 +8,13 @@ import {
   createInterviewNote,
   deleteInterviewNote,
   findInterviewNoteForUser,
-  updateInterviewNote as updateInterviewNoteInDb,
+  updateInterviewNote,
 } from '@/lib/repository/interview-notes';
 import { findInterviewForUser } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
 import {
   InterviewNoteDTO,
   InterviewNoteFormDTO,
-  interviewNoteBaseSchema,
   interviewNoteFormSchema,
 } from '@/lib/validators/interview-note';
 
@@ -33,12 +32,13 @@ export async function addInterviewNoteAction(
   formData: InterviewNoteFormDTO,
 ): Promise<ActionResponse> {
   try {
+    const user = await requireCurrentUser();
+
     const parsed = interviewNoteFormSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'Nota inválida' };
     }
 
-    const user = await requireCurrentUser();
     const interview = await findInterviewForUser({
       id: interviewId,
       userId: user.id,
@@ -59,7 +59,7 @@ export async function addInterviewNoteAction(
     return {
       success: true,
       message: 'Nota agregada',
-      note: note as InterviewNoteDTO,
+      note,
     };
   } catch (error) {
     console.error(error);
@@ -67,18 +67,19 @@ export async function addInterviewNoteAction(
   }
 }
 
-export async function updateInterviewNote(
+export async function updateInterviewNoteAction(
   interviewId: string,
   noteId: string,
   formData: InterviewNoteFormDTO,
 ): Promise<ActionResponse> {
   try {
+    const user = await requireCurrentUser();
+
     const parsed = interviewNoteFormSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'Invalid note' };
     }
 
-    const user = await requireCurrentUser();
     const interview = await findInterviewForUser({
       id: interviewId,
       userId: user.id,
@@ -88,7 +89,7 @@ export async function updateInterviewNote(
       return { success: false, message: 'Invalid note' };
     }
 
-    const note = await updateInterviewNoteInDb({
+    const note = await updateInterviewNote({
       noteId,
       interviewId: interview.id,
       userId: user.id,
@@ -97,9 +98,7 @@ export async function updateInterviewNote(
 
     updateTag(interviewNotesTag(interview.id));
 
-    const parsedNote = interviewNoteBaseSchema.safeParse(note);
-
-    return { success: true, note: parsedNote.data };
+    return { success: true, note };
   } catch (error) {
     console.error(error);
     return { success: false, message: 'Invalid note' };
@@ -109,7 +108,7 @@ export async function updateInterviewNote(
 export async function deleteInterviewNoteAction({
   noteId,
   interviewId,
-}: DeleteInterviewNoteAttrs): Promise<void> {
+}: DeleteInterviewNoteAttrs): Promise<ActionResponseBase> {
   try {
     const user = await requireCurrentUser();
     const note = await findInterviewNoteForUser({
@@ -119,15 +118,16 @@ export async function deleteInterviewNoteAction({
     });
 
     if (!note) {
-      return;
+      return { success: false, message: 'Nota no encontrada' };
     }
 
     await deleteInterviewNote({ noteId, interviewId, userId: user.id });
 
     invalidateInterviewCaches();
     updateTag(interviewNotesTag(interviewId));
+    return { success: true, message: 'Nota eliminada' };
   } catch (error) {
     console.error(error);
-    throw error;
+    return { success: false, message: 'No se pudo eliminar la nota' };
   }
 }

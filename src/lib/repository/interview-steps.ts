@@ -3,7 +3,11 @@ import 'server-only';
 import { prisma } from '@/lib/prisma';
 import { touchInterview } from '@/lib/repository/interviews';
 import { UserScopedInterview } from '@/lib/repository/types';
-import { InterviewStepFormDTO } from '@/lib/validators/interview-step';
+import {
+  InterviewStepDTO,
+  InterviewStepFormDTO,
+  mapInterviewStepToDTO,
+} from '@/lib/validators/interview-step';
 
 type InterviewStepRef = UserScopedInterview & { stepId: string };
 
@@ -25,12 +29,13 @@ export const createInterviewStep = async ({
 }: {
   interviewId: string;
   data: InterviewStepFormDTO;
-}) =>
+}): Promise<InterviewStepDTO> =>
   prisma.$transaction(async (tx) => {
-    await tx.interviewStep.create({
+    const step = await tx.interviewStep.create({
       data: { interviewId, ...toInterviewStepData(data) },
     });
     await touchInterview(interviewId, tx);
+    return mapInterviewStepToDTO(step);
   });
 
 export const findInterviewStepForUser = async (ref: InterviewStepRef) =>

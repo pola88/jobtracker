@@ -19,14 +19,16 @@ import {
   getInterviews,
   getMetric,
   updateInterview,
-  updateInterviewStatus as updateInterviewStatusInDb,
+  updateInterviewStatus,
 } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
+import { entityIdSchema } from '@/lib/validators/id';
 import {
   InterviewFormDTO,
   InterviewListQueryInput,
   interviewFormSchema,
   interviewListQuerySchema,
+  interviewStatusUpdateSchema,
 } from '@/lib/validators/interview';
 
 export type ActionResponse = ActionResponseBase & {
@@ -37,12 +39,13 @@ export async function createInterviewAction(
   formData: InterviewFormDTO,
 ): Promise<ActionResponse> {
   try {
+    const user = await requireCurrentUser();
+
     const parsed = interviewFormSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'Datos inválidos' };
     }
 
-    const user = await requireCurrentUser();
     const interview = await createInterview({
       userId: user.id,
       data: parsed.data,
@@ -67,12 +70,12 @@ export async function updateInterviewAction(
   formData: InterviewFormDTO,
 ): Promise<ActionResponse> {
   try {
+    const user = await requireCurrentUser();
+
     const parsed = interviewFormSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'Datos inválidos' };
     }
-
-    const user = await requireCurrentUser();
 
     const interview = await findInterviewForUser({
       id: interviewId,
@@ -92,7 +95,7 @@ export async function updateInterviewAction(
     return {
       success: true,
       message: 'Entrevista actualizada',
-      interviewId: interviewId,
+      interviewId,
     };
   } catch (error) {
     console.error(error);
@@ -102,63 +105,60 @@ export async function updateInterviewAction(
 
 export async function deleteInterviewAction(
   interviewId: string,
-): Promise<void> {
+): Promise<ActionResponseBase> {
   try {
-    if (!interviewId) {
-      throw new Error('Invalid id');
-    }
-
     const user = await requireCurrentUser();
 
-    const existingInterview = await findInterviewForUser({
-      id: interviewId,
-      userId: user.id,
-    });
-
-    if (!existingInterview) {
-      return;
+    const parsed = entityIdSchema().safeParse(interviewId);
+    if (!parsed.success) {
+      return { success: false, message: 'Datos inválidos' };
     }
 
-    await deleteInterview({ id: interviewId, userId: user.id });
+    const ref = { id: parsed.data, userId: user.id };
+    const interview = await findInterviewForUser(ref);
+    if (!interview) {
+      return { success: false, message: 'Entrevista no encontrada' };
+    }
 
-    invalidateInterviewCaches();
+    await deleteInterview(ref);
+
+    invalidateInterviewCaches(ref.id);
     updateTag(INTERVIEWS_SIZE_TAG);
+    return { success: true, message: 'Entrevista eliminada' };
   } catch (error) {
     console.error(error);
-    throw error;
+    return { success: false, message: 'No se pudo eliminar la entrevista' };
   }
 }
 
-export async function updateInterviewStatus(
+export async function updateInterviewStatusAction(
   interviewId: string,
   newStatus: InterviewStatus,
-): Promise<void> {
+): Promise<ActionResponseBase> {
   try {
-    if (!interviewId || typeof interviewId !== 'string') {
-      throw new Error('Identificador inválido');
-    }
-
     const user = await requireCurrentUser();
 
-    const existingInterview = await findInterviewForUser({
+    const parsed = interviewStatusUpdateSchema.safeParse({
       id: interviewId,
-      userId: user.id,
-    });
-
-    if (!existingInterview) {
-      return;
-    }
-
-    await updateInterviewStatusInDb({
-      id: interviewId,
-      userId: user.id,
       status: newStatus,
     });
+    if (!parsed.success) {
+      return { success: false, message: 'Datos inválidos' };
+    }
 
-    invalidateInterviewCaches(interviewId);
+    const ref = { id: parsed.data.id, userId: user.id };
+    const interview = await findInterviewForUser(ref);
+    if (!interview) {
+      return { success: false, message: 'Entrevista no encontrada' };
+    }
+
+    await updateInterviewStatus({ ...ref, status: parsed.data.status });
+
+    invalidateInterviewCaches(ref.id);
+    return { success: true, message: 'Estado actualizado' };
   } catch (error) {
     console.error(error);
-    throw error;
+    return { success: false, message: 'No se pudo actualizar el estado' };
   }
 }
 

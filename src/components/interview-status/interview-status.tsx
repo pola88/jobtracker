@@ -6,8 +6,10 @@ import { ReactNode } from 'react';
 import { useCallback, useState, useTransition } from 'react';
 
 import { InterviewStatus as InterviewStatusEnum } from '@prisma/client';
+import { useTranslations } from 'next-intl';
+import { toast } from 'sonner';
 
-import { updateInterviewStatus } from '@/actions/interviews';
+import { updateInterviewStatusAction } from '@/actions/interviews';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -18,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
+import { useInterviewStore } from '@/stores/interview';
 
 type InterviewStatusProps = {
   status: string;
@@ -76,20 +79,27 @@ export const InterviewStatus = ({
   status,
   className,
 }: StatusProp) => {
+  const t = useTranslations('generic_errors');
+  const touch = useInterviewStore((state) => state.touch);
   const [isLoading, startUpdateTransition] = useTransition();
   const [currentStatus, setCurrentStatus] = useState(status);
 
   const onUpdateStatus = useCallback(
     (newStatus: string) => {
       startUpdateTransition(async () => {
-        await updateInterviewStatus(
+        const result = await updateInterviewStatusAction(
           interviewId,
           newStatus as InterviewStatusEnum,
         );
+        if (!result.success) {
+          toast.error(t('update_failed'), { position: 'top-right' });
+          return;
+        }
         setCurrentStatus(newStatus as InterviewStatusEnum);
+        touch();
       });
     },
-    [interviewId],
+    [interviewId, t, touch],
   );
 
   return (

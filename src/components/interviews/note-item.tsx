@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 
 import {
   deleteInterviewNoteAction,
-  updateInterviewNote,
+  updateInterviewNoteAction,
 } from '@/actions/interview-notes';
 import { InterviewNoteForm } from '@/components/forms/interview-note';
 import { daysFromNow } from '@/lib/helpers/date';
@@ -25,11 +25,12 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
   const [editMode, setEditMode] = useState(false);
   const [currentNote, setNote] = useState<InterviewNoteDTO>(note);
   const handleOnDelete = useCallback(async () => {
-    await deleteInterviewNoteAction({
+    const result = await deleteInterviewNoteAction({
       noteId: note.id,
       interviewId: note.interviewId,
     });
-    onDelete(note.id);
+    if (result.success) onDelete(note.id);
+    return result;
   }, [note.id, onDelete, note.interviewId]);
 
   const handelOnEditBtn = useCallback(() => {
@@ -38,7 +39,7 @@ export function NoteItem({ note, onDelete }: NoteItemProps) {
 
   const handleEdit = useCallback(
     async (formData: InterviewNoteFormDTO) => {
-      const result = await updateInterviewNote(
+      const result = await updateInterviewNoteAction(
         note.interviewId,
         note.id,
         formData,

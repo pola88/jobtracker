@@ -60,6 +60,8 @@
   "generic_errors": {
     "invalid_data": "Datos invalidos",
     "unknown_error": "Error inesperado. Intente devuelta.",
+    "delete_failed": "No se pudo eliminar. Intente nuevamente.",
+    "update_failed": "No se pudo guardar el cambio. Intente nuevamente.",
     "too_many_requests": "Demasiados intentos. Intente nuevamente más tarde."
   },
   "table": {

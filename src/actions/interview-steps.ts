@@ -8,7 +8,7 @@ import {
   createInterviewStep,
   deleteInterviewStep,
   findInterviewStepForUser,
-  updateInterviewStep as updateInterviewStepInDb,
+  updateInterviewStep,
 } from '@/lib/repository/interview-steps';
 import { findInterviewForUser } from '@/lib/repository/interviews';
 import { ActionResponseBase } from '@/lib/types';
@@ -32,12 +32,13 @@ export async function addInterviewStepAction(
   formData: InterviewStepFormDTO,
 ): Promise<ActionResponse> {
   try {
+    const user = await requireCurrentUser();
+
     const parsed = interviewStepFormSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'Paso inválido' };
     }
 
-    const user = await requireCurrentUser();
     const interview = await findInterviewForUser({
       id: interviewId,
       userId: user.id,
@@ -47,14 +48,14 @@ export async function addInterviewStepAction(
       return { success: false, message: 'Entrevista no encontrada' };
     }
 
-    await createInterviewStep({
+    const step = await createInterviewStep({
       interviewId: interview.id,
       data: parsed.data,
     });
 
     invalidateInterviewCaches();
     updateTag(interviewStepsTag(interviewId));
-    return { success: true, message: 'Paso agregado' };
+    return { success: true, message: 'Paso agregado', step };
   } catch (error) {
     console.error(error);
     return { success: false, message: 'No se pudo guardar el paso' };
@@ -67,12 +68,13 @@ export async function updateInterviewStepAction(
   formData: InterviewStepFormDTO,
 ): Promise<ActionResponse> {
   try {
+    const user = await requireCurrentUser();
+
     const parsed = interviewStepFormSchema.safeParse(formData);
     if (!parsed.success) {
       return { success: false, message: 'Paso inválido' };
     }
 
-    const user = await requireCurrentUser();
     const step = await findInterviewStepForUser({
       stepId,
       interviewId,
@@ -83,7 +85,7 @@ export async function updateInterviewStepAction(
       return { success: false, message: 'Paso no encontrado' };
     }
 
-    await updateInterviewStepInDb({
+    await updateInterviewStep({
       stepId: step.id,
       interviewId: step.interviewId,
       userId: user.id,
@@ -101,7 +103,7 @@ export async function updateInterviewStepAction(
 export async function deleteInterviewStepAction({
   stepId,
   interviewId,
-}: DeleteInterviewStepAttrs) {
+}: DeleteInterviewStepAttrs): Promise<ActionResponseBase> {
   try {
     const user = await requireCurrentUser();
     const step = await findInterviewStepForUser({
@@ -111,7 +113,7 @@ export async function deleteInterviewStepAction({
     });
 
     if (!step) {
-      return;
+      return { success: false, message: 'Paso no encontrado' };
     }
 
     await deleteInterviewStep({
@@ -122,8 +124,9 @@ export async function deleteInterviewStepAction({
 
     updateTag(interviewStepsTag(step.interviewId));
     invalidateInterviewCaches();
+    return { success: true, message: 'Paso eliminado' };
   } catch (error) {
     console.error(error);
-    throw error;
+    return { success: false, message: 'No se pudo eliminar el paso' };
   }
 }

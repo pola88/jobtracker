@@ -1,7 +1,10 @@
 /** @jest-environment node */
+import { buildInterviewNoteRecord } from '@/test-utils/prisma-fixtures';
+
 import {
   interviewNoteBaseSchema,
   interviewNoteFormSchema,
+  mapInterviewNoteToDTO,
 } from './interview-note';
 
 const UUID = '3f1c2b9a-8d4e-4f6a-9b1c-2d3e4f5a6b7c';
@@ -12,7 +15,6 @@ const buildNote = (overrides: Record<string, unknown> = {}) => ({
   interviewId: UUID,
   content: 'Great call',
   createdAt: new Date('2024-01-01T00:00:00.000Z'),
-  updatedAt: new Date('2024-01-02T00:00:00.000Z'),
   ...overrides,
 });
 
@@ -42,7 +44,7 @@ describe('interviewNoteFormSchema', () => {
 });
 
 describe('interviewNoteBaseSchema', () => {
-  it('accepts a note with uuid ids and Date timestamps', () => {
+  it('accepts a note with uuid ids and a Date timestamp', () => {
     expect(interviewNoteBaseSchema.safeParse(buildNote()).success).toBe(true);
   });
 
@@ -68,5 +70,34 @@ describe('interviewNoteBaseSchema', () => {
         buildNote({ id: CUID, interviewId: CUID }),
       ).success,
     ).toBe(true);
+  });
+});
+
+describe('mapInterviewNoteToDTO', () => {
+  it('maps a record to a DTO that satisfies the schema', () => {
+    const record = buildInterviewNoteRecord();
+    const dto = mapInterviewNoteToDTO(record);
+
+    expect(dto).toEqual(record);
+    expect(interviewNoteBaseSchema.safeParse(dto).success).toBe(true);
+  });
+
+  it('only exposes the DTO fields', () => {
+    const recordWithRelation = {
+      ...buildInterviewNoteRecord(),
+      interview: { userId: 'user-secret-id' },
+    };
+
+    expect(
+      Object.keys(mapInterviewNoteToDTO(recordWithRelation)).sort(),
+    ).toEqual(['content', 'createdAt', 'id', 'interviewId']);
+  });
+
+  it('restores the date of a record that went through JSON', () => {
+    const record = buildInterviewNoteRecord();
+
+    expect(mapInterviewNoteToDTO(JSON.parse(JSON.stringify(record)))).toEqual(
+      record,
+    );
   });
 });

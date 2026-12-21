@@ -45,6 +45,11 @@ export const interviewFormSchema = interviewBaseSchema.omit({
   updatedAt: true,
 });
 
+export const interviewStatusUpdateSchema = interviewBaseSchema.pick({
+  id: true,
+  status: true,
+});
+
 export type InterviewFormDTO = z.infer<typeof interviewFormSchema>;
 export type InterviewDTO = z.infer<typeof interviewBaseSchema>;
 

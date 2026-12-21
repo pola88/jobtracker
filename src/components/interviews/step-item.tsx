@@ -32,11 +32,12 @@ const statusPropsMap: Record<string, StatusMap> = {
 
 export function StepItem({ step, onDelete }: StepItemProps) {
   const handleOnDelete = useCallback(async () => {
-    await deleteInterviewStepAction({
+    const result = await deleteInterviewStepAction({
       stepId: step.id,
       interviewId: step.interviewId,
     });
-    onDelete(step.id);
+    if (result.success) onDelete(step.id);
+    return result;
   }, [step, onDelete]);
 
   const handleOnEditBtn = () => {};

@@ -1,4 +1,4 @@
-import { InterviewStepStatus } from '@prisma/client';
+import { type InterviewStep, InterviewStepStatus } from '@prisma/client';
 import { z } from 'zod';
 
 import { entityIdSchema } from '@/lib/validators/id';
@@ -26,5 +26,20 @@ export const interviewStepFormSchema = interviewStepBaseSchema.omit({
   interviewId: true,
 });
 
-export type InterviewStepDTO = z.infer<typeof interviewStepBaseSchema>;
+// The form requires a date, but the column is nullable.
+export type InterviewStepDTO = Omit<
+  z.infer<typeof interviewStepBaseSchema>,
+  'scheduledAt'
+> & { scheduledAt: Date | null };
 export type InterviewStepFormDTO = z.infer<typeof interviewStepFormSchema>;
+
+export function mapInterviewStepToDTO(step: InterviewStep): InterviewStepDTO {
+  return {
+    id: step.id,
+    interviewId: step.interviewId,
+    title: step.title,
+    status: step.status,
+    scheduledAt: step.scheduledAt && new Date(step.scheduledAt),
+    notes: step.notes ?? undefined,
+  };
+}

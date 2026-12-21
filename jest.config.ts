@@ -13,4 +13,20 @@ const config: Config = {
   clearMocks: true,
 };
 
-export default createJestConfig(config);
+// next/jest ignores all of node_modules, but these packages only ship ESM.
+const ESM_PACKAGES = [
+  'next-intl',
+  'use-intl',
+  'intl-messageformat',
+  '@formatjs',
+];
+
+const createConfig = async (): Promise<Config> => ({
+  ...(await createJestConfig(config)()),
+  transformIgnorePatterns: [
+    `/node_modules/(?!(${ESM_PACKAGES.join('|')})/)`,
+    '^.+\\.module\\.(css|sass|scss)$',
+  ],
+});
+
+export default createConfig;
