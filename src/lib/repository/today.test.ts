@@ -16,13 +16,18 @@ jest.mock('@/lib/prisma', () => ({
 }));
 
 const findMany = jest.mocked(prisma.interview.findMany);
+const STALLED_QUERY = {
+  userId: 'owner-id',
+  staleAfterDays: 10,
+  ghostedAfterDays: 20,
+};
 const mockRows = (rows: object[]) => findMany.mockResolvedValue(rows as never);
 
 beforeEach(() => mockRows([]));
 
 it.each([
   ['agenda', () => findAgenda('owner-id')],
-  ['stalled', () => findStalledInterviews('owner-id')],
+  ['stalled', () => findStalledInterviews(STALLED_QUERY)],
   ['funnel', () => findFunnelInterviews({ userId: 'owner-id', days: 90 })],
 ])('scopes the %s to its owner', async (_name, find) => {
   await find();
@@ -72,19 +77,31 @@ describe('findAgenda', () => {
 });
 
 describe('findStalledInterviews', () => {
-  it('tells when the last thing that happened was a follow-up', async () => {
-    mockRows([
-      { id: 'followed', steps: [{ type: 'follow_up' }] },
-      { id: 'interviewed', steps: [{ type: 'interview' }] },
-      { id: 'untouched', steps: [] },
-    ]);
+  const NOW = new Date('2024-03-30T12:00:00.000Z');
+  const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000);
 
-    const stalled = await findStalledInterviews('owner-id');
+  beforeEach(() => jest.useFakeTimers({ now: NOW }));
+  afterEach(() => jest.useRealTimers());
 
-    expect(stalled.map((item) => item.hasUnansweredFollowUp)).toEqual([
-      true,
-      false,
-      false,
-    ]);
+  it("uses the user's limit", async () => {
+    await findStalledInterviews(STALLED_QUERY);
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({ updatedAt: { lte: daysAgo(10) } }),
+      }),
+    );
+  });
+
+  it.each([
+    ['19 days', 19, [], false],
+    ['20 days', 20, [], true],
+    ['an unanswered follow-up', 10, [{ type: 'follow_up' }], true],
+    ['news after the follow-up', 10, [{ type: 'interview' }], false],
+  ])('after %s', async (_case, days, steps, suggestsGhosted) => {
+    mockRows([{ id: 'one', updatedAt: daysAgo(days), steps }]);
+
+    const [stalled] = await findStalledInterviews(STALLED_QUERY);
+    expect(stalled.suggestsGhosted).toBe(suggestsGhosted);
   });
 });

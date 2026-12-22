@@ -454,7 +454,13 @@ describe('updateInterviewStatusAction', () => {
 describe('getInterviewsAction', () => {
   it('returns the page for the signed-in user', async () => {
     const page = {
-      interviews: [{ ...mapInterviewToDTO(INTERVIEW), nextStep: null }],
+      interviews: [
+        {
+          ...mapInterviewToDTO(INTERVIEW),
+          nextStep: null,
+          daysWithoutNews: null,
+        },
+      ],
       nextCursor: INTERVIEW.id,
       total: 11,
     };
@@ -471,6 +477,7 @@ describe('getInterviewsAction', () => {
     ).resolves.toEqual(page);
     expect(repository.getInterviews).toHaveBeenCalledWith({
       userId: OWNER.id,
+      staleAfterDays: OWNER.staleAfterDays,
       cursor: 'some-cursor',
       pageSize: 20,
       sortBy: { company: 'asc' },
@@ -484,6 +491,7 @@ describe('getInterviewsAction', () => {
 
     expect(repository.getInterviews).toHaveBeenCalledWith({
       userId: OWNER.id,
+      staleAfterDays: OWNER.staleAfterDays,
       pageSize: 10,
     });
   });
@@ -500,6 +508,7 @@ describe('getInterviewsAction', () => {
     expect(repository.getInterviews).toHaveBeenCalledTimes(1);
     expect(repository.getInterviews).toHaveBeenCalledWith({
       userId: OWNER.id,
+      staleAfterDays: OWNER.staleAfterDays,
       pageSize: 10,
     });
   });

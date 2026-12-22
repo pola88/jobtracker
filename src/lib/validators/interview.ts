@@ -133,6 +133,8 @@ type NextStep = Pick<InterviewStep, 'title' | 'status' | 'scheduledAt'>;
 /** An application in the list, with its first step that has no result yet. */
 export type InterviewListItemDTO = InterviewDTO & {
   nextStep: NextStep | null;
+  /** Null when it doesn't need attention. */
+  daysWithoutNews: number | null;
 };
 
 export function mapInterviewToListItemDTO({
@@ -140,7 +142,7 @@ export function mapInterviewToListItemDTO({
   ...interview
 }: Interview & {
   steps: NextStep[];
-}): InterviewListItemDTO {
+}): Omit<InterviewListItemDTO, 'daysWithoutNews'> {
   return {
     ...mapInterviewToDTO(interview),
     nextStep: nextStep

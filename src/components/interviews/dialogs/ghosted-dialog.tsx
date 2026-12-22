@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { updateInterviewStatusAction } from '@/actions/interviews';
 import { formatShortDate, getDaysSince } from '@/lib/helpers/date';
 
-import { ActionDialog } from './action-dialog';
+import { ActionDialog } from '../../action-dialog';
 
 type GhostedDialogProps = {
   interviewId: string;

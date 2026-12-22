@@ -21,7 +21,7 @@ const renderSidebar = (pathname: string, locale: 'en' | 'es' = 'es') => {
   jest.mocked(usePathname).mockReturnValue(pathname);
   renderWithIntl(
     <SidebarProvider>
-      <AppSidebar userEmail='ana@example.com' applicationCount={38} />
+      <AppSidebar userName='ana@example.com' applicationCount={38} />
       <MobileNav />
     </SidebarProvider>,
     locale,
@@ -29,10 +29,10 @@ const renderSidebar = (pathname: string, locale: 'en' | 'es' = 'es') => {
   return router;
 };
 
-const clickLogout = (index: number) =>
+const clickLogout = () =>
   userEvent
     .setup()
-    .click(screen.getAllByRole('button', { name: 'Cerrar sesión' })[index]);
+    .click(screen.getByRole('button', { name: 'Cerrar sesión' }));
 
 beforeEach(() => {
   global.fetch = jest.fn().mockResolvedValue({ ok: true });
@@ -70,11 +70,13 @@ describe.each(NAVIGATIONS)('%s', (_name, index) => {
     expect(link).toHaveAttribute('href', '/en/interviews');
     expect(link).not.toHaveAttribute('aria-current');
   });
+});
 
+describe('logging out', () => {
   it('goes to the login page of the active locale after logging out', async () => {
     const router = renderSidebar('/es/interviews');
 
-    await clickLogout(index);
+    await clickLogout();
 
     expect(fetch).toHaveBeenCalledWith('/api/auth/logout', { method: 'POST' });
     await waitFor(() =>
@@ -90,7 +92,7 @@ describe.each(NAVIGATIONS)('%s', (_name, index) => {
     jest.mocked(fetch).mockImplementation(respond as unknown as typeof fetch);
     const router = renderSidebar('/es/interviews');
 
-    await clickLogout(index);
+    await clickLogout();
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(

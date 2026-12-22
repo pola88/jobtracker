@@ -8,9 +8,9 @@ import type {
   InterviewStepStatus,
 } from '@/lib/validators/interview-step';
 
+import { ActionDialog } from '../../action-dialog';
 import { ChoiceGroup } from '../../choice-group';
 import { useStatusSuggestion } from '../use-status-suggestion';
-import { ActionDialog } from './action-dialog';
 import { NotesField } from './notes-field';
 
 const STEP_RESULTS = ['passed', 'waiting', 'failed'] as const;

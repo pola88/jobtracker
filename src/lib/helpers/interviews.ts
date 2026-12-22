@@ -3,12 +3,6 @@ import {
   type InterviewListItemDTO,
   STATUS_GROUPS,
 } from '@/lib/validators/interview';
-import type { StalledInterviewDTO } from '@/lib/validators/today';
-
-/** Days without changes until an open application needs attention. */
-export const STALE_AFTER_DAYS = 14;
-
-const GHOSTED_AFTER_DAYS = 28;
 
 export const isClosed = ({ status }: Pick<InterviewListItemDTO, 'status'>) =>
   STATUS_GROUPS.closed.some((closedStatus) => closedStatus === status);
@@ -19,22 +13,16 @@ export const isClosed = ({ status }: Pick<InterviewListItemDTO, 'status'>) =>
  * counts as a change. `findStalledInterviews` applies the same rule.
  */
 export const getDaysWithoutNews = (
-  interview: InterviewListItemDTO,
+  interview: Pick<InterviewListItemDTO, 'status' | 'nextStep' | 'updatedAt'>,
+  staleAfterDays: number,
 ): number | null => {
   const { nextStep, status, updatedAt } = interview;
   const hasDate = nextStep?.status === 'scheduled' && nextStep.scheduledAt;
   if (isClosed(interview) || status === 'saved' || hasDate) return null;
 
   const days = getDaysSince(updatedAt);
-  return days >= STALE_AFTER_DAYS ? days : null;
+  return days >= staleAfterDays ? days : null;
 };
-
-/** A second message is unlikely to help after a follow-up or a long silence. */
-export const shouldSuggestGhosted = ({
-  updatedAt,
-  hasUnansweredFollowUp,
-}: StalledInterviewDTO): boolean =>
-  hasUnansweredFollowUp || getDaysSince(updatedAt) >= GHOSTED_AFTER_DAYS;
 
 /** "Globant · Tech Lead", or only the company when there is no position. */
 export const getApplicationName = ({

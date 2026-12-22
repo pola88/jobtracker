@@ -67,7 +67,7 @@ const buildStalled = (
   position: null,
   status: 'active',
   updatedAt: daysFromToday(-15),
-  hasUnansweredFollowUp: false,
+  suggestsGhosted: false,
   ...overrides,
 });
 
@@ -76,7 +76,9 @@ const renderToday = (
   stalled: StalledInterviewDTO[] = [],
 ) => {
   renderWithIntl(
-    <TodayView today={{ agenda, stalled, funnel: getFunnel([]) }} />,
+    <TodayView
+      today={{ agenda, stalled, staleAfterDays: 14, funnel: getFunnel([]) }}
+    />,
   );
   return userEvent.setup();
 };
@@ -179,10 +181,7 @@ describe('stalled applications', () => {
       success: false,
       message: 'action_errors.interview_not_found',
     });
-    const user = renderToday(
-      [],
-      [buildStalled({ hasUnansweredFollowUp: true })],
-    );
+    const user = renderToday([], [buildStalled({ suggestsGhosted: true })]);
 
     await user.click(button('Mark as ghosted'));
     const dialog = within(screen.getByRole('dialog'));

@@ -16,6 +16,7 @@ import {
   updateInterview,
   updateInterviewStatus,
 } from '@/lib/repository/interviews';
+import { findInterviewsToExport } from '@/lib/repository/interviews-export';
 import { ActionResponseBase } from '@/lib/types';
 import { entityIdSchema } from '@/lib/validators/id';
 import {
@@ -165,7 +166,11 @@ export async function updateInterviewStatusAction(
 export const getInterviewsAction = async (query: InterviewListQueryInput) => {
   const user = await requireCurrentUser();
   const parsed = interviewListQuerySchema.parse(query);
-  return getInterviews({ ...parsed, userId: user.id });
+  return getInterviews({
+    ...parsed,
+    userId: user.id,
+    staleAfterDays: user.staleAfterDays,
+  });
 };
 
 export const getMetricAction = async () => {
@@ -186,4 +191,9 @@ export const getInterviewNotesAction = async (interviewId: string) => {
 export const getInterviewStepsAction = async (interviewId: string) => {
   const user = await requireCurrentUser();
   return getInterviewSteps({ interviewId, userId: user.id });
+};
+
+export const exportInterviewsAction = async () => {
+  const user = await requireCurrentUser();
+  return findInterviewsToExport(user.id);
 };

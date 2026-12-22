@@ -2,7 +2,6 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { formatShortDate } from '@/lib/helpers/date';
-import { getDaysWithoutNews } from '@/lib/helpers/interviews';
 import { cn } from '@/lib/utils';
 import { InterviewListItemDTO } from '@/lib/validators/interview';
 
@@ -17,7 +16,7 @@ type InterviewCardProps = {
 export const InterviewCard = ({ interview }: InterviewCardProps) => {
   const t = useTranslations('interview.detail');
   const locale = useLocale();
-  const { id, company, position, date, status } = interview;
+  const { id, company, position, date, status, daysWithoutNews } = interview;
 
   return (
     <Link
@@ -26,8 +25,7 @@ export const InterviewCard = ({ interview }: InterviewCardProps) => {
       prefetch={false}
       className={cn(
         'panel flex flex-col gap-1.5 p-4 text-sm',
-        getDaysWithoutNews(interview) !== null &&
-          'border-warning-foreground/30',
+        daysWithoutNews !== null && 'border-warning-foreground/30',
       )}
     >
       <span className='flex items-start justify-between gap-3'>

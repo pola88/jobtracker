@@ -2,10 +2,7 @@ import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
 import { getDaysSince } from '@/lib/helpers/date';
-import {
-  getApplicationName,
-  shouldSuggestGhosted,
-} from '@/lib/helpers/interviews';
+import { getApplicationName } from '@/lib/helpers/interviews';
 import type { StalledInterviewDTO } from '@/lib/validators/today';
 
 import { FollowUpDialog } from '../interviews/dialogs/follow-up-dialog';
@@ -13,11 +10,15 @@ import { GhostedDialog } from '../interviews/dialogs/ghosted-dialog';
 
 type StalledItemProps = {
   interview: StalledInterviewDTO;
+  staleAfterDays: number;
 };
 
-export const StalledItem = ({ interview }: StalledItemProps) => {
+export const StalledItem = ({
+  interview,
+  staleAfterDays,
+}: StalledItemProps) => {
   const t = useTranslations('interviews.next_step');
-  const { id, updatedAt } = interview;
+  const { id, updatedAt, suggestsGhosted } = interview;
   const name = getApplicationName(interview);
   const withoutNews = t('no_news', { days: getDaysSince(updatedAt) });
 
@@ -33,7 +34,7 @@ export const StalledItem = ({ interview }: StalledItemProps) => {
         </Link>
         <p className='text-sm text-warning-foreground'>{withoutNews}</p>
       </div>
-      {shouldSuggestGhosted(interview) ? (
+      {suggestsGhosted ? (
         <GhostedDialog
           interviewId={id}
           description={name}
@@ -41,6 +42,7 @@ export const StalledItem = ({ interview }: StalledItemProps) => {
         />
       ) : (
         <FollowUpDialog
+          staleAfterDays={staleAfterDays}
           interviewId={id}
           description={`${name} · ${withoutNews}`}
         />

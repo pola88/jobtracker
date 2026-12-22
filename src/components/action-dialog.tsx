@@ -25,6 +25,9 @@ type ActionDialogProps = {
   title: string;
   description: string;
   submitLabel: string;
+  submitVariant?: ButtonProps['variant'];
+  /** Shown once it succeeds, instead of "Saved". */
+  successMessage?: string;
   /** Fields of the form. */
   children: ReactNode;
   onSubmit: (formData: FormData) => Promise<ActionResponseBase>;
@@ -37,6 +40,8 @@ export const ActionDialog = ({
   title,
   description,
   submitLabel,
+  submitVariant,
+  successMessage,
   children,
   onSubmit,
 }: ActionDialogProps) => {
@@ -71,7 +76,9 @@ export const ActionDialog = ({
         return;
       }
       setIsOpen(false);
-      toast.success(t('common.saved'), { position: 'top-right' });
+      toast.success(successMessage ?? t('common.saved'), {
+        position: 'top-right',
+      });
     });
   };
 
@@ -102,7 +109,7 @@ export const ActionDialog = ({
                 {t('common.cancel')}
               </Button>
             </DialogClose>
-            <Button type='submit' isLoading={isPending}>
+            <Button type='submit' variant={submitVariant} isLoading={isPending}>
               {submitLabel}
             </Button>
           </DialogFooter>

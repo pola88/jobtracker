@@ -27,6 +27,7 @@ jest.mock('@/actions/interviews', () => ({
 const INTERVIEW: InterviewListItemDTO = {
   ...mapInterviewToDTO(buildInterviewRecord()),
   nextStep: null,
+  daysWithoutNews: null,
 };
 const COUNTS = {
   total: 14,
@@ -82,11 +83,15 @@ describe('InterviewsList', () => {
   });
 
   it('shows the statuses and dates in Spanish', async () => {
+    jest.mocked(getInterviewsAction).mockResolvedValue({
+      interviews: [{ ...INTERVIEW, daysWithoutNews: 20 }],
+      total: 1,
+    });
     renderList('es');
 
     expect(await screen.findByText('Activa')).toBeVisible();
     expect(screen.getByText('1 mar 2024')).toBeVisible();
-    expect(screen.getByText(/^Sin novedades hace \d+ días$/)).toBeVisible();
+    expect(screen.getByText('Sin novedades hace 20 días')).toBeVisible();
   });
 });
 
@@ -370,7 +375,7 @@ describe('next step', () => {
 
   it('says for how long an open application had no news', async () => {
     await showInterview({
-      updatedAt: new Date(Date.now() - 21 * 24 * 60 * 60 * 1000),
+      daysWithoutNews: 21,
     });
     expect(screen.getByText('No news for 21 days')).toBeVisible();
   });
@@ -378,7 +383,6 @@ describe('next step', () => {
   it('shows nothing for a closed application', async () => {
     await showInterview({
       status: 'rejected',
-      updatedAt: new Date(2020, 0, 1),
       nextStep: { title: 'Final', status: 'scheduled', scheduledAt: today },
     });
     expect(screen.queryByText(/Final|No news/)).not.toBeInTheDocument();

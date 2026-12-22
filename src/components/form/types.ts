@@ -1,4 +1,7 @@
-import type { HTMLInputTypeAttribute } from 'react';
+import type {
+  HTMLInputAutoCompleteAttribute,
+  HTMLInputTypeAttribute,
+} from 'react';
 import {
   DefaultValues,
   FieldErrors,
@@ -24,6 +27,7 @@ type BaseFieldProps<T extends FieldValues> = {
   label?: string;
   placeholder?: string;
   fullWidth?: boolean;
+  autoComplete?: HTMLInputAutoCompleteAttribute;
   options?: SelectFieldOption[];
   shouldHide?: (values: T) => boolean;
   checkIfDisabled?: (values: T) => boolean;

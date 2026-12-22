@@ -24,6 +24,11 @@ model User {
   email           String           @unique
   passwordHash    String
   tokenVersion    Int              @default(0)
+  name            String?
+  /// Days without changes until an open application needs attention.
+  staleAfterDays   Int             @default(14)
+  /// Days without changes until marking it as ghosted is suggested.
+  ghostedAfterDays Int             @default(28)
   interviews      Interview[]
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt

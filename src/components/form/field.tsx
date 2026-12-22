@@ -43,6 +43,7 @@ const Field = <T extends FieldValues>({
   placeholder,
   type,
   options,
+  autoComplete,
   shouldHide,
   checkIfDisabled,
   basei18nkey,
@@ -89,6 +90,7 @@ const Field = <T extends FieldValues>({
               {...field}
               basei18nkey={basei18nkey}
               type={type}
+              autoComplete={autoComplete}
               label={labelText}
               disabled={disabled}
               placeholder={placeholderText}

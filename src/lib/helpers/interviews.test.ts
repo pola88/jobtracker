@@ -4,7 +4,7 @@ import {
 } from '@/lib/validators/interview';
 import { buildInterviewRecord } from '@/test-utils/prisma-fixtures';
 
-import { getDaysWithoutNews, shouldSuggestGhosted } from './interviews';
+import { getDaysWithoutNews } from './interviews';
 
 const NOW = new Date('2024-03-30T12:00:00.000Z');
 const daysAgo = (days: number) => new Date(NOW.getTime() - days * 86_400_000);
@@ -32,26 +32,6 @@ describe('getDaysWithoutNews', () => {
       status,
       nextStep: nextStep as InterviewListItemDTO['nextStep'],
     };
-    expect(getDaysWithoutNews(interview)).toBe(expected);
-  });
-});
-
-describe('shouldSuggestGhosted', () => {
-  it.each([
-    [27, false, false],
-    [28, false, true],
-    [14, true, true],
-  ])('%i days, follow-up %s: %s', (days, hasUnansweredFollowUp, expected) => {
-    const { id, company, position, status } = buildInterviewRecord();
-    expect(
-      shouldSuggestGhosted({
-        id,
-        company,
-        position,
-        status,
-        updatedAt: daysAgo(days),
-        hasUnansweredFollowUp,
-      }),
-    ).toBe(expected);
+    expect(getDaysWithoutNews(interview, 14)).toBe(expected);
   });
 });

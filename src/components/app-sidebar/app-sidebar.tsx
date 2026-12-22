@@ -19,11 +19,11 @@ import { useLogout } from '@/hooks/use-logout';
 import Nav from './nav';
 
 type AppSidebarProps = {
-  userEmail: string;
+  userName: string;
   applicationCount: number;
 };
 
-export function AppSidebar({ userEmail, applicationCount }: AppSidebarProps) {
+export function AppSidebar({ userName, applicationCount }: AppSidebarProps) {
   const t = useTranslations('sidebar');
   const { logout, isLoggingOut } = useLogout();
 
@@ -49,10 +49,10 @@ export function AppSidebar({ userEmail, applicationCount }: AppSidebarProps) {
       </SidebarContent>
       <SidebarFooter className='border-t border-sidebar-border'>
         <p
-          title={userEmail}
+          title={userName}
           className='truncate px-2 pt-1 text-sm font-semibold text-sidebar-accent-foreground'
         >
-          {userEmail}
+          {userName}
         </p>
         <SidebarMenu>
           <SidebarMenuItem>

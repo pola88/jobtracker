@@ -106,7 +106,11 @@
     "note_too_long": "La nota es demasiado larga",
     "id_invalid": "El ID no es válido",
     "interview_id_invalid": "El ID de la entrevista no es válido",
-    "created_at_invalid": "La fecha de creación no es válida"
+    "created_at_invalid": "La fecha de creación no es válida",
+    "days_invalid": "Debe ser un número entero entre 1 y 365",
+    "name_too_long": "El nombre es demasiado largo",
+    "ghosted_before_stale": "No puede ser menor que los días para “sin novedades”",
+    "passwords_different": "Las contraseñas no coinciden"
   },
   "action_errors": {
     "interview_not_found": "Entrevista no encontrada",
@@ -122,7 +126,9 @@
     "step_not_found": "Paso no encontrado",
     "step_save_failed": "No se pudo guardar el paso",
     "step_update_failed": "No se pudo actualizar el paso",
-    "step_delete_failed": "No se pudo eliminar el paso"
+    "step_delete_failed": "No se pudo eliminar el paso",
+    "password_incorrect": "La contraseña no es correcta",
+    "account_delete_failed": "No se pudo eliminar la cuenta"
   },
   "sidebar": {
     "today": "Hoy",
@@ -131,7 +137,8 @@
     "main_nav": "Principal",
     "logout": "Cerrar sesión",
     "mobile_title": "Barra lateral",
-    "mobile_description": "Muestra la barra lateral en dispositivos móviles."
+    "mobile_description": "Muestra la barra lateral en dispositivos móviles.",
+    "settings": "Configuración"
   },
   "table": {
     "headers": {
@@ -411,5 +418,75 @@
     "title": "¿Cambiar el estado a “{status}”?",
     "accept": "Cambiar",
     "dismiss": "Ahora no"
+  },
+  "settings": {
+    "title": "Configuración",
+    "description": "Tu cuenta y cómo JobTrack sigue tus procesos",
+    "profile": {
+      "title": "Perfil",
+      "email": "Email",
+      "language": "Idioma",
+      "form": {
+        "submit": "Guardar perfil",
+        "fields": {
+          "name": {
+            "label": "Nombre",
+            "placeholder": "Tu nombre"
+          }
+        }
+      }
+    },
+    "tracking": {
+      "title": "Seguimiento",
+      "description": "Cuándo una postulación abierta necesita tu atención.",
+      "form": {
+        "submit": "Guardar seguimiento",
+        "fields": {
+          "staleAfterDays": {
+            "label": "Días para marcar “sin novedades”",
+            "placeholder": "14"
+          },
+          "ghostedAfterDays": {
+            "label": "Días para sugerir “ghosted”",
+            "placeholder": "28"
+          }
+        }
+      }
+    },
+    "password": {
+      "title": "Contraseña",
+      "description": "Al cambiarla se cierra la sesión en tus otros dispositivos.",
+      "form": {
+        "submit": "Cambiar contraseña",
+        "fields": {
+          "currentPassword": {
+            "label": "Contraseña actual",
+            "placeholder": "Contraseña actual"
+          },
+          "newPassword": {
+            "label": "Contraseña nueva",
+            "placeholder": "Contraseña nueva"
+          },
+          "repeatedPassword": {
+            "label": "Repite la contraseña nueva",
+            "placeholder": "Repite la contraseña nueva"
+          }
+        }
+      }
+    },
+    "data": {
+      "title": "Datos",
+      "export": "Exportar postulaciones (CSV)",
+      "export_description": "Descarga tus postulaciones con sus pasos y notas.",
+      "delete_description": "Borra la cuenta y todas las postulaciones.",
+      "delete": {
+        "trigger": "Eliminar cuenta",
+        "title": "¿Eliminar tu cuenta?",
+        "description": "Se borran todas tus postulaciones, pasos y notas. No se puede deshacer.",
+        "password": "Escribe tu contraseña para confirmar",
+        "submit": "Eliminar para siempre",
+        "success": "Tu cuenta fue eliminada"
+      }
+    }
   }
 }

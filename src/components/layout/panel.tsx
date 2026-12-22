@@ -1,13 +1,13 @@
 import { ReactNode, useId } from 'react';
 
-type TodayPanelProps = {
+type PanelProps = {
   title: string;
   /** Shown next to the title. */
   aside?: ReactNode;
   children: ReactNode;
 };
 
-export const TodayPanel = ({ title, aside, children }: TodayPanelProps) => {
+export const Panel = ({ title, aside, children }: PanelProps) => {
   const titleId = useId();
 
   return (
